@@ -250,12 +250,21 @@ export async function GET(req: NextRequest) {
       
     if (error) throw error;
     
-    // Ambil daftar Auth users untuk dapat email
-    const { data: authUsers, error: authError } = await adminAuth.auth.admin.listUsers();
-    if (authError) throw authError;
-    
-    const emailMap = new Map();
-    authUsers.users.forEach(u => emailMap.set(u.id, u.email));
+    // Ambil daftar Auth users untuk dapat email (paginate agar semua user terbaca)
+    const emailMap = new Map<string, string>();
+    let page = 1;
+    while (true) {
+      const { data: authUsers, error: authError } = await adminAuth.auth.admin.listUsers({
+        page,
+        perPage: 1000,
+      });
+      if (authError) throw authError;
+      authUsers.users.forEach((u) => {
+        if (u.email) emailMap.set(u.id, u.email);
+      });
+      if (authUsers.users.length < 1000) break;
+      page += 1;
+    }
 
     const enrichedUsers = users.map(u => ({
       ...u,

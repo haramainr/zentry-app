@@ -161,13 +161,23 @@ export default function UserManagementPage() {
 
   const fetchUsers = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .order('created_at', { ascending: false });
-      
-    if (data) setUsers(data);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/admin/users", { cache: "no-store" });
+      const result = await res.json();
+      if (res.ok && Array.isArray(result.users)) {
+        setUsers(result.users);
+      } else {
+        const { data } = await supabase
+          .from('users')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (data) setUsers(data);
+      }
+    } catch (err) {
+      console.error("Failed to fetch users:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = async (user: any) => {
