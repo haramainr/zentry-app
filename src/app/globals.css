@@ -529,6 +529,30 @@ button {
     border-radius: 0 !important;
     border: none !important;
   }
+
+  .step5-mobile-order {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+  }
+
+  .mobile-grid-2 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .mobile-full-width {
+    width: 100% !important;
+    flex: none !important;
+  }
+
+  .device-price-qty-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 88px !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
 }
 
 

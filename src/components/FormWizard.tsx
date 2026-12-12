@@ -2,7 +2,7 @@
 import { createPortal } from 'react-dom';
 
 import React, { useState, useRef, useEffect } from "react";
-import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, ShieldCheck, Copy, Check, Info, Loader2 } from "lucide-react";
+import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, ShieldCheck, Copy, Check, Info, Loader2, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import SignatureCanvas from 'react-signature-canvas';
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +13,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
   const supabase = createClient();
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 6;
+  const formTopRef = useRef<HTMLDivElement>(null);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [showMobileCreditCard, setShowMobileCreditCard] = useState<boolean>(
+    Boolean(initialData?.cc_nama || initialData?.cc_nomor || initialData?.cc_signature_base64)
+  );
   
   const sigCanvas = useRef<SignatureCanvas>(null);
   const ccSigCanvas = useRef<SignatureCanvas>(null);
@@ -135,8 +140,19 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
   }, []);
 
   useEffect(() => {
+    setStepError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [currentStep]);
+
+  const goToStep = (step: number) => {
+    if (step < 1 || step > totalSteps) return;
+    setStepError(null);
+    setCurrentStep(step);
+    const url = new URL(window.location.href);
+    url.searchParams.set('step', step.toString());
+    window.history.pushState({}, '', url);
+  };
 
   const LOYALTY_PROMO = 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months';
   const CATEGORY_MAP: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
@@ -980,44 +996,58 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     });
   };
 
+  const failValidation = (message: string, fieldName?: string) => {
+    setStepError(message);
+    if (fieldName && typeof document !== 'undefined') {
+      const el = document.querySelector(`[name="${fieldName}"]`) as HTMLElement | null;
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => el.focus({ preventScroll: true }), 250);
+        return;
+      }
+    }
+    formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleNext = () => {
-                            if (currentStep === 1) {
+    setStepError(null);
+    if (currentStep === 1) {
         if (!formData.namaLengkap || formData.namaLengkap.trim() === '') {
-          alert("Peringatan: Nama Lengkap wajib diisi!");
+          failValidation("Nama Lengkap wajib diisi.", "namaLengkap");
           return;
         }
         if (!formData.tempatLahir || formData.tempatLahir.trim() === '') {
-          alert("Peringatan: Tempat Lahir wajib diisi!");
+          failValidation("Tempat Lahir wajib diisi.", "tempatLahir");
           return;
         }
         if (!formData.tanggalLahir || formData.tanggalLahir.trim() === '') {
-          alert("Peringatan: Tanggal Lahir wajib diisi!");
+          failValidation("Tanggal Lahir wajib diisi.", "tanggalLahir");
           return;
         }
         if (!formData.jenisKelamin || formData.jenisKelamin === '') {
-          alert("Peringatan: Jenis Kelamin wajib dipilih!");
+          failValidation("Jenis Kelamin wajib dipilih.", "jenisKelamin");
           return;
         }
         if (!formData.ktp || formData.ktp.length !== 16) {
-          alert("Peringatan: Nomor Identitas (KTP) harus diisi dan berjumlah tepat 16 digit angka!");
+          failValidation("Nomor Identitas (KTP) harus diisi dan berjumlah tepat 16 digit angka.", "ktp");
           return;
         }
         if (!formData.telpSelular || formData.telpSelular.trim() === '') {
-          alert("Peringatan: Telepon Selular wajib diisi!");
+          failValidation("Telepon Selular wajib diisi.", "telpSelular");
           return;
         }
     }
-          if (currentStep === 2) {
+    if (currentStep === 2) {
         if (!formData.alamat || formData.alamat.trim() === '') {
-          alert("Peringatan: Alamat Lengkap wajib diisi!");
+          failValidation("Alamat Lengkap wajib diisi.", "alamat");
           return;
         }
         if (!formData.statusKepemilikan || formData.statusKepemilikan.trim() === '') {
-          alert("Peringatan: Status Kepemilikan wajib dipilih!");
+          failValidation("Status Kepemilikan (Pemilik/Penyewa) wajib dipilih.", "statusKepemilikan");
           return;
         }
         if (!formData.email || formData.email.trim() === '') {
-          alert("Peringatan: Alamat Email Pelanggan wajib diisi!");
+          failValidation("Alamat Email Pelanggan wajib diisi.", "email");
           return;
         }
       }
@@ -1025,31 +1055,31 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       const rPrice = parseInt(formData.routerPrice) || 0;
       const rQty = parseInt(formData.routerQty) || 0;
       if ((formData.routerText || rPrice > 0) && rQty <= 0) {
-        alert("Peringatan: Unit (Qty) untuk Wireless Router harus diisi minimal 1!");
+        failValidation("Unit (Qty) untuk Wireless Router harus diisi minimal 1.", "routerQty");
         return;
       }
       
       const sQty = parseInt(formData.smartboxQty) || 0;
       if (formData.smartboxText && sQty <= 0) {
-        alert("Peringatan: Unit (Qty) untuk Smartbox harus diisi minimal 1!");
+        failValidation("Unit (Qty) untuk Smartbox harus diisi minimal 1.", "smartboxQty");
         return;
       }
       
       const cPrice = parseInt(formData.customPrice) || 0;
       const cQty = parseInt(formData.customQty) || 0;
       if ((formData.customText || cPrice > 0) && cQty <= 0) {
-        alert("Peringatan: Unit (Qty) untuk Custom Perangkat harus diisi minimal 1!");
+        failValidation("Unit (Qty) untuk Custom Perangkat harus diisi minimal 1.", "customQty");
         return;
       }
     }
-          if (currentStep === 4) {
+    if (currentStep === 4) {
         if (!formData.username || formData.username.trim() === '') {
-          alert("Peringatan: Username ZEntry wajib diisi!");
+          failValidation("Username ZEntry wajib diisi.", "username");
           return;
         }
         if (!formData.titikKoordinat || formData.titikKoordinat.trim() === '') {
-        alert("Peringatan: Titik Koordinat (Tikor) wajib diisi!");
-        return;
+          failValidation("Titik Koordinat (Tikor) wajib diisi.", "titikKoordinat");
+          return;
       }
     }
     if (currentStep < totalSteps) {
@@ -1574,17 +1604,60 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '28px', alignItems: 'start' }}>
       
       {/* Left Column: Progress Bar + Form Card */}
-      <div style={{ minWidth: 0 }}>
+      <div ref={formTopRef} style={{ minWidth: 0, scrollMarginTop: '72px' }}>
         
-        {/* Progress Indicator */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', overflowX: 'auto', paddingBottom: '12px', gap: '8px' }}>
+        {/* Mobile Compact Progress Indicator (Fit 100% on phone screens) */}
+        <div className="hidden-desktop" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '12px 14px', marginBottom: '14px', boxShadow: '0 1px 2px rgba(0, 0, 0, 0.03)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0F172A' }}>
+              Langkah {currentStep} dari {totalSteps} <span style={{ color: '#64748B', fontWeight: 500 }}>• {STEP_TITLES[currentStep - 1]}</span>
+            </span>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0284C7', background: '#F0F9FF', padding: '2px 8px', borderRadius: '9999px' }}>
+              {Math.round((currentStep / totalSteps) * 100)}%
+            </span>
+          </div>
+          <div style={{ width: '100%', height: '5px', backgroundColor: '#F1F5F9', borderRadius: '9999px', overflow: 'hidden', marginBottom: '10px' }}>
+            <div style={{ width: `${(currentStep / totalSteps) * 100}%`, height: '100%', backgroundColor: '#0F172A', borderRadius: '9999px', transition: 'width 0.3s ease' }} />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '6px' }}>
+            {[1, 2, 3, 4, 5, 6].map((step) => {
+              const isActive = step === currentStep;
+              const isDone = step < currentStep;
+              return (
+                <button
+                  key={step}
+                  type="button"
+                  onClick={() => goToStep(step)}
+                  style={{
+                    height: '28px',
+                    borderRadius: '6px',
+                    border: isActive ? '1px solid #0F172A' : isDone ? '1px solid #10B981' : '1px solid #E2E8F0',
+                    backgroundColor: isActive ? '#0F172A' : isDone ? '#ECFDF5' : '#F8FAFC',
+                    color: isActive ? '#FFFFFF' : isDone ? '#059669' : '#64748B',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  {isDone ? <Check size={14} strokeWidth={2.5} /> : step}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop Progress Indicator */}
+        <div className="hidden-mobile" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', overflowX: 'auto', paddingBottom: '12px', gap: '8px' }}>
           {[1, 2, 3, 4, 5, 6].map((step, idx) => {
             const isActive = step === currentStep;
             const isDone = step < currentStep;
             return (
               <React.Fragment key={step}>
                 <div 
-                  onClick={() => setCurrentStep(step)}
+                  onClick={() => goToStep(step)}
                   style={{ 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -1797,7 +1870,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             <div className="flex stack-mobile gap-md">
               <div className="input-group" style={{ flex: 2 }}>
                 <label className="input-label">Nomor Identitas (KTP) <span style={{color: 'red'}}>*</span></label>
-                <input type="text" name="ktp" className="input-field" maxLength={16} value={formData.ktp} onChange={handleNumberChange} placeholder="Harus 16 Digit Angka" />
+                <input type="text" inputMode="numeric" name="ktp" className="input-field" maxLength={16} value={formData.ktp} onChange={handleNumberChange} placeholder="Harus 16 Digit Angka" />
                 {formData.ktp.length > 0 && formData.ktp.length !== 16 && (
                   <span style={{ color: 'red', fontSize: '12px' }}>KTP harus 16 digit angka ({formData.ktp.length}/16)</span>
                 )}
@@ -1883,17 +1956,19 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             </div>
 
             <div className="flex stack-mobile gap-md">
-              <div className="input-group" style={{ flex: 1 }}>
-                <label className="input-label">RT</label>
-                <input type="text" name="rt" className="input-field" maxLength={3} value={formData.rt} onChange={handleChange} />
+              <div className="mobile-grid-2" style={{ display: 'flex', gap: 'var(--spacing-md)', flex: 2 }}>
+                <div className="input-group" style={{ flex: 1 }}>
+                  <label className="input-label">RT</label>
+                  <input type="text" inputMode="numeric" name="rt" className="input-field" maxLength={3} value={formData.rt} onChange={handleChange} placeholder="001" />
+                </div>
+                <div className="input-group" style={{ flex: 1 }}>
+                  <label className="input-label">RW</label>
+                  <input type="text" inputMode="numeric" name="rw" className="input-field" maxLength={3} value={formData.rw} onChange={handleChange} placeholder="002" />
+                </div>
               </div>
               <div className="input-group" style={{ flex: 1 }}>
-                <label className="input-label">RW</label>
-                <input type="text" name="rw" className="input-field" maxLength={3} value={formData.rw} onChange={handleChange} />
-              </div>
-              <div className="input-group" style={{ flex: 2 }}>
                 <label className="input-label">Kode Pos</label>
-                <input type="text" name="kodePos" className="input-field" maxLength={5} value={formData.kodePos} onChange={handleChange} />
+                <input type="text" inputMode="numeric" name="kodePos" className="input-field" maxLength={5} value={formData.kodePos} onChange={handleChange} placeholder="17111" />
               </div>
             </div>
 
@@ -2021,6 +2096,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                       control: (base) => ({
                         ...base,
                         borderColor: 'var(--border-color)',
+                        minHeight: '42px',
                         padding: '2px',
                         borderRadius: '8px'
                       })
@@ -2031,28 +2107,68 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             </div>
 
             <div className="input-group" style={{ marginTop: 'var(--spacing-xl)' }}>
-              <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Perangkat Tambahan</label>
-              <div className="flex stack-mobile gap-md" style={{ marginBottom: 'var(--spacing-md)' }}>
-                <label className="flex items-center gap-sm" style={{ minWidth: '100px', fontSize: '0.85rem', lineHeight: '1.2' }}>Wireless Router</label>
-                <input type="text" name="routerText" className="input-field" placeholder="Keterangan (Merek/Tipe)..." value={formData.routerText} onChange={handleChange} style={{ flex: 1, fontSize: '0.85rem' }} />
-                <input type="text" name="routerPrice" className="input-field" placeholder="Rp Harga" style={{ width: '100px', fontSize: '0.85rem' }} value={formData.routerPrice} onChange={handleNumberChange} />
-                <input type="number" name="routerQty" className="input-field" placeholder="Unit" style={{ width: '70px', fontSize: '0.85rem' }} value={formData.routerQty} onChange={handleChange} />
+              <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Perangkat Tambahan (Opsional)</label>
+              
+              {/* Wireless Router */}
+              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '10px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Wireless Router</div>
+                <div className="flex stack-mobile gap-sm" style={{ alignItems: 'flex-end' }}>
+                  <div style={{ flex: 1, width: '100%' }}>
+                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Merek / Tipe</label>
+                    <input type="text" name="routerText" className="input-field" placeholder="Contoh: ZTE / TP-Link" value={formData.routerText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }} />
+                  </div>
+                  <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Harga (Rp)</label>
+                      <input type="text" inputMode="numeric" name="routerPrice" className="input-field" placeholder="0" style={{ width: '120px', fontSize: '0.85rem' }} value={formData.routerPrice} onChange={handleNumberChange} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Unit</label>
+                      <input type="number" inputMode="numeric" name="routerQty" className="input-field" placeholder="0" style={{ width: '74px', fontSize: '0.85rem' }} value={formData.routerQty} onChange={handleChange} />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="flex stack-mobile gap-md" style={{ marginBottom: 'var(--spacing-md)' }}>
-                <label className="flex items-center gap-sm" style={{ minWidth: '100px', fontSize: '0.85rem', lineHeight: '1.2' }}>Smartbox</label>
-                <select name="smartboxText" className="input-field" value={formData.smartboxText} onChange={handleChange} style={{ flex: 1, fontSize: '0.85rem' }}>
-                  <option value="">-- Pilih --</option>
-                  <option value="STB Vision+">STB Vision+ (Rp 45.000)</option>
-                  <option value="DensTV V.3">DensTV V.3 (Rp 55.000)</option>
-                  <option value="DensTV V.3 (Area JMS)">DensTV V.3 Area JMS (Rp 60.000)</option>
-                </select>
-                <input type="number" name="smartboxQty" className="input-field" placeholder="Unit" style={{ width: '70px', fontSize: '0.85rem' }} value={formData.smartboxQty} onChange={handleChange} />
+
+              {/* Smartbox */}
+              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '10px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Smartbox (STB)</div>
+                <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                  <div style={{ flex: 1 }}>
+                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Pilihan Perangkat</label>
+                    <select name="smartboxText" className="input-field" value={formData.smartboxText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }}>
+                      <option value="">-- Pilih --</option>
+                      <option value="STB Vision+">STB Vision+ (Rp 45.000)</option>
+                      <option value="DensTV V.3">DensTV V.3 (Rp 55.000)</option>
+                      <option value="DensTV V.3 (Area JMS)">DensTV V.3 Area JMS (Rp 60.000)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Unit</label>
+                    <input type="number" inputMode="numeric" name="smartboxQty" className="input-field" placeholder="0" style={{ width: '74px', fontSize: '0.85rem' }} value={formData.smartboxQty} onChange={handleChange} />
+                  </div>
+                </div>
               </div>
-              <div className="flex stack-mobile gap-md" style={{ marginBottom: 'var(--spacing-md)' }}>
-                <label className="flex items-center gap-sm" style={{ minWidth: '100px', fontSize: '0.85rem', lineHeight: '1.2' }}>Custom Perangkat</label>
-                <input type="text" name="customText" className="input-field" placeholder="Nama & Ket Perangkat..." value={formData.customText} onChange={handleChange} style={{ flex: 1, fontSize: '0.85rem' }} />
-                <input type="text" name="customPrice" className="input-field" placeholder="Rp Harga" style={{ width: '100px', fontSize: '0.85rem' }} value={formData.customPrice} onChange={handleNumberChange} />
-                <input type="number" name="customQty" className="input-field" placeholder="Unit" style={{ width: '70px', fontSize: '0.85rem' }} value={formData.customQty} onChange={handleChange} />
+
+              {/* Custom Perangkat */}
+              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Custom Perangkat</div>
+                <div className="flex stack-mobile gap-sm" style={{ alignItems: 'flex-end' }}>
+                  <div style={{ flex: 1, width: '100%' }}>
+                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Nama &amp; Keterangan</label>
+                    <input type="text" name="customText" className="input-field" placeholder="Nama & Ket Perangkat..." value={formData.customText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }} />
+                  </div>
+                  <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Harga (Rp)</label>
+                      <input type="text" inputMode="numeric" name="customPrice" className="input-field" placeholder="0" style={{ width: '120px', fontSize: '0.85rem' }} value={formData.customPrice} onChange={handleNumberChange} />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Unit</label>
+                      <input type="number" inputMode="numeric" name="customQty" className="input-field" placeholder="0" style={{ width: '74px', fontSize: '0.85rem' }} value={formData.customQty} onChange={handleChange} />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2070,12 +2186,26 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 </label>
               </div>
 
-              <div className="flex items-center gap-md" style={{ marginTop: 'var(--spacing-sm)' }}>
-                <label className="flex items-center gap-sm" style={{ fontSize: '0.85rem', lineHeight: '1.2', minWidth: '130px' }}>
+              <div className="flex stack-mobile gap-sm" style={{ marginTop: 'var(--spacing-sm)', alignItems: 'flex-start' }}>
+                <label className="flex items-center gap-sm" style={{ fontSize: '0.85rem', lineHeight: '1.2', minWidth: '140px', paddingTop: '8px' }}>
                   <input type="checkbox" name="addon1Check" checked={formData.addon1Check} onChange={handleChange} style={{ flexShrink: 0 }} /> 
                   <span style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>Lainnya (Custom)</span>
                 </label>
-                <input type="text" name="addon1Text" className="input-field" placeholder="Contoh: Dramaflix +50Mbps..." value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, fontSize: '0.85rem' }} />
+                <input type="text" name="addon1Text" className="input-field" placeholder="Contoh: Dramaflix +50Mbps..." value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, width: '100%', fontSize: '0.85rem' }} />
+              </div>
+            </div>
+
+            {/* Mobile Compact Live Estimation Strip */}
+            <div className="hidden-desktop" style={{ marginTop: '20px', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Estimasi Tagihan Pertama</span>
+                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#059669', background: '#ECFDF5', padding: '2px 7px', borderRadius: '5px' }}>Auto</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  Termasuk PPN 11% {Number(formData.biayaLainnya) > 0 ? `+ Admin ${formatRupiah(formData.biayaLainnya)}` : ''}
+                </span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A' }}>{formatRupiah(kalkulasi.total)}</span>
               </div>
             </div>
           </div>
@@ -2153,57 +2283,85 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         {/* STEP 5 */}
         {currentStep === 5 && (
           <div className="animate-fade-in">
-            <div className="flex stack-mobile gap-lg">
+            <div className="flex step5-mobile-order gap-lg">
               <div style={{ flex: 1, minWidth: 0 }}>
-                <h4 className="text-large" style={{ marginBottom: 'var(--spacing-md)', color: 'var(--solasi-blue)' }}>Kartu Kredit</h4>
-                
-                <div className="input-group">
-                  <label className="input-label">Nama Pada Kartu</label>
-                  <input type="text" name="ccNama" className="input-field" value={formData.ccNama} onChange={handleChange} />
-                </div>
-                <div className="input-group">
-                  <label className="input-label">Nomor Kartu</label>
-                  <input type="text" name="ccNomor" className="input-field" value={formData.ccNomor} onChange={handleChange} />
-                </div>
-                <div className="flex stack-mobile gap-md">
-                  <div className="input-group" style={{ flex: 1, minWidth: 0 }}>
-                    <label className="input-label">Masa Berlaku (MM/YYYY)</label>
-                    <input type="text" name="ccBerlaku" className="input-field" placeholder="01/2028" value={formData.ccBerlaku} onChange={handleChange} />
-                  </div>
-                  <div className="input-group" style={{ flex: 1, minWidth: 0 }}>
-                    <label className="input-label">Nama Bank</label>
-                    <input type="text" name="ccBank" className="input-field" value={formData.ccBank} onChange={handleChange} />
-                  </div>
-                </div>
-                
-                <label className="flex items-start gap-sm mt-md" style={{ cursor: 'pointer', fontSize: '13px', lineHeight: '1.4' }}>
-                  <input type="checkbox" name="ccWewenang" checked={formData.ccWewenang} onChange={handleChange} style={{ marginTop: '3px', flexShrink: 0 }} />
-                  <span style={{ wordBreak: 'break-word' }}>
-                    Saya memberikan wewenang kepada PT. Cyberindo Aditama untuk melakukan penagihan melalui kartu kredit saya untuk segala biaya CBN yang saya gunakan selama masa berlangganan.
-                    <br/><i style={{ color: 'var(--text-muted)' }}>I authorize PT. Cyberindo Aditama to debit my credit card for all my CBN expenses during subscription period.</i>
-                  </span>
-                </label>
+                {/* Mobile Accordion Toggle for Optional Credit Card */}
+                <button
+                  type="button"
+                  className="hidden-desktop"
+                  onClick={() => setShowMobileCreditCard(prev => !prev)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 14px',
+                    background: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '10px',
+                    marginBottom: showMobileCreditCard ? '14px' : '0',
+                    cursor: 'pointer',
+                    color: '#0F172A',
+                    fontWeight: 700,
+                    fontSize: '0.875rem',
+                    textAlign: 'left'
+                  }}
+                >
+                  <span>Pembayaran Kartu Kredit <span style={{ color: '#64748B', fontWeight: 500, fontSize: '0.78rem' }}>(Opsional)</span></span>
+                  {showMobileCreditCard ? <ChevronUp size={18} color="#475569" /> : <ChevronDown size={18} color="#475569" />}
+                </button>
 
-                {/* TANDA TANGAN KARTU KREDIT */}
-                <div style={{ marginTop: 'var(--spacing-lg)' }}>
-                  <label className="input-label">Tanda Tangan Pemegang Kartu</label>
-                  <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
-                    <SignatureCanvas 
-                      ref={ccSigCanvas}
-                      onEnd={onCCSigEnd}
-                      clearOnResize={false}
-                      minWidth={2}
-                      maxWidth={3.5}
-                      canvasProps={{
-                        className: 'signature-canvas',
-                        style: { width: '100%', height: '120px', cursor: 'crosshair', touchAction: 'none' }
-                      }} 
-                    />
+                <div className={!showMobileCreditCard ? 'hidden-mobile' : ''}>
+                  <h4 className="text-large hidden-mobile" style={{ marginBottom: 'var(--spacing-md)', color: 'var(--solasi-blue)' }}>Kartu Kredit (Opsional)</h4>
+                  
+                  <div className="input-group">
+                    <label className="input-label">Nama Pada Kartu</label>
+                    <input type="text" name="ccNama" className="input-field" value={formData.ccNama} onChange={handleChange} />
                   </div>
-                  <div className="flex justify-end" style={{ marginTop: '8px' }}>
-                    <button className="btn" style={{ padding: '4px 8px', fontSize: '12px', border: '1px solid var(--border-color)' }} onClick={clearCCSignature}>Hapus Tanda Tangan CC</button>
+                  <div className="input-group">
+                    <label className="input-label">Nomor Kartu</label>
+                    <input type="text" inputMode="numeric" name="ccNomor" className="input-field" value={formData.ccNomor} onChange={handleChange} />
                   </div>
-                  {ccSignatureData && <span style={{fontSize: '12px', color: 'green', display: 'block', textAlign: 'right', marginTop: '4px'}}>✓ Tersimpan</span>}
+                  <div className="flex stack-mobile gap-md">
+                    <div className="input-group" style={{ flex: 1, minWidth: 0 }}>
+                      <label className="input-label">Masa Berlaku (MM/YYYY)</label>
+                      <input type="text" name="ccBerlaku" className="input-field" placeholder="01/2028" value={formData.ccBerlaku} onChange={handleChange} />
+                    </div>
+                    <div className="input-group" style={{ flex: 1, minWidth: 0 }}>
+                      <label className="input-label">Nama Bank</label>
+                      <input type="text" name="ccBank" className="input-field" value={formData.ccBank} onChange={handleChange} />
+                    </div>
+                  </div>
+                  
+                  <label className="flex items-start gap-sm mt-md" style={{ cursor: 'pointer', fontSize: '13px', lineHeight: '1.4' }}>
+                    <input type="checkbox" name="ccWewenang" checked={formData.ccWewenang} onChange={handleChange} style={{ marginTop: '3px', flexShrink: 0 }} />
+                    <span style={{ wordBreak: 'break-word' }}>
+                      Saya memberikan wewenang kepada PT. Cyberindo Aditama untuk melakukan penagihan melalui kartu kredit saya untuk segala biaya CBN yang saya gunakan selama masa berlangganan.
+                      <br/><i style={{ color: 'var(--text-muted)' }}>I authorize PT. Cyberindo Aditama to debit my credit card for all my CBN expenses during subscription period.</i>
+                    </span>
+                  </label>
+
+                  {/* TANDA TANGAN KARTU KREDIT */}
+                  <div style={{ marginTop: 'var(--spacing-lg)' }}>
+                    <label className="input-label">Tanda Tangan Pemegang Kartu</label>
+                    <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
+                      <SignatureCanvas 
+                        ref={ccSigCanvas}
+                        onEnd={onCCSigEnd}
+                        clearOnResize={false}
+                        minWidth={2}
+                        maxWidth={3.5}
+                        canvasProps={{
+                          className: 'signature-canvas',
+                          style: { width: '100%', height: '120px', cursor: 'crosshair', touchAction: 'none' }
+                        }} 
+                      />
+                    </div>
+                    <div className="flex justify-end" style={{ marginTop: '8px' }}>
+                      <button type="button" className="btn" style={{ padding: '4px 8px', fontSize: '12px', border: '1px solid var(--border-color)' }} onClick={clearCCSignature}>Hapus Tanda Tangan CC</button>
+                    </div>
+                    {ccSignatureData && <span style={{fontSize: '12px', color: 'green', display: 'block', textAlign: 'right', marginTop: '4px'}}>✓ Tersimpan</span>}
+                  </div>
                 </div>
               </div>
 
@@ -2215,56 +2373,56 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                     <span className="text-small">Biaya Pemasangan</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaPemasangan" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPemasangan).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaPemasangan" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPemasangan).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Paket</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaPaket" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPaket).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaPaket" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPaket).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Tambahan</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaTambahan" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaTambahan).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaTambahan" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaTambahan).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Services (VAS)</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaServices" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaServices).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaServices" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaServices).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Add Ons</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaAddons" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaAddons).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaAddons" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaAddons).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Perangkat</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaPerangkat" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPerangkat).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
+                      <input type="text" inputMode="numeric" name="biayaPerangkat" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPerangkat).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Lainnya</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" name="biayaLainnya" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', transition: 'all 0.2s', backgroundColor: '#f0f0f0' }} value={formatRupiah(formData.biayaLainnya).replace('Rp ', '')} readOnly />
+                      <input type="text" name="biayaLainnya" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s', backgroundColor: '#f0f0f0' }} value={formatRupiah(formData.biayaLainnya).replace('Rp ', '')} readOnly />
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">PPN (Auto)</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted">Rp</span>
-                      <input type="text" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', backgroundColor: '#f0f0f0' }} value={formatRupiah(kalkulasi.ppn).replace('Rp ', '')} readOnly />
+                      <input type="text" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', backgroundColor: '#f0f0f0' }} value={formatRupiah(kalkulasi.ppn).replace('Rp ', '')} readOnly />
                     </div>
                   </div>
                   <hr style={{ margin: '8px 0', borderColor: 'var(--border-color)' }} />
@@ -2272,7 +2430,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                     <span>TOTAL (Auto)</span>
                     <div className="flex items-center gap-sm">
                       <span className="text-muted" style={{ fontWeight: 'bold' }}>Rp</span>
-                      <input type="text" className="input-field" style={{ width: '120px', padding: '4px', textAlign: 'right', fontWeight: 'bold', backgroundColor: '#e6f7ff', borderColor: 'var(--solasi-blue)', color: 'var(--solasi-blue)' }} value={formatRupiah(kalkulasi.total).replace('Rp ', '')} readOnly />
+                      <input type="text" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', fontWeight: 'bold', backgroundColor: '#e6f7ff', borderColor: 'var(--solasi-blue)', color: 'var(--solasi-blue)' }} value={formatRupiah(kalkulasi.total).replace('Rp ', '')} readOnly />
                     </div>
                   </div>
                 </div>
@@ -2330,8 +2488,18 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         )}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '40px', paddingTop: '24px', borderTop: '1px solid #E2E8F0', flexWrap: 'wrap', gap: '16px' }} className="btn-group-mobile">
-            <div style={{ display: 'flex', gap: '10px' }} className="btn-group-mobile">
+          {stepError && (
+            <div style={{ marginTop: '20px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', padding: '10px 14px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '0.85rem', fontWeight: 600 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertCircle size={16} style={{ flexShrink: 0 }} />
+                <span>{stepError}</span>
+              </div>
+              <button type="button" onClick={() => setStepError(null)} style={{ background: 'none', border: 'none', color: '#B91C1C', cursor: 'pointer', fontWeight: 700, padding: '2px 6px' }}>×</button>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: stepError ? '16px' : '32px', paddingTop: '20px', borderTop: '1px solid #E2E8F0', flexWrap: 'wrap', gap: '12px' }} className="btn-group-mobile">
+            <div style={{ display: 'flex', gap: '10px' }} className="mobile-grid-2">
               <button 
                 type="button" 
                 onClick={handlePrev} 
@@ -2339,13 +2507,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 style={{ 
                   background: 'white', 
                   border: '1px solid #CBD5E1', 
-                  padding: '10px 20px', 
+                  padding: '10px 16px', 
                   borderRadius: '8px', 
                   fontWeight: 600, 
-                  fontSize: '0.875rem', 
+                  fontSize: '0.85rem', 
                   color: '#475569', 
                   display: 'flex', 
                   alignItems: 'center', 
+                  justifyContent: 'center',
                   gap: '6px', 
                   cursor: currentStep === 1 ? 'not-allowed' : 'pointer', 
                   opacity: currentStep === 1 ? 0.5 : 1, 
@@ -2360,14 +2529,15 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 disabled={isSubmitting || isDrafting} 
                 style={{ 
                   background: '#FFFBEB',
-                    border: '1px solid #FDE68A',
-                    padding: '10px 20px',
-                    borderRadius: '8px',
-                    fontWeight: 700,
-                    fontSize: '0.875rem',
-                    color: '#D97706', 
+                  border: '1px solid #FDE68A',
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  fontWeight: 700,
+                  fontSize: '0.85rem',
+                  color: '#D97706', 
                   display: 'flex', 
                   alignItems: 'center', 
+                  justifyContent: 'center',
                   gap: '6px', 
                   cursor: 'pointer', 
                   transition: 'all 0.15s ease' 
@@ -2391,16 +2561,17 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 style={{ 
                   background: '#0F172A', 
                   border: 'none', 
-                  padding: '10px 24px', 
+                  padding: '11px 24px', 
                   borderRadius: '8px', 
                   fontWeight: 700, 
                   fontSize: '0.9rem', 
                   color: 'white', 
                   display: 'flex', 
                   alignItems: 'center', 
+                  justifyContent: 'center',
                   gap: '8px', 
                   cursor: 'pointer', 
-                  boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)', 
+                  boxShadow: '0 2px 6px rgba(15, 23, 42, 0.2)', 
                   transition: 'all 0.15s ease' 
                 }}
               >
@@ -2409,44 +2580,75 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             ) : (
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }} className="btn-group-mobile">
                 
-                {/* Salin Format WA Button */}
-                <button
-                  type="button"
-                  onClick={handleCopyText}
-                  disabled={isSubmitting || isGeneratingSppb || isDrafting}
-                  style={{
-                    background: isWaCopied ? '#ECFDF5' : '#FFFFFF',
-                    border: `1px solid ${isWaCopied ? '#10B981' : '#CBD5E1'}`,
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    fontWeight: 600,
-                    fontSize: '0.85rem',
-                    color: isWaCopied ? '#059669' : '#334155',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.15s ease'
-                  }}
-                  title="Salin ringkasan data formulir dalam format teks WhatsApp"
-                  onMouseEnter={(e) => {
-                    if (!isWaCopied) e.currentTarget.style.backgroundColor = '#F8FAFC';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isWaCopied) e.currentTarget.style.backgroundColor = '#FFFFFF';
-                  }}
-                >
-                  {isWaCopied ? <Check size={15} color="#059669" strokeWidth={2.5} /> : <Copy size={15} color="#059669" />}
-                  <span>{isWaCopied ? 'Format WA Tersalin!' : 'Salin Format WA'}</span>
-                </button>
+                {/* Secondary Export Buttons Row */}
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }} className="mobile-grid-2">
+                  {/* Salin Format WA Button */}
+                  <button
+                    type="button"
+                    onClick={handleCopyText}
+                    disabled={isSubmitting || isGeneratingSppb || isDrafting}
+                    style={{
+                      background: isWaCopied ? '#ECFDF5' : '#FFFFFF',
+                      border: `1px solid ${isWaCopied ? '#10B981' : '#CBD5E1'}`,
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      fontWeight: 600,
+                      fontSize: '0.82rem',
+                      color: isWaCopied ? '#059669' : '#334155',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      transition: 'all 0.15s ease'
+                    }}
+                    title="Salin ringkasan data formulir dalam format teks WhatsApp"
+                    onMouseEnter={(e) => {
+                      if (!isWaCopied) e.currentTarget.style.backgroundColor = '#F8FAFC';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isWaCopied) e.currentTarget.style.backgroundColor = '#FFFFFF';
+                    }}
+                  >
+                    {isWaCopied ? <Check size={14} color="#059669" strokeWidth={2.5} /> : <Copy size={14} color="#059669" />}
+                    <span>{isWaCopied ? 'Tersalin!' : 'Salin WA'}</span>
+                  </button>
+
+                  {/* Secondary Action: Unduh PDF */}
+                  <button 
+                    type="button" 
+                    onClick={() => handleSubmit('pdf')} 
+                    disabled={isSubmitting || isGeneratingSppb || isDrafting} 
+                    style={{ 
+                      background: '#FFFFFF', 
+                      border: '1px solid #CBD5E1', 
+                      padding: '10px 12px', 
+                      borderRadius: '8px', 
+                      fontWeight: 600, 
+                      fontSize: '0.82rem', 
+                      color: '#334155', 
+                      cursor: 'pointer', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center',
+                      gap: '6px',
+                      transition: 'all 0.15s ease'
+                    }}
+                    title="Simpan formulir dan unduh dalam format dokumen PDF"
+                  >
+                    <FileText size={14} color="#64748B" />
+                    <span>{isSubmitting ? 'Proses...' : 'Unduh PDF'}</span>
+                  </button>
+                </div>
 
                 {/* SPPB Options Dropdown */}
-                <div ref={sppbDropdownRef} style={{ position: 'relative' }}>
+                <div ref={sppbDropdownRef} className="mobile-full-width" style={{ position: 'relative' }}>
                   <button 
                     type="button" 
                     onClick={() => setShowSppbDropdown(!showSppbDropdown)} 
                     disabled={isGeneratingSppb || isSubmitting || isDrafting} 
                     style={{ 
+                      width: '100%',
                       background: '#FFFFFF', 
                       border: '1px solid #CBD5E1', 
                       padding: '10px 14px', 
@@ -2457,6 +2659,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                       cursor: 'pointer', 
                       display: 'flex', 
                       alignItems: 'center', 
+                      justifyContent: 'center',
                       gap: '6px',
                       transition: 'all 0.15s ease'
                     }}
@@ -2480,7 +2683,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                       display: 'flex', 
                       flexDirection: 'column', 
                       gap: '4px',
-                      minWidth: '175px',
+                      minWidth: '185px',
                       zIndex: 50
                     }}>
                       <div style={{ padding: '6px 10px', fontSize: '0.7rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -2522,31 +2725,6 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                   )}
                 </div>
 
-                {/* Secondary Action: Unduh PDF */}
-                <button 
-                  type="button" 
-                  onClick={() => handleSubmit('pdf')} 
-                  disabled={isSubmitting || isGeneratingSppb || isDrafting} 
-                  style={{ 
-                    background: '#FFFFFF', 
-                    border: '1px solid #CBD5E1', 
-                    padding: '10px 16px', 
-                    borderRadius: '8px', 
-                    fontWeight: 600, 
-                    fontSize: '0.85rem', 
-                    color: '#334155', 
-                    cursor: 'pointer', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: '6px',
-                    transition: 'all 0.15s ease'
-                  }}
-                  title="Simpan formulir dan unduh dalam format dokumen PDF"
-                >
-                  <FileText size={15} color="#64748B" />
-                  <span>{isSubmitting ? 'Memproses...' : 'Unduh PDF'}</span>
-                </button>
-
                 {/* Primary Action: Simpan & Generate JPG */}
                 <button 
                   type="button" 
@@ -2555,13 +2733,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                   style={{ 
                     background: '#10B981', 
                     border: 'none', 
-                    padding: '10px 22px', 
+                    padding: '12px 22px', 
                     borderRadius: '8px', 
                     fontWeight: 700, 
-                    fontSize: '0.9rem', 
+                    fontSize: '0.92rem', 
                     color: 'white', 
                     display: 'flex', 
                     alignItems: 'center', 
+                    justifyContent: 'center',
                     gap: '8px', 
                     cursor: isSubmitting ? 'not-allowed' : 'pointer', 
                     boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)', 

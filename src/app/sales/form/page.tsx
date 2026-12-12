@@ -65,16 +65,16 @@ export default async function SalesFormPage({
   }
 
   return (
-    <div className="animate-fade-in" style={{ padding: 'clamp(12px, 4vw, 32px)', backgroundColor: '#F8FAFC', minHeight: '100vh' }}>
-      <header style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+    <div className="animate-fade-in" style={{ padding: 'clamp(12px, 3vw, 32px)', backgroundColor: '#F8FAFC', minHeight: '100vh' }}>
+      <header style={{ marginBottom: 'clamp(14px, 3vw, 32px)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+          <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.75rem)', fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1.25 }}>
             {draftData ? "Melanjutkan Draft Pendaftaran" : "Formulir Pendaftaran Pelanggan"}
           </h1>
-          <p style={{ fontSize: '0.95rem', color: '#64748B', margin: 0, marginTop: '4px' }}>
+          <p style={{ fontSize: 'clamp(0.825rem, 2.5vw, 0.95rem)', color: '#64748B', margin: 0, marginTop: '4px', lineHeight: 1.45 }}>
             {draftData 
               ? "Lanjutkan pengisian form yang tersimpan. Tanda tangan Anda akan terlampir di akhir."
-              : "Silakan lengkapi data pelanggan. Tanda tangan Anda dan Leader akan otomatis terlampir pada dokumen akhir."}
+              : "Lengkapi 6 langkah pendaftaran berikut. Tanda tangan Anda dan Leader akan terlampir otomatis di dokumen akhir."}
           </p>
         </div>
       </header>
