@@ -92,10 +92,11 @@ export default function LoginPage() {
               <div className="card-header">
                 <div className="card-logo-box">
                   <Image 
-                    src="/zentry-logo.png" 
+                    src="/zentryx-logo.png" 
                     width={260} 
-                    height={70} 
-                    alt="ZEntry Logo" 
+                    height={66} 
+                    alt="ZentryX Logo" 
+                    priority
                     style={{ objectFit: 'contain' }} 
                   />
                 </div>

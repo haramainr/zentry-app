@@ -213,7 +213,7 @@ export default function DeveloperSidebar() {
             <Menu size={26} />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '110px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+            <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '110px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
             <span style={{ fontSize: '0.65rem', backgroundColor: '#18181B', border: '1px solid #27272A', color: '#FAFAFA', padding: '2px 6px', borderRadius: '4px', fontWeight: 700, fontFamily: 'monospace' }}>DEV</span>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function DeveloperSidebar() {
             {!isCollapsed && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '138px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                  <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '138px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
                 </div>
                 {/* Tech Badge Below Logo */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px' }}>

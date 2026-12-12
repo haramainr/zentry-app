@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
       <main className="flex items-center justify-center" style={{ flex: 1, padding: 'var(--spacing-md)' }}>
         <div className="card" style={{ maxWidth: '400px', width: '100%', textAlign: 'center' }}>
           <div style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'center' }}>
-            <Image src="/zentry-logo.png" alt="ZEntry Logo" width={120} height={120} priority style={{ objectFit: 'contain' }} />
+            <Image src="/zentryx-logo.png" alt="ZentryX Logo" width={180} height={46} priority style={{ objectFit: 'contain' }} />
           </div>
           
           <div style={{ textAlign: 'center', marginBottom: 'var(--spacing-xl)' }}>

@@ -14,8 +14,9 @@ export const config = {
      * - favicon.ico (favicon file)
      * - icon.png (favicon file)
      * - zentry-logo.png (logo file)
+     * - zentryx-logo.png (logo file)
      * Feel free to modify this pattern to include more paths.
      */
-    '/((?!_next/static|_next/image|favicon.ico|icon.png|zentry-logo.png|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.png|zentry-logo.png|zentryx-logo.png|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

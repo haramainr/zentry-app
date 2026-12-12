@@ -4,8 +4,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "ZEntry Database",
-  description: "Digital Registration System for ZEntry",
+  title: "ZentryX — Portal Internal",
+  description: "Digital Registration System for ZentryX",
 };
 
 export default function RootLayout({

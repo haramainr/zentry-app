@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, ClipboardList, MessageSquare, Crown, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, ClipboardList, MessageSquare, Crown, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import LogoutButton from "@/components/LogoutButton";
 import DeveloperSidebar from "@/components/DeveloperSidebar";
 import ProfileDropdown from "@/components/ProfileDropdown";
@@ -81,7 +81,7 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
           >
             <Menu size={26} />
           </button>
-          <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '110px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+          <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '120px', height: 'auto', objectFit: 'contain' }} />
         </div>
         <div className="hidden-desktop">
           <ProfileDropdown profile={profile || null} />
@@ -114,16 +114,19 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
           
           {/* Header / Logo & Collapse Toggle */}
           <div style={{ 
-            padding: isCollapsed ? '16px 0' : '16px 16px 16px 20px', 
-            borderBottom: '1px solid #E2E8F0', 
+            padding: isCollapsed ? '18px 0' : '20px 16px 16px 20px', 
+            borderBottom: '1px solid #1E293B', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: isCollapsed ? 'center' : 'space-between',
             flexShrink: 0
           }}>
             {!isCollapsed && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '128px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '132px', height: 'auto', objectFit: 'contain', display: 'block', filter: 'brightness(0) invert(1)' }} />
+                <span style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.12em', color: '#64748B', textTransform: 'uppercase' }}>
+                  Smart Registration
+                </span>
               </div>
             )}
             
@@ -133,27 +136,31 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
               onClick={() => setCollapsed(!collapsed)}
               title={isCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
               style={{ 
-                background: 'transparent', 
-                border: 'none', 
+                background: 'rgba(30, 41, 59, 0.75)', 
+                border: '1px solid #334155', 
                 cursor: 'pointer', 
-                color: '#64748B',
+                color: '#94A3B8',
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center', 
-                padding: '6px', 
+                width: '32px',
+                height: '32px',
                 borderRadius: '8px',
-                transition: 'all 0.2s ease'
+                transition: 'all 0.2s ease',
+                flexShrink: 0
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#F1F5F9';
-                e.currentTarget.style.color = '#0F172A';
+                e.currentTarget.style.backgroundColor = '#334155';
+                e.currentTarget.style.borderColor = '#475569';
+                e.currentTarget.style.color = '#F8FAFC';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#64748B';
+                e.currentTarget.style.backgroundColor = 'rgba(30, 41, 59, 0.75)';
+                e.currentTarget.style.borderColor = '#334155';
+                e.currentTarget.style.color = '#94A3B8';
               }}
             >
-              {isCollapsed ? <PanelLeft size={22} strokeWidth={1.5} /> : <PanelLeftClose size={22} strokeWidth={1.5} />}
+              {isCollapsed ? <ChevronsRight size={17} strokeWidth={2} /> : <ChevronsLeft size={17} strokeWidth={2} />}
             </button>
             
             {/* Mobile Close Button */}
@@ -164,7 +171,7 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
                 background: 'transparent', 
                 border: 'none', 
                 cursor: 'pointer', 
-                color: '#64748B',
+                color: '#94A3B8',
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center',
@@ -173,15 +180,15 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
                 transition: 'all 0.2s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#F1F5F9';
-                e.currentTarget.style.color = '#0F172A';
+                e.currentTarget.style.backgroundColor = '#1E293B';
+                e.currentTarget.style.color = '#F8FAFC';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#64748B';
+                e.currentTarget.style.color = '#94A3B8';
               }}
             >
-              <X size={24} strokeWidth={1.5} />
+              <X size={22} strokeWidth={1.75} />
             </button>
           </div>
           
@@ -226,7 +233,7 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
-                    color: '#64748B',
+                    color: '#94A3B8',
                     fontWeight: 500,
                     textDecoration: 'none',
                     borderRadius: '8px',
@@ -252,9 +259,9 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
             {/* Premium License Card (Emerald Green Glow with 6-Segment Pill Progress) */}
             {(!isCollapsed && subscriptionEndDate && (role as string) !== 'Admin') || (isCollapsed && subscriptionEndDate && (role as string) !== 'Admin') ? (
               <div style={{ 
-                marginTop: '24px',
-                paddingTop: '24px',
-                borderTop: '1px solid rgba(226, 232, 240, 0.6)', 
+                marginTop: '20px',
+                paddingTop: '20px',
+                borderTop: '1px solid #1E293B', 
                 display: 'flex', 
                 flexDirection: 'column', 
                 gap: '16px', 

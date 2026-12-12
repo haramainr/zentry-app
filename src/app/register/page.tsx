@@ -140,7 +140,7 @@ export default function RegisterPage() {
           <div className="hero-section">
             <div className="hero-brand">
               <div className="logo-badge">
-                <Image src="/zentry-logo.png" width={140} height={35} alt="ZEntry Logo" style={{ objectFit: 'contain' }} />
+                <Image src="/zentryx-logo.png" width={140} height={36} alt="ZentryX Logo" style={{ objectFit: 'contain' }} />
               </div>
             </div>
             
@@ -177,7 +177,7 @@ export default function RegisterPage() {
               
               <div className="card-header">
                   <div className="card-logo-box">
-                    <Image src="/zentry-logo.png" width={140} height={35} alt="ZEntry Logo" />
+                    <Image src="/zentryx-logo.png" width={140} height={36} alt="ZentryX Logo" style={{ objectFit: 'contain' }} />
                   </div>
                   <h2 className="card-brand-name">ZentryX</h2>
               </div>
