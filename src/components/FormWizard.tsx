@@ -138,6 +138,54 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentStep]);
 
+  const LOYALTY_PROMO = 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months';
+  const CATEGORY_MAP: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
+
+  const getAutoNotes = (area: string, cat: string, term: string) => {
+    if (area === 'Regular FS') {
+      if (term === LOYALTY_PROMO) return LOYALTY_PROMO;
+      if (term === 'Advance Pay 5 Get 6') return "Regular Promo July 2026 - Bill in Advance Pay 5 Get 6 - NAB";
+      if (term === 'Advance Pay 9 Get 12') return "Regular Promo July 2026 - Bill in Advance Pay 9 Get 12 - NAB";
+      return "Regular Promo July 2026 - NAB";
+    }
+    if (area === 'Pro') {
+      if (term === 'Advance Pay 6 Get 7') return "Regular Promo Juli 2025 - SOHO PRO - Bill in Advance Pay 6 Get 7";
+      if (term === 'Advance Pay 12 Get 15') return "Regular Promo Juli 2025 - SOHO PRO - Bill in Advance Pay 12 Get 15";
+      return "Regular Promo Juli 2025 - SOHO PRO";
+    }
+    if (area === 'PIK 1 JMS') {
+      if (cat === 'Fiber Soho') {
+        if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - PIK 1 Area - Bill in Advance Pay 6 Get 7 June 2024";
+        if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - PIK 1 Area - Bill in Advance Pay 12 Get 14 June 2024";
+        return "Fiber SOHO Promo - PIK 1 Area June 2024";
+      }
+      if (term === 'Advance Pay 6 Get 7') return "Regular Promo June 2024 - PIK 1 JMS Area - Bill in Advance Pay 6 Get 7";
+      if (term === 'Advance Pay 12 Get 14') return "Regular Promo June 2024 - PIK 1 JMS Area - Bill in Advance Pay 12 Get 14";
+      return "Regular Promo June 2024 - PIK 1 JMS Area";
+    }
+    if (area === 'PIK 2 JMS') {
+      if (cat === 'Fiber Soho') {
+        if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 6 Get 7 June 2024";
+        if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 12 Get 14 June 2024";
+        return "Fiber SOHO Promo - PIK 2 Area May 2024";
+      }
+      if (term === 'Advance Pay 6 Get 7') return "Regular Promo July 2024 - PIK 2 JMS Area - Bill in Advance Pay 6 Get 7";
+      if (term === 'Advance Pay 12 Get 14') return "Regular Promo July 2024 - PIK 2 JMS Area - Bill in Advance Pay 12 Get 14";
+      return "Regular Promo July 2024 - PIK 2 JMS Area";
+    }
+    if (area === 'Golf Island') {
+      if (cat === 'Fiber Soho') {
+        if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 6 Get 7 May 2024";
+        if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 12 Get 14 May 2024";
+        return "Fiber SOHO Promo - Golf Island Area May 2024";
+      }
+      if (term === 'Advance Pay 6 Get 7') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 6 Get 7";
+      if (term === 'Advance Pay 12 Get 14') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 12 Get 14";
+      return "Regular Promo Maret 2025 - Golf Island Area";
+    }
+    return "";
+  };
+
   const getStbMonthMultiplier = (term: string) => {
     if (!term) return 1;
     if (term.includes('Get 6')) return 6;
@@ -481,9 +529,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       
       if (['area', 'paketLayanan', 'promoTerm', 'paketSpec'].includes(name)) {
         const areaData = PACKAGES_DATA[newData.area];
-        const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
-        const category = categoryMap[newData.paketLayanan];
-        const LOYALTY_PROMO = 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months';
+        const category = CATEGORY_MAP[newData.paketLayanan];
         const isLoyaltyPromo = newData.promoTerm === LOYALTY_PROMO;
         const resolveOverridePrice = (fallbackBasic: number) => {
           if (isLoyaltyPromo) {
@@ -775,52 +821,6 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             newData.biayaPaket = '0';
           }
         }
-
-        // Auto-fill Catatan (Notes)
-        const getAutoNotes = (area: string, cat: string, term: string) => {
-          if (area === 'Regular FS') {
-            if (term === LOYALTY_PROMO) return LOYALTY_PROMO;
-            if (term === 'Advance Pay 5 Get 6') return "Regular Promo July 2026 - Bill in Advance Pay 5 Get 6 - NAB";
-            if (term === 'Advance Pay 9 Get 12') return "Regular Promo July 2026 - Bill in Advance Pay 9 Get 12 - NAB";
-            return "Regular Promo July 2026 - NAB";
-          }
-          if (area === 'Pro') {
-            if (term === 'Advance Pay 6 Get 7') return "Regular Promo Juli 2025 - SOHO PRO - Bill in Advance Pay 6 Get 7";
-            if (term === 'Advance Pay 12 Get 15') return "Regular Promo Juli 2025 - SOHO PRO - Bill in Advance Pay 12 Get 15";
-            return "Regular Promo Juli 2025 - SOHO PRO";
-          }
-          if (area === 'PIK 1 JMS') {
-            if (cat === 'Fiber Soho') {
-              if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - PIK 1 Area - Bill in Advance Pay 6 Get 7 June 2024";
-              if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - PIK 1 Area - Bill in Advance Pay 12 Get 14 June 2024";
-              return "Fiber SOHO Promo - PIK 1 Area June 2024";
-            }
-            if (term === 'Advance Pay 6 Get 7') return "Regular Promo June 2024 - PIK 1 JMS Area - Bill in Advance Pay 6 Get 7";
-            if (term === 'Advance Pay 12 Get 14') return "Regular Promo June 2024 - PIK 1 JMS Area - Bill in Advance Pay 12 Get 14";
-            return "Regular Promo June 2024 - PIK 1 JMS Area";
-          }
-          if (area === 'PIK 2 JMS') {
-            if (cat === 'Fiber Soho') {
-              if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 6 Get 7 June 2024";
-              if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 12 Get 14 June 2024";
-              return "Fiber SOHO Promo - PIK 2 Area May 2024";
-            }
-            if (term === 'Advance Pay 6 Get 7') return "Regular Promo July 2024 - PIK 2 JMS Area - Bill in Advance Pay 6 Get 7";
-            if (term === 'Advance Pay 12 Get 14') return "Regular Promo July 2024 - PIK 2 JMS Area - Bill in Advance Pay 12 Get 14";
-            return "Regular Promo July 2024 - PIK 2 JMS Area";
-          }
-          if (area === 'Golf Island') {
-            if (cat === 'Fiber Soho') {
-              if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 6 Get 7 May 2024";
-              if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 12 Get 14 May 2024";
-              return "Fiber SOHO Promo - Golf Island Area May 2024";
-            }
-            if (term === 'Advance Pay 6 Get 7') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 6 Get 7";
-            if (term === 'Advance Pay 12 Get 14') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 12 Get 14";
-            return "Regular Promo Maret 2025 - Golf Island Area";
-          }
-          return "";
-        };
 
         const autoNotes = getAutoNotes(newData.area, category, newData.promoTerm);
         if (autoNotes) {
@@ -1942,7 +1942,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                     <div className="input-group" style={{ flex: 1 }}>
                       <label className="input-label">Promo</label>
                       <select name="promoTerm" className="input-field" value={formData.promoTerm} onChange={handleChange}>
-                        {availableTerms.map(t => <option key={t} value={t}>{t}</option>)}
+                        {availableTerms.map(t => (
+                          <option key={t} value={t}>
+                            {getAutoNotes(formData.area, selectedCategoryName, t) || t}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -2608,7 +2612,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 )}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '3px' }}>
-                {formData.area || 'Regular FS'} • {formData.promoTerm || 'Bulanan'}
+                {formData.area || 'Regular FS'} • {getAutoNotes(formData.area, CATEGORY_MAP[formData.paketLayanan], formData.promoTerm) || formData.promoTerm || 'Bulanan'}
               </div>
             </div>
           </div>
