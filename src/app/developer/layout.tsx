@@ -3,17 +3,30 @@ import Footer from "@/components/Footer";
 
 export default function DeveloperLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex stack-mobile app-layout-wrapper" style={{ height: '100vh', maxHeight: '100vh', overflow: 'hidden', backgroundColor: '#0F172A' }}>
+    <div className="flex stack-mobile app-layout-wrapper" style={{ height: '100vh', maxHeight: '100vh', overflow: 'hidden', backgroundColor: '#09090B' }}>
       <Sidebar role="Developer" />
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-        {/* Developer Mode Banner */}
-        <div style={{ backgroundColor: '#F59E0B', color: '#78350F', padding: '8px 16px', fontSize: '0.875rem', fontWeight: 600, textAlign: 'center' }}>
-          DEVELOPER MODE ACTIVE: You have elevated privileges.
+      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', backgroundColor: '#09090B' }}>
+        {/* Developer Mode Top Status Strip */}
+        <div style={{
+          backgroundColor: '#0C0C0E',
+          borderBottom: '1px solid #27272A',
+          padding: '8px 24px',
+          fontSize: '0.78rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          letterSpacing: '0.02em',
+        }}>
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#F59E0B', display: 'inline-block' }} />
+          <span style={{ fontWeight: 600, color: '#E4E4E7', fontFamily: 'monospace' }}>DEVELOPER MODE</span>
+          <span style={{ color: '#52525B' }}>|</span>
+          <span style={{ color: '#A1A1AA', fontWeight: 500 }}>Elevated system privileges active</span>
         </div>
         
-        <div style={{ flex: 1, color: '#F8FAFC' }}>
+        <div style={{ flex: 1, color: '#FAFAFA' }}>
           {children}
         </div>
         

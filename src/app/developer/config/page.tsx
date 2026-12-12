@@ -40,21 +40,21 @@ export default function PlatformConfigPage() {
         </div>
       )}
 
-      <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 className="h2" style={{ color: '#F8FAFC' }}>Konfigurasi Platform</h1>
-          <p style={{ color: '#94A3B8' }}>Atur variabel global, template PDF, dan pengaturan bisnis.</p>
+          <h1 className="h2" style={{ color: '#FAFAFA', margin: 0 }}>Konfigurasi Platform</h1>
+          <p style={{ color: '#A1A1AA', margin: '6px 0 0 0' }}>Atur variabel global, template PDF, dan pengaturan bisnis.</p>
         </div>
         <button 
           onClick={handleSave}
           disabled={saving}
           style={{ 
-            padding: '10px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#3B82F6', 
-            color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', 
-            fontWeight: 500, opacity: saving ? 0.7 : 1
+            padding: '10px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#FAFAFA', 
+            color: '#09090B', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', 
+            fontWeight: 600, opacity: saving ? 0.7 : 1, fontSize: '0.875rem'
           }}
         >
-          <Save size={18} /> {saving ? 'Menyimpan...' : 'Simpan Semua Konfigurasi'}
+          <Save size={16} /> {saving ? 'Menyimpan...' : 'Simpan Semua Konfigurasi'}
         </button>
       </header>
 
@@ -64,56 +64,56 @@ export default function PlatformConfigPage() {
         {/* Kolom Kiri */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
           
-          <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 20px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Settings size={20} color="#60A5FA" /> Variabel Bisnis & Biaya
+          <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 20px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
+              <Settings size={18} color="#A1A1AA" /> Variabel Bisnis & Biaya
             </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.9rem', color: '#CBD5E1' }}>Tarif PPN (%)</label>
+                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.875rem', color: '#D4D4D8' }}>Tarif PPN (%)</label>
                 <input 
                   type="number" 
                   value={config.ppnRate}
                   onChange={e => setConfig({...config, ppnRate: Number(e.target.value)})}
-                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                 />
               </div>
               
               <div>
-                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.9rem', color: '#CBD5E1' }}>Default Biaya Tambahan (Rp)</label>
+                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.875rem', color: '#D4D4D8' }}>Default Biaya Tambahan (Rp)</label>
                 <input 
                   type="number" 
                   value={config.biayaTambahanDefault}
                   onChange={e => setConfig({...config, biayaTambahanDefault: Number(e.target.value)})}
-                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                 />
               </div>
             </div>
           </div>
 
-          <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 20px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Package size={20} color="#F59E0B" /> Manajemen Paket (Blueprint)
+          <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 20px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
+              <Package size={18} color="#F59E0B" /> Manajemen Paket (Blueprint)
             </h3>
-            <p style={{ fontSize: '0.9rem', color: '#94A3B8', marginBottom: '16px' }}>
-              Fitur ini akan menghubungkan FormWizard dengan database tabel <code style={{ backgroundColor: '#0F172A', padding: '2px 6px', borderRadius: '4px' }}>packages</code> di masa mendatang, sehingga Anda dapat menambah/menghapus paket tanpa coding ulang.
+            <p style={{ fontSize: '0.875rem', color: '#A1A1AA', marginBottom: '16px' }}>
+              Fitur ini akan menghubungkan FormWizard dengan database tabel <code style={{ backgroundColor: '#09090B', border: '1px solid #27272A', padding: '2px 6px', borderRadius: '4px', color: '#E4E4E7' }}>packages</code> di masa mendatang, sehingga Anda dapat menambah/menghapus paket tanpa coding ulang.
             </p>
-            <div style={{ padding: '12px', backgroundColor: '#0F172A', borderRadius: '8px', border: '1px solid #334155', opacity: 0.7 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #334155', paddingBottom: '8px', marginBottom: '8px' }}>
-                <span style={{ color: '#CBD5E1' }}>Fiber 100Mbps</span>
-                <span style={{ color: '#94A3B8' }}>Rp 399.000</span>
+            <div style={{ padding: '12px', backgroundColor: '#09090B', borderRadius: '8px', border: '1px solid #27272A', opacity: 0.8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #27272A', paddingBottom: '8px', marginBottom: '8px' }}>
+                <span style={{ color: '#D4D4D8' }}>Fiber 100Mbps</span>
+                <span style={{ color: '#A1A1AA' }}>Rp 399.000</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #334155', paddingBottom: '8px', marginBottom: '8px' }}>
-                <span style={{ color: '#CBD5E1' }}>Safe 150Mbps</span>
-                <span style={{ color: '#94A3B8' }}>Rp 499.000</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #27272A', paddingBottom: '8px', marginBottom: '8px' }}>
+                <span style={{ color: '#D4D4D8' }}>Safe 150Mbps</span>
+                <span style={{ color: '#A1A1AA' }}>Rp 499.000</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#CBD5E1' }}>Pro 300Mbps</span>
-                <span style={{ color: '#94A3B8' }}>Rp 699.000</span>
+                <span style={{ color: '#D4D4D8' }}>Pro 300Mbps</span>
+                <span style={{ color: '#A1A1AA' }}>Rp 699.000</span>
               </div>
             </div>
-            <button style={{ marginTop: '16px', padding: '8px 16px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: 'transparent', color: '#94A3B8', cursor: 'not-allowed', width: '100%' }}>
+            <button style={{ marginTop: '16px', padding: '8px 16px', borderRadius: '6px', border: '1px solid #27272A', backgroundColor: '#18181B', color: '#71717A', cursor: 'not-allowed', width: '100%' }}>
               + Tambah Paket Baru (Segera Hadir)
             </button>
           </div>
@@ -123,28 +123,28 @@ export default function PlatformConfigPage() {
         {/* Kolom Kanan */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
           
-          <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 20px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileCode size={20} color="#10B981" /> PDF Template & AcroFields
+          <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 20px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
+              <FileCode size={18} color="#10B981" /> PDF Template & AcroFields
             </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.9rem', color: '#CBD5E1' }}>File Template Aktif</label>
+                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.875rem', color: '#D4D4D8' }}>File Template Aktif</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input 
                     type="text" 
                     value={config.pdfTemplateName}
                     readOnly
-                    style={{ flex: 1, padding: '10px 14px', backgroundColor: '#0F172A', color: '#64748B', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                    style={{ flex: 1, padding: '10px 14px', backgroundColor: '#09090B', color: '#71717A', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                   />
-                  <button style={{ padding: '0 16px', borderRadius: '6px', backgroundColor: '#334155', color: 'white', border: 'none', cursor: 'pointer' }}>Upload</button>
+                  <button style={{ padding: '0 16px', borderRadius: '6px', backgroundColor: '#18181B', border: '1px solid #27272A', color: '#FAFAFA', cursor: 'pointer' }}>Upload</button>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.9rem', color: '#CBD5E1' }}>AcroFields Mapping</label>
-                <div style={{ padding: '16px', backgroundColor: '#0F172A', borderRadius: '8px', border: '1px solid #334155', fontFamily: 'monospace', fontSize: '0.85rem', color: '#34D399', whiteSpace: 'pre', overflowX: 'auto' }}>
+                <label style={{ display: 'block', margin: '0 0 6px 0', fontSize: '0.875rem', color: '#D4D4D8' }}>AcroFields Mapping</label>
+                <div style={{ padding: '16px', backgroundColor: '#09090B', borderRadius: '8px', border: '1px solid #27272A', fontFamily: 'monospace', fontSize: '0.85rem', color: '#34D399', whiteSpace: 'pre', overflowX: 'auto' }}>
 {`{
   "namaLengkap": "Text1",
   "ktp": "Text2",
@@ -153,14 +153,14 @@ export default function PlatformConfigPage() {
   "signature": "SigField"
 }`}
                 </div>
-                <p style={{ fontSize: '0.8rem', color: '#64748B', marginTop: '8px' }}>Ubah mapping JSON di atas jika template PDF baru memiliki nama field yang berbeda.</p>
+                <p style={{ fontSize: '0.8rem', color: '#71717A', marginTop: '8px' }}>Ubah mapping JSON di atas jika template PDF baru memiliki nama field yang berbeda.</p>
               </div>
             </div>
           </div>
 
-          <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 20px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Settings size={20} color="#EF4444" /> System Toggles
+          <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 20px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
+              <Settings size={18} color="#EF4444" /> System Toggles
             </h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -169,9 +169,9 @@ export default function PlatformConfigPage() {
                   type="checkbox" 
                   checked={config.enableDrafts}
                   onChange={e => setConfig({...config, enableDrafts: e.target.checked})}
-                  style={{ width: '18px', height: '18px', accentColor: '#3B82F6' }}
+                  style={{ width: '18px', height: '18px', accentColor: '#FAFAFA' }}
                 />
-                <span style={{ color: '#CBD5E1' }}>Aktifkan Fitur Draft (Simpan Sementara)</span>
+                <span style={{ color: '#D4D4D8' }}>Aktifkan Fitur Draft (Simpan Sementara)</span>
               </label>
 
               <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}>

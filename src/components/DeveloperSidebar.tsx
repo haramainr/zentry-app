@@ -127,103 +127,94 @@ export default function DeveloperSidebar() {
           background: transparent;
         }
         .dev-sidebar-scroll::-webkit-scrollbar-thumb {
-          background: #22314A;
+          background: #27272A;
           border-radius: 9999px;
         }
         .dev-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-          background: #1E293B;
+          background: #3F3F46;
         }
         .dev-nav-item {
           display: flex;
           align-items: center;
-          gap: 14px;
-          border-radius: 14px;
-          color: #94A3B8;
+          gap: 12px;
+          border-radius: 8px;
+          color: #A1A1AA;
           font-weight: 500;
-          font-size: 0.9rem;
+          font-size: 0.875rem;
           text-decoration: none;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
           border: 1px solid transparent;
           position: relative;
-          overflow: hidden;
         }
         .dev-nav-item:hover:not(.active) {
-          background-color: #1E293B;
-          color: #F8FAFC;
-          transform: translateX(4px);
-          border-color: rgba(59, 130, 246, 0.2);
+          background-color: #18181B;
+          color: #FAFAFA;
+          border-color: #27272A;
         }
         .dev-nav-item:hover:not(.active) .dev-nav-icon {
-          color: #38BDF8;
-          transform: scale(1.1);
+          color: #FAFAFA;
         }
         .dev-nav-item.active {
-          background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-          color: #FFFFFF;
+          background-color: #18181B;
+          color: #FAFAFA;
           font-weight: 600;
-          box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-          border-color: rgba(96, 165, 250, 0.3);
+          border-color: #3F3F46;
         }
         .dev-nav-item.active .dev-nav-icon {
-          color: #FFFFFF;
+          color: #FAFAFA;
         }
         .dev-nav-icon {
-          transition: all 0.25s ease;
-          color: #64748B;
+          transition: color 0.15s ease;
+          color: #71717A;
         }
         .dev-status-card {
-          background-color: #1A2844;
-          border: 1px solid #283D5E;
-          border-radius: 18px;
-          padding: 14px 16px;
+          background-color: #141417;
+          border: 1px solid #27272A;
+          border-radius: 10px;
+          padding: 12px 14px;
           display: flex;
           align-items: center;
           gap: 12px;
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: border-color 0.15s ease;
         }
         .dev-status-card:hover {
-          transform: translateY(-2px);
-          border-color: #10B981;
-          box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+          border-color: #3F3F46;
         }
         .dev-logout-btn {
           width: 100%;
-          height: 44px;
+          height: 40px;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 10px;
-          border-radius: 14px;
-          border: 1px solid rgba(239, 68, 68, 0.4);
-          background-color: transparent;
+          gap: 8px;
+          border-radius: 8px;
+          border: 1px solid #27272A;
+          background-color: #141417;
           color: #F87171;
           font-weight: 600;
-          font-size: 0.95rem;
+          font-size: 0.875rem;
           cursor: pointer;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: all 0.15s ease;
         }
         .dev-logout-btn:hover {
-          background-color: #DC2626;
-          border-color: #EF4444;
+          background-color: #7F1D1D;
+          border-color: #991B1B;
           color: #FFFFFF;
-          transform: translateY(-1px);
-          box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
         }
       `}</style>
 
       {/* Mobile Topbar for Developer */}
-      <div className="mobile-topbar" style={{ backgroundColor: '#0B1220', borderBottom: '1px solid #22314A' }}>
+      <div className="mobile-topbar" style={{ backgroundColor: '#0C0C0E', borderBottom: '1px solid #27272A' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button 
             onClick={() => setMobileOpen(true)}
-            style={{ background: 'none', border: 'none', color: '#F8FAFC', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+            style={{ background: 'none', border: 'none', color: '#FAFAFA', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
           >
             <Menu size={26} />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '110px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
-            <span style={{ fontSize: '0.65rem', backgroundColor: '#0F172A', color: '#FFFFFF', padding: '2px 6px', borderRadius: '6px', fontWeight: 700 }}>DEV</span>
+            <span style={{ fontSize: '0.65rem', backgroundColor: '#18181B', border: '1px solid #27272A', color: '#FAFAFA', padding: '2px 6px', borderRadius: '4px', fontWeight: 700, fontFamily: 'monospace' }}>DEV</span>
           </div>
         </div>
       </div>
@@ -232,7 +223,7 @@ export default function DeveloperSidebar() {
       {mobileOpen && (
         <div 
           className="hidden-desktop" 
-          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.7)', backdropFilter: 'blur(4px)', zIndex: 90 }}
+          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(4px)', zIndex: 90 }}
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -241,16 +232,16 @@ export default function DeveloperSidebar() {
       <div 
         className={`sidebar-float-wrapper dev-sidebar-wrapper ${mobileOpen ? 'open' : ''}`}
         style={{ 
-          width: isCollapsed ? '96px' : '280px',
+          width: isCollapsed ? '88px' : '272px',
           padding: 0,
-          backgroundColor: '#0F172A',
-          borderRight: '1px solid #1E293B',
-          transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+          backgroundColor: '#0C0C0E',
+          borderRight: '1px solid #27272A',
+          transition: 'width 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
         <aside 
           style={{
-            backgroundColor: '#0F172A',
+            backgroundColor: '#0C0C0E',
             border: 'none',
             borderRadius: 0,
             boxShadow: 'none',
@@ -262,23 +253,11 @@ export default function DeveloperSidebar() {
             position: 'relative'
           }}
         >
-          {/* Subtle Top-Right Ambient Glow */}
-          <div style={{
-            position: 'absolute',
-            top: '-40px',
-            right: '-40px',
-            width: '140px',
-            height: '140px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%)',
-            pointerEvents: 'none',
-            zIndex: 0
-          }} />
-
           {/* Header / Logo Area */}
           <div style={{ 
-            padding: isCollapsed ? '26px 12px 20px 12px' : '26px 20px 20px 24px', 
-            marginBottom: '10px',
+            padding: isCollapsed ? '22px 12px 18px 12px' : '22px 18px 18px 20px', 
+            marginBottom: '6px',
+            borderBottom: '1px solid #18181B',
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: isCollapsed ? 'center' : 'space-between',
@@ -289,16 +268,15 @@ export default function DeveloperSidebar() {
             {!isCollapsed && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '145px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
+                  <img src="/zentry-logo.png" alt="ZEntry Logo" style={{ width: '138px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />
                 </div>
                 {/* Tech Badge Below Logo */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px' }}>
                   <span style={{ 
-                    width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981', 
-                    boxShadow: '0 0 8px #10B981', display: 'inline-block' 
-                  }} className="animate-pulse" />
+                    width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22C55E', display: 'inline-block' 
+                  }} />
                   <span style={{ 
-                    fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', color: '#38BDF8', 
+                    fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', color: '#A1A1AA', 
                     textTransform: 'uppercase', fontFamily: 'monospace' 
                   }}>
                     DEVELOPER CONSOLE
@@ -313,29 +291,29 @@ export default function DeveloperSidebar() {
               onClick={() => setCollapsed(!collapsed)}
               title={isCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
               style={{ 
-                background: '#1A2844', 
-                border: '1px solid #283D5E', 
+                background: '#141417', 
+                border: '1px solid #27272A', 
                 cursor: 'pointer', 
-                color: '#94A3B8',
+                color: '#A1A1AA',
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center', 
-                padding: '8px', 
-                borderRadius: '12px',
-                transition: 'all 0.2s ease'
+                padding: '7px', 
+                borderRadius: '8px',
+                transition: 'all 0.15s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#22314A';
-                e.currentTarget.style.color = '#FFFFFF';
-                e.currentTarget.style.borderColor = '#38BDF8';
+                e.currentTarget.style.backgroundColor = '#18181B';
+                e.currentTarget.style.color = '#FAFAFA';
+                e.currentTarget.style.borderColor = '#3F3F46';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#1A2844';
-                e.currentTarget.style.color = '#94A3B8';
-                e.currentTarget.style.borderColor = '#283D5E';
+                e.currentTarget.style.backgroundColor = '#141417';
+                e.currentTarget.style.color = '#A1A1AA';
+                e.currentTarget.style.borderColor = '#27272A';
               }}
             >
-              {isCollapsed ? <Menu size={20} /> : <X size={20} />}
+              {isCollapsed ? <Menu size={18} /> : <X size={18} />}
             </button>
             
             {/* Mobile Close Button */}
@@ -343,17 +321,17 @@ export default function DeveloperSidebar() {
               className="hidden-desktop"
               onClick={() => setMobileOpen(false)}
               style={{ 
-                background: '#1A2844', 
-                border: 'none', 
+                background: '#141417', 
+                border: '1px solid #27272A', 
                 cursor: 'pointer', 
-                color: '#94A3B8',
+                color: '#A1A1AA',
                 display: 'flex', 
                 alignItems: 'center', 
-                padding: '8px', 
-                borderRadius: '12px'
+                padding: '7px', 
+                borderRadius: '8px'
               }}
             >
-              <X size={20} />
+              <X size={18} />
             </button>
           </div>
           
@@ -367,20 +345,20 @@ export default function DeveloperSidebar() {
                     <div style={{ 
                       fontSize: '0.68rem', 
                       fontWeight: 700, 
-                      color: '#64748B', 
+                      color: '#71717A', 
                       textTransform: 'uppercase', 
-                      letterSpacing: '0.12em',
+                      letterSpacing: '0.1em',
                       padding: '4px 12px 6px 12px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px'
                     }}>
                       <span>{sec.title}</span>
-                      <div style={{ flex: 1, height: '1px', background: 'linear-gradient(to right, #22314A, transparent)' }} />
+                      <div style={{ flex: 1, height: '1px', backgroundColor: '#18181B' }} />
                     </div>
                   )}
                   {isCollapsed && secIdx > 0 && (
-                    <div style={{ height: '1px', backgroundColor: '#22314A', margin: '8px 12px' }} />
+                    <div style={{ height: '1px', backgroundColor: '#27272A', margin: '8px 12px' }} />
                   )}
 
                   {/* Section Items */}
@@ -396,16 +374,16 @@ export default function DeveloperSidebar() {
                             onClick={() => setMobileOpen(false)}
                             style={{ 
                               justifyContent: isCollapsed ? 'center' : 'flex-start', 
-                              padding: isCollapsed ? '14px 0' : '12px 16px' 
+                              padding: isCollapsed ? '12px 0' : '10px 14px' 
                             }} 
                             title={item.name}
                           >
-                            <IconComponent size={20} className="dev-nav-icon" style={{ minWidth: '20px' }} /> 
+                            <IconComponent size={18} className="dev-nav-icon" style={{ minWidth: '18px' }} /> 
                             {!isCollapsed && (
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                                 <span>{item.name}</span>
                                 {active && (
-                                  <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#FFFFFF', boxShadow: '0 0 6px #FFFFFF' }} />
+                                  <div style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#FAFAFA' }} />
                                 )}
                               </div>
                             )}
@@ -423,19 +401,19 @@ export default function DeveloperSidebar() {
                   <div style={{ 
                     fontSize: '0.68rem', 
                     fontWeight: 700, 
-                    color: '#64748B', 
+                    color: '#71717A', 
                     textTransform: 'uppercase', 
-                    letterSpacing: '0.12em',
+                    letterSpacing: '0.1em',
                     padding: '4px 12px 6px 12px',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px'
                   }}>
                     <span>SETTINGS</span>
-                    <div style={{ flex: 1, height: '1px', background: 'linear-gradient(to right, #22314A, transparent)' }} />
+                    <div style={{ flex: 1, height: '1px', backgroundColor: '#18181B' }} />
                   </div>
                 )}
-                {isCollapsed && <div style={{ height: '1px', backgroundColor: '#22314A', margin: '8px 12px' }} />}
+                {isCollapsed && <div style={{ height: '1px', backgroundColor: '#27272A', margin: '8px 12px' }} />}
                 
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   <li>
@@ -445,11 +423,11 @@ export default function DeveloperSidebar() {
                       onClick={() => setMobileOpen(false)}
                       style={{ 
                         justifyContent: isCollapsed ? 'center' : 'flex-start', 
-                        padding: isCollapsed ? '14px 0' : '12px 16px' 
+                        padding: isCollapsed ? '12px 0' : '10px 14px' 
                       }} 
                       title={settingsItem.name}
                     >
-                      <settingsItem.icon size={20} className="dev-nav-icon" style={{ minWidth: '20px' }} /> 
+                      <settingsItem.icon size={18} className="dev-nav-icon" style={{ minWidth: '18px' }} /> 
                       {!isCollapsed && <span>{settingsItem.name}</span>}
                     </Link>
                   </li>
@@ -460,36 +438,36 @@ export default function DeveloperSidebar() {
           
           {/* Footer Area / Status Card & Logout */}
           <div style={{ 
-            padding: isCollapsed ? '16px 10px' : '20px 18px', 
-            borderTop: '1px solid #22314A', 
+            padding: isCollapsed ? '14px 10px' : '16px 16px', 
+            borderTop: '1px solid #27272A', 
             display: 'flex', 
             flexDirection: 'column', 
-            gap: '14px', 
+            gap: '12px', 
             alignItems: 'center',
             marginTop: 'auto',
             flexShrink: 0,
-            backgroundColor: 'rgba(11, 18, 32, 0.4)',
+            backgroundColor: '#09090B',
             position: 'relative',
             zIndex: 1
           }}>
             
             {/* User Profile Card */}
             {!isCollapsed ? (
-              <div className="dev-status-card" style={{ width: '100%', cursor: 'pointer' }}>
+              <div className="dev-status-card" style={{ width: '100%' }}>
                 <div style={{ 
-                  width: '36px', height: '36px', borderRadius: '12px', 
-                  backgroundColor: 'rgba(59, 130, 246, 0.15)', border: '1px solid rgba(59, 130, 246, 0.3)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1E293B',
-                  boxShadow: '0 0 15px rgba(59, 130, 246, 0.25)', flexShrink: 0
+                  width: '34px', height: '34px', borderRadius: '8px', 
+                  backgroundColor: '#18181B', border: '1px solid #27272A',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#E4E4E7',
+                  flexShrink: 0
                 }}>
-                  <User size={18} />
+                  <User size={16} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', overflow: 'hidden' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#F8FAFC', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#FAFAFA', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                     {userName}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '0.74rem', fontWeight: 500, color: '#94A3B8', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{userEmail}</span>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 500, color: '#71717A', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{userEmail}</span>
                   </div>
                 </div>
               </div>
@@ -497,13 +475,12 @@ export default function DeveloperSidebar() {
               <div 
                 title={`${userName} (${userEmail})`} 
                 style={{ 
-                  width: '40px', height: '40px', borderRadius: '12px', 
-                  backgroundColor: 'rgba(59, 130, 246, 0.15)', border: '1px solid rgba(59, 130, 246, 0.3)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1E293B',
-                  boxShadow: '0 0 15px rgba(59, 130, 246, 0.25)'
+                  width: '38px', height: '38px', borderRadius: '8px', 
+                  backgroundColor: '#18181B', border: '1px solid #27272A',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#E4E4E7',
                 }}
               >
-                <User size={20} />
+                <User size={18} />
               </div>
             )}
             

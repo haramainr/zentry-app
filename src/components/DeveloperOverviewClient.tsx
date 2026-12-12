@@ -18,102 +18,102 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
       
       {/* HEADER OVERVIEW */}
       <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 800, color: "#FFFFFF", letterSpacing: "-0.5px" }}>
+        <h1 style={{ margin: 0, fontSize: "1.65rem", fontWeight: 700, color: "#FAFAFA", letterSpacing: "-0.4px" }}>
           System Overview
         </h1>
-        <p style={{ margin: "6px 0 0 0", fontSize: "0.95rem", color: "#94A3B8" }}>
+        <p style={{ margin: "6px 0 0 0", fontSize: "0.9rem", color: "#A1A1AA" }}>
           Live metrics and visual analytics across Zentry Database.
         </p>
       </div>
 
       {/* TOP STATS ROW */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px", marginBottom: "32px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px", marginBottom: "28px" }}>
         <div className="dev-card-static">
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-            <div className="dev-icon-wrapper" style={{ backgroundColor: "rgba(59, 130, 246, 0.1)", color: "#3B82F6" }}>
-              <Users size={20} />
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+            <div className="dev-icon-wrapper" style={{ backgroundColor: "#18181B", border: "1px solid #27272A", color: "#60A5FA" }}>
+              <Users size={18} />
             </div>
-            <h3 style={{ margin: 0, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 600 }}>Total Users</h3>
+            <h3 style={{ margin: 0, fontSize: "0.875rem", color: "#A1A1AA", fontWeight: 600 }}>Total Users</h3>
           </div>
-          <div style={{ fontSize: "2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "4px" }}>
+          <div style={{ fontSize: "2rem", fontWeight: 700, color: "#FAFAFA", marginBottom: "4px" }}>
             {stats.totalUsers}
           </div>
-          <div style={{ fontSize: "0.8rem", color: "#64748B" }}>Registered Accounts</div>
+          <div style={{ fontSize: "0.78rem", color: "#71717A" }}>Registered Accounts</div>
         </div>
 
         <div className="dev-card-static">
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-            <div className="dev-icon-wrapper" style={{ backgroundColor: "rgba(16, 185, 129, 0.1)", color: "#10B981" }}>
-              <CheckCircle2 size={20} />
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+            <div className="dev-icon-wrapper" style={{ backgroundColor: "#18181B", border: "1px solid #27272A", color: "#34D399" }}>
+              <CheckCircle2 size={18} />
             </div>
-            <h3 style={{ margin: 0, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 600 }}>Completed Forms</h3>
+            <h3 style={{ margin: 0, fontSize: "0.875rem", color: "#A1A1AA", fontWeight: 600 }}>Completed Forms</h3>
           </div>
-          <div style={{ fontSize: "2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "4px" }}>
+          <div style={{ fontSize: "2rem", fontWeight: 700, color: "#FAFAFA", marginBottom: "4px" }}>
             {stats.totalRegistrations}
           </div>
-          <div style={{ fontSize: "0.8rem", color: "#64748B" }}>Generated PDFs</div>
+          <div style={{ fontSize: "0.78rem", color: "#71717A" }}>Generated PDFs</div>
         </div>
 
         <div className="dev-card-static">
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-            <div className="dev-icon-wrapper" style={{ backgroundColor: "rgba(245, 158, 11, 0.1)", color: "#F59E0B" }}>
-              <FileEdit size={20} />
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+            <div className="dev-icon-wrapper" style={{ backgroundColor: "#18181B", border: "1px solid #27272A", color: "#FBBF24" }}>
+              <FileEdit size={18} />
             </div>
-            <h3 style={{ margin: 0, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 600 }}>Saved Drafts</h3>
+            <h3 style={{ margin: 0, fontSize: "0.875rem", color: "#A1A1AA", fontWeight: 600 }}>Saved Drafts</h3>
           </div>
-          <div style={{ fontSize: "2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "4px" }}>
+          <div style={{ fontSize: "2rem", fontWeight: 700, color: "#FAFAFA", marginBottom: "4px" }}>
             {stats.totalDrafts}
           </div>
-          <div style={{ fontSize: "0.8rem", color: "#64748B" }}>Pending Completion</div>
+          <div style={{ fontSize: "0.78rem", color: "#71717A" }}>Pending Completion</div>
         </div>
 
         <div className="dev-card-static">
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-            <div className="dev-icon-wrapper" style={{ backgroundColor: "rgba(168, 85, 247, 0.1)", color: "#A855F7" }}>
-              <Database size={20} />
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+            <div className="dev-icon-wrapper" style={{ backgroundColor: "#18181B", border: "1px solid #27272A", color: "#E4E4E7" }}>
+              <Database size={18} />
             </div>
-            <h3 style={{ margin: 0, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 600 }}>Total Records</h3>
+            <h3 style={{ margin: 0, fontSize: "0.875rem", color: "#A1A1AA", fontWeight: 600 }}>Total Records</h3>
           </div>
-          <div style={{ fontSize: "2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "4px" }}>
+          <div style={{ fontSize: "2rem", fontWeight: 700, color: "#FAFAFA", marginBottom: "4px" }}>
             {stats.totalSubmissions}
           </div>
-          <div style={{ fontSize: "0.8rem", color: "#64748B" }}>In Database</div>
+          <div style={{ fontSize: "0.78rem", color: "#71717A" }}>In Database</div>
         </div>
       </div>
 
       {/* CHARTS ROW */}
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "24px", marginBottom: "32px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "20px", marginBottom: "28px" }}>
         
         {/* Activity Area Chart */}
         <div className="dev-card-static" style={{ height: "350px", display: "flex", flexDirection: "column" }}>
-          <h3 style={{ margin: "0 0 20px 0", fontSize: "1.1rem", fontWeight: 700, color: "#FFFFFF" }}>Form Submissions Activity</h3>
+          <h3 style={{ margin: "0 0 20px 0", fontSize: "1.05rem", fontWeight: 600, color: "#FAFAFA" }}>Form Submissions Activity</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {activityChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={activityChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorSubmitted" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
+                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.25}/>
                       <stop offset="95%" stopColor="#10B981" stopOpacity={0}/>
                     </linearGradient>
                     <linearGradient id="colorDraft" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.3}/>
+                      <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.25}/>
                       <stop offset="95%" stopColor="#F59E0B" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(51, 65, 85, 0.4)" vertical={false} />
-                  <XAxis dataKey="date" stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#64748B" fontSize={12} tickLine={false} axisLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#27272A" vertical={false} />
+                  <XAxis dataKey="date" stroke="#71717A" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#71717A" fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip 
-                    contentStyle={{ backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: '8px', color: '#F8FAFC' }}
-                    itemStyle={{ color: '#E2E8F0' }}
+                    contentStyle={{ backgroundColor: '#141417', borderColor: '#27272A', borderRadius: '8px', color: '#FAFAFA' }}
+                    itemStyle={{ color: '#E4E4E7' }}
                   />
-                  <Area type="monotone" dataKey="submitted" name="Selesai" stroke="#10B981" strokeWidth={3} fillOpacity={1} fill="url(#colorSubmitted)" />
-                  <Area type="monotone" dataKey="draft" name="Draft" stroke="#F59E0B" strokeWidth={3} fillOpacity={1} fill="url(#colorDraft)" />
+                  <Area type="monotone" dataKey="submitted" name="Selesai" stroke="#10B981" strokeWidth={2} fillOpacity={1} fill="url(#colorSubmitted)" />
+                  <Area type="monotone" dataKey="draft" name="Draft" stroke="#F59E0B" strokeWidth={2} fillOpacity={1} fill="url(#colorDraft)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B' }}>
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#71717A' }}>
                 Belum ada data aktivitas
               </div>
             )}
@@ -122,7 +122,7 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
 
         {/* Packages Pie Chart */}
         <div className="dev-card-static" style={{ height: "350px", display: "flex", flexDirection: "column" }}>
-          <h3 style={{ margin: "0 0 20px 0", fontSize: "1.1rem", fontWeight: 700, color: "#FFFFFF" }}>Distribusi Layanan</h3>
+          <h3 style={{ margin: "0 0 20px 0", fontSize: "1.05rem", fontWeight: 600, color: "#FAFAFA" }}>Distribusi Layanan</h3>
           <div style={{ flex: 1, minHeight: 0 }}>
             {packagesChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -142,14 +142,14 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
                     ))}
                   </Pie>
                   <Tooltip 
-                    contentStyle={{ backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: '8px', color: '#F8FAFC' }}
-                    itemStyle={{ color: '#E2E8F0' }}
+                    contentStyle={{ backgroundColor: '#141417', borderColor: '#27272A', borderRadius: '8px', color: '#FAFAFA' }}
+                    itemStyle={{ color: '#E4E4E7' }}
                   />
-                  <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#94A3B8' }} />
+                  <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ fontSize: '12px', color: '#A1A1AA' }} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B' }}>
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#71717A' }}>
                 Belum ada data layanan
               </div>
             )}
@@ -157,14 +157,14 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "24px", alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "20px", alignItems: "start" }}>
         
         {/* RECENT SUBMISSIONS */}
         <section className="dev-card-static">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: "#FFFFFF" }}>Live Registrations Feed</h3>
-              <p style={{ margin: "4px 0 0 0", fontSize: "0.85rem", color: "#94A3B8" }}>Recent customer forms submitted by Sales</p>
+              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "#FAFAFA" }}>Live Registrations Feed</h3>
+              <p style={{ margin: "4px 0 0 0", fontSize: "0.82rem", color: "#A1A1AA" }}>Recent customer forms submitted by Sales</p>
             </div>
           </div>
 
@@ -172,38 +172,38 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
             <table className="dev-table" style={{ width: "100%", textAlign: "left", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={{ padding: "12px 16px", color: "#94A3B8", borderBottom: "1px solid #334155" }}>Time</th>
-                  <th style={{ padding: "12px 16px", color: "#94A3B8", borderBottom: "1px solid #334155" }}>Customer</th>
-                  <th style={{ padding: "12px 16px", color: "#94A3B8", borderBottom: "1px solid #334155" }}>Paket</th>
-                  <th style={{ padding: "12px 16px", color: "#94A3B8", borderBottom: "1px solid #334155" }}>Status</th>
-                  <th style={{ padding: "12px 16px", color: "#94A3B8", borderBottom: "1px solid #334155" }}>Sales</th>
+                  <th style={{ padding: "12px 14px", color: "#71717A", borderBottom: "1px solid #27272A", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>Time</th>
+                  <th style={{ padding: "12px 14px", color: "#71717A", borderBottom: "1px solid #27272A", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>Customer</th>
+                  <th style={{ padding: "12px 14px", color: "#71717A", borderBottom: "1px solid #27272A", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>Paket</th>
+                  <th style={{ padding: "12px 14px", color: "#71717A", borderBottom: "1px solid #27272A", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>Status</th>
+                  <th style={{ padding: "12px 14px", color: "#71717A", borderBottom: "1px solid #27272A", fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.04em" }}>Sales</th>
                 </tr>
               </thead>
               <tbody>
                 {recentSubmissions.map((sub: any) => (
-                  <tr key={sub.id} style={{ borderBottom: "1px solid #1E293B" }}>
-                    <td style={{ padding: "12px 16px", color: "#94A3B8", fontSize: "0.85rem", whiteSpace: "nowrap" }}>
+                  <tr key={sub.id} style={{ borderBottom: "1px solid #18181B" }}>
+                    <td style={{ padding: "12px 14px", color: "#A1A1AA", fontSize: "0.83rem", whiteSpace: "nowrap" }}>
                       {formatTime(sub.created_at)}
                     </td>
-                    <td style={{ padding: "12px 16px", fontWeight: 600, color: "#F8FAFC" }}>{sub.nama_lengkap}</td>
-                    <td style={{ padding: "12px 16px", color: "#CBD5E1", fontSize: "0.85rem" }}>{sub.paket_layanan || '-'}</td>
-                    <td style={{ padding: "12px 16px" }}>
+                    <td style={{ padding: "12px 14px", fontWeight: 600, color: "#FAFAFA", fontSize: "0.88rem" }}>{sub.nama_lengkap}</td>
+                    <td style={{ padding: "12px 14px", color: "#D4D4D8", fontSize: "0.83rem" }}>{sub.paket_layanan || '-'}</td>
+                    <td style={{ padding: "12px 14px" }}>
                       {sub.is_draft ? (
-                        <span style={{ backgroundColor: "rgba(245, 158, 11, 0.15)", color: "#F59E0B", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: 600 }}>
+                        <span style={{ backgroundColor: "rgba(245, 158, 11, 0.12)", border: "1px solid rgba(245, 158, 11, 0.25)", color: "#FBBF24", padding: "3px 9px", borderRadius: "6px", fontSize: "0.74rem", fontWeight: 600 }}>
                           Draft
                         </span>
                       ) : (
-                        <span style={{ backgroundColor: "rgba(16, 185, 129, 0.15)", color: "#34D399", padding: "4px 10px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: 600 }}>
+                        <span style={{ backgroundColor: "rgba(16, 185, 129, 0.12)", border: "1px solid rgba(16, 185, 129, 0.25)", color: "#34D399", padding: "3px 9px", borderRadius: "6px", fontSize: "0.74rem", fontWeight: 600 }}>
                           Selesai
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: "12px 16px", color: "#94A3B8", fontSize: "0.85rem" }}>{sub.user?.full_name || '-'}</td>
+                    <td style={{ padding: "12px 14px", color: "#A1A1AA", fontSize: "0.83rem" }}>{sub.user?.full_name || '-'}</td>
                   </tr>
                 ))}
                 {recentSubmissions.length === 0 && (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "32px", color: "#64748B" }}>
+                    <td colSpan={5} style={{ textAlign: "center", padding: "32px", color: "#71717A" }}>
                       Belum ada data registrasi pelanggan.
                     </td>
                   </tr>
@@ -216,13 +216,13 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
         
         {/* EXPIRING LICENSES */}
         {expiringUsers && expiringUsers.length > 0 && (
-          <section className="dev-card-static" style={{ marginBottom: "24px", border: "1px solid rgba(239, 68, 68, 0.3)", position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: '4px', backgroundColor: '#EF4444' }}></div>
-            <div style={{ marginBottom: "16px" }}>
-              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "#EF4444", display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={20} /> Lisensi Hampir Habis
+          <section className="dev-card-static" style={{ marginBottom: "20px", border: "1px solid rgba(239, 68, 68, 0.35)", position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: '3px', backgroundColor: '#EF4444' }}></div>
+            <div style={{ marginBottom: "14px" }}>
+              <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 600, color: "#F87171", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={18} /> Lisensi Hampir Habis
               </h3>
-              <p style={{ margin: "4px 0 0 0", fontSize: "0.85rem", color: "#FCA5A5" }}>Dalam 7 hari ke depan</p>
+              <p style={{ margin: "4px 0 0 0", fontSize: "0.82rem", color: "#FCA5A5" }}>Dalam 7 hari ke depan</p>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -232,10 +232,10 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
                 const isExpired = diff <= 0;
                 
                 return (
-                  <div key={u.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", backgroundColor: "rgba(239, 68, 68, 0.05)", borderRadius: "8px" }}>
+                  <div key={u.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", backgroundColor: "#18181B", border: "1px solid #27272A", borderRadius: "8px" }}>
                     <div>
-                      <div style={{ fontWeight: 600, color: "#F8FAFC", fontSize: "0.9rem" }}>{u.full_name}</div>
-                      <div style={{ color: isExpired ? "#EF4444" : "#FCA5A5", fontSize: "0.75rem", marginTop: "4px", fontWeight: isExpired ? 700 : 400 }}>
+                      <div style={{ fontWeight: 600, color: "#FAFAFA", fontSize: "0.88rem" }}>{u.full_name}</div>
+                      <div style={{ color: isExpired ? "#F87171" : "#FCA5A5", fontSize: "0.75rem", marginTop: "3px", fontWeight: isExpired ? 600 : 400 }}>
                         {isExpired ? 'Telah Berakhir!' : `Sisa ${diff} Hari (${expiry.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })})`}
                       </div>
                     </div>
@@ -248,19 +248,19 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
 
         {/* RECENT USERS */}
         <section className="dev-card-static">
-          <div style={{ marginBottom: "20px" }}>
-            <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: "#FFFFFF" }}>New Accounts</h3>
-            <p style={{ margin: "4px 0 0 0", fontSize: "0.85rem", color: "#94A3B8" }}>Recently registered employees</p>
+          <div style={{ marginBottom: "18px" }}>
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 600, color: "#FAFAFA" }}>New Accounts</h3>
+            <p style={{ margin: "4px 0 0 0", fontSize: "0.82rem", color: "#A1A1AA" }}>Recently registered employees</p>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {recentUsers.map((u: any) => (
-              <div key={u.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", backgroundColor: "#0F172A", borderRadius: "10px", border: "1px solid #1E293B" }}>
+              <div key={u.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px", backgroundColor: "#09090B", borderRadius: "8px", border: "1px solid #27272A" }}>
                 <div>
-                  <div style={{ fontWeight: 600, color: "#F8FAFC", fontSize: "0.95rem" }}>{u.full_name}</div>
-                  <div style={{ color: "#64748B", fontSize: "0.75rem", marginTop: "4px" }}>{formatTime(u.created_at)}</div>
+                  <div style={{ fontWeight: 600, color: "#FAFAFA", fontSize: "0.9rem" }}>{u.full_name}</div>
+                  <div style={{ color: "#71717A", fontSize: "0.75rem", marginTop: "3px" }}>{formatTime(u.created_at)}</div>
                 </div>
-                <span style={{ padding: "4px 8px", borderRadius: "6px", fontSize: "0.75rem", fontWeight: 600, backgroundColor: u.role === 'Leader' ? 'rgba(59, 130, 246, 0.15)' : u.role === 'Manager' || u.role === 'Developer' ? 'rgba(168, 85, 247, 0.15)' : 'rgba(100, 116, 139, 0.15)', color: u.role === 'Leader' ? '#60A5FA' : u.role === 'Manager' || u.role === 'Developer' ? '#C084FC' : '#94A3B8' }}>
+                <span style={{ padding: "3px 8px", borderRadius: "6px", fontSize: "0.74rem", fontWeight: 600, backgroundColor: '#18181B', border: '1px solid #27272A', color: u.role === 'Leader' ? '#60A5FA' : u.role === 'Manager' || u.role === 'Developer' ? '#E4E4E7' : '#A1A1AA' }}>
                   {u.role}
                 </span>
               </div>

@@ -114,42 +114,42 @@ export default async function AuditLogPage() {
   return (
     <div className="animate-fade-in" style={{ padding: 'var(--spacing-xl)', flex: 1 }}>
       <header style={{ marginBottom: 'var(--spacing-xl)' }}>
-        <h1 className="h2" style={{ color: '#F8FAFC' }}>Audit Log (Aktivitas Sistem)</h1>
-        <p style={{ color: '#94A3B8' }}>Jejak rekam aktivitas registrasi dan pembuatan akun secara *real-time*.</p>
+        <h1 className="h2" style={{ color: '#FAFAFA', margin: 0 }}>Audit Log (Aktivitas Sistem)</h1>
+        <p style={{ color: '#A1A1AA', margin: '6px 0 0 0' }}>Jejak rekam aktivitas registrasi dan pembuatan akun secara real-time.</p>
       </header>
 
-      <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', padding: '24px' }}>
+      <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', padding: '24px' }}>
         {logs.length === 0 ? (
-          <div style={{ textAlign: 'center', color: '#94A3B8', padding: '40px 0' }}>
+          <div style={{ textAlign: 'center', color: '#71717A', padding: '40px 0' }}>
             Belum ada aktivitas terekam di sistem.
           </div>
         ) : (
           <div style={{ position: 'relative', paddingLeft: '20px' }}>
             {/* Garis Vertikal Timeline */}
-            <div style={{ position: 'absolute', left: '29px', top: '10px', bottom: '10px', width: '2px', backgroundColor: '#334155' }}></div>
+            <div style={{ position: 'absolute', left: '29px', top: '10px', bottom: '10px', width: '2px', backgroundColor: '#27272A' }}></div>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {logs.slice(0, 100).map((log) => ( // Tampilkan maksimal 100 log terbaru
-                <div key={log.id} style={{ display: 'flex', gap: '20px', position: 'relative', zIndex: 1 }}>
+                <div key={log.id} style={{ display: 'flex', gap: '18px', position: 'relative', zIndex: 1 }}>
                   {/* Icon Log */}
                   <div style={{ 
                     width: '40px', height: '40px', borderRadius: '50%', 
                     backgroundColor: log.bgColor, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    flexShrink: 0, border: '4px solid #1E293B' 
+                    flexShrink: 0, border: '4px solid #111114' 
                   }}>
                     {log.icon}
                   </div>
                   
                   {/* Konten Log */}
-                  <div style={{ flex: 1, backgroundColor: '#0F172A', padding: '16px', borderRadius: '8px', border: '1px solid #334155' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ color: '#F8FAFC', fontWeight: 600 }}>{log.actor}</span>
-                      <span style={{ color: '#64748B', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div style={{ flex: 1, backgroundColor: '#09090B', padding: '14px 16px', borderRadius: '8px', border: '1px solid #27272A' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', gap: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ color: '#FAFAFA', fontWeight: 600 }}>{log.actor}</span>
+                      <span style={{ color: '#71717A', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Clock size={14} /> {formatWaktu(log.dateStr)}
                       </span>
                     </div>
-                    <div style={{ color: '#CBD5E1', fontSize: '0.95rem' }}>
-                      {log.action} <span style={{ color: '#94A3B8', fontStyle: 'italic' }}>({log.target})</span>
+                    <div style={{ color: '#D4D4D8', fontSize: '0.92rem' }}>
+                      {log.action} <span style={{ color: '#A1A1AA', fontStyle: 'italic' }}>({log.target})</span>
                     </div>
                   </div>
                 </div>

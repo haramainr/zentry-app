@@ -262,94 +262,95 @@ export default function UserManagementPage() {
 
   return (
     <div className="animate-fade-in" style={{ padding: 'var(--spacing-xl)', flex: 1 }}>
-      <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 className="h2" style={{ color: '#F8FAFC' }}>User Management</h1>
-          <p style={{ color: '#94A3B8' }}>Atur peran, keanggotaan tim, dan status akun seluruh platform.</p>
+          <h1 className="h2" style={{ color: '#FAFAFA', margin: 0 }}>User Management</h1>
+          <p style={{ color: '#A1A1AA', margin: '6px 0 0 0', fontSize: '0.9rem' }}>Atur peran, keanggotaan tim, dan status akun seluruh platform.</p>
         </div>
         
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ position: 'relative' }}>
-              <Search size={18} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+              <Search size={16} color="#71717A" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
               <input 
                 type="text" 
-                placeholder="Cari nama pengguna..." 
+                placeholder="Cari nama atau email..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{ 
-                  padding: '10px 10px 10px 38px', borderRadius: '8px', border: '1px solid #334155', backgroundColor: '#1E293B', color: 'white', outline: 'none'
+                  padding: '9px 12px 9px 36px', borderRadius: '8px', border: '1px solid #27272A', backgroundColor: '#111114', color: '#FAFAFA', outline: 'none', fontSize: '0.875rem'
                 }}
               />
             </div>
             <button 
               onClick={() => { setCreateMode('TL_SALES'); setShowCreateModal(true); }}
-              style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: '#10B981', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)' }}
+              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#FAFAFA', color: '#09090B', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '0.875rem' }}
             >
-              <Shield size={18} /> + Akun Sales TL
+              <Shield size={16} /> + Akun Sales TL
             </button>
             <button 
               onClick={() => { setCreateMode('STANDARD'); setShowCreateModal(true); }}
-              style={{ padding: '10px 16px', borderRadius: '8px', backgroundColor: '#3B82F6', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}
+              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#18181B', color: '#FAFAFA', border: '1px solid #27272A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '0.875rem' }}
             >
-              <Plus size={18} /> Tambah Akun Biasa
+              <Plus size={16} /> Tambah Akun Biasa
             </button>
           </div>
       </header>
 
-      <div style={{ backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', overflowX: 'auto' }}>
+      <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', overflowX: 'auto' }}>
         {loading ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8' }}>Memuat data pengguna...</div>
+          <div style={{ padding: '40px', textAlign: 'center', color: '#A1A1AA' }}>Memuat data pengguna...</div>
         ) : (
           <div className="table-responsive">
 
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', color: '#F8FAFC' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', color: '#FAFAFA' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #334155', backgroundColor: '#0F172A' }}>
-                <th style={{ padding: '16px', color: '#94A3B8', fontWeight: 500 }}>Nama Lengkap</th>
-                <th style={{ padding: '16px', color: '#94A3B8', fontWeight: 500 }}>Role</th>
-                <th style={{ padding: '16px', color: '#94A3B8', fontWeight: 500 }}>Tim (Supervisor)</th>
-                <th style={{ padding: '16px', color: '#94A3B8', fontWeight: 500 }}>Status</th>
-                <th style={{ padding: '16px', color: '#94A3B8', fontWeight: 500, textAlign: 'right' }}>Aksi</th>
+              <tr style={{ borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E' }}>
+                <th style={{ padding: '14px 16px', color: '#71717A', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Nama Lengkap</th>
+                <th style={{ padding: '14px 16px', color: '#71717A', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Role</th>
+                <th style={{ padding: '14px 16px', color: '#71717A', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Tim (Supervisor)</th>
+                <th style={{ padding: '14px 16px', color: '#71717A', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</th>
+                <th style={{ padding: '14px 16px', color: '#71717A', fontWeight: 600, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#94A3B8' }}>
+                  <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#71717A' }}>
                     Tidak ada pengguna yang ditemukan.
                   </td>
                 </tr>
               ) : filteredUsers.map(user => {
                 const supervisor = users.find(u => u.id === user.supervisor_id);
                 return (
-                  <tr key={user.id} style={{ borderBottom: '1px solid #334155' }}>
-                    <td style={{ padding: '16px' }}>
-                      <div style={{ fontWeight: 500 }}>{user.full_name}</div>
-                      <div style={{ fontSize: '0.8rem', color: '#94A3B8' }}>{user.email || '(Email tidak tersimpan di database)'}</div>
+                  <tr key={user.id} style={{ borderBottom: '1px solid #18181B' }}>
+                    <td style={{ padding: '14px 16px' }}>
+                      <div style={{ fontWeight: 500, color: '#FAFAFA' }}>{user.full_name}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#71717A', marginTop: '2px' }}>{user.email || '(Email tidak tersimpan di database)'}</div>
                     </td>
-                    <td style={{ padding: '16px' }}>
+                    <td style={{ padding: '14px 16px' }}>
                       <span style={{ 
-                        padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600,
-                        backgroundColor: user.role === 'Developer' ? 'rgba(139, 92, 246, 0.2)' : user.role === 'Manager' ? 'rgba(239, 68, 68, 0.2)' : user.role === 'Leader' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                        color: user.role === 'Developer' ? '#C4B5FD' : user.role === 'Manager' ? '#FCA5A5' : user.role === 'Leader' ? '#FCD34D' : '#93C5FD'
+                        padding: '3px 8px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600,
+                        backgroundColor: '#18181B',
+                        border: '1px solid #27272A',
+                        color: user.role === 'Developer' ? '#E4E4E7' : user.role === 'Manager' ? '#FCA5A5' : user.role === 'Leader' ? '#FCD34D' : '#93C5FD'
                       }}>
                         {user.role}
                       </span>
                     </td>
-                    <td style={{ padding: '16px', color: '#CBD5E1' }}>
-                      {supervisor ? supervisor.full_name : <span style={{ color: '#64748B' }}>-</span>}
+                    <td style={{ padding: '14px 16px', color: '#D4D4D8', fontSize: '0.875rem' }}>
+                      {supervisor ? supervisor.full_name : <span style={{ color: '#52525B' }}>-</span>}
                     </td>
-                    <td style={{ padding: '16px' }}>
+                    <td style={{ padding: '14px 16px' }}>
                       <span style={{ 
-                        display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.875rem',
+                        display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem',
                         color: user.subscription_status === 'Active' ? '#34D399' : '#F87171' 
                       }}>
-                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: user.subscription_status === 'Active' ? '#34D399' : '#F87171' }}></div>
+                        <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: user.subscription_status === 'Active' ? '#34D399' : '#F87171' }}></div>
                         {user.subscription_status || 'Active'}
                         
                         {/* Countdown for active users */}
                         {user.subscription_status === 'Active' && user.subscription_end_date && user.role !== 'Developer' && user.role !== 'Admin' && (
-                          <span style={{ fontSize: '0.75rem', color: '#94A3B8', marginLeft: '4px' }}>
+                          <span style={{ fontSize: '0.75rem', color: '#71717A', marginLeft: '4px' }}>
                             {(() => {
                               const end = new Date(user.subscription_end_date);
                               const diff = end.getTime() - new Date().getTime();
@@ -365,33 +366,33 @@ export default function UserManagementPage() {
                         )}
                       </span>
                     </td>
-                    <td style={{ padding: '16px', textAlign: 'right' }}>
+                    <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
                         <button 
                           onClick={() => handleEditClick(user)}
                           style={{ 
-                            background: 'none', border: 'none', cursor: 'pointer', color: '#60A5FA',
-                            display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 12px',
-                            borderRadius: '6px', backgroundColor: 'rgba(59, 130, 246, 0.1)'
+                            border: '1px solid #27272A', cursor: 'pointer', color: '#E4E4E7',
+                            display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px',
+                            borderRadius: '6px', backgroundColor: '#18181B', fontSize: '0.8rem', fontWeight: 500
                           }}
                         >
-                          <Edit size={16} /> Edit
+                          <Edit size={14} /> Edit
                         </button>
                         <button 
                           onClick={() => { setSelectedUserForSig(user); setShowSigModal(true); }}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#10B981', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 12px', borderRadius: '6px', backgroundColor: 'rgba(16, 185, 129, 0.1)' }}
+                          style={{ border: '1px solid #27272A', cursor: 'pointer', color: '#34D399', display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px', borderRadius: '6px', backgroundColor: '#18181B', fontSize: '0.8rem', fontWeight: 500 }}
                         >
-                          <Upload size={16} /> Upload TTD
+                          <Upload size={14} /> Upload TTD
                         </button>
                         <button 
                           onClick={() => handleDelete(user)}
                           style={{ 
-                            background: 'none', border: 'none', cursor: 'pointer', color: '#EF4444',
-                            display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 12px',
-                            borderRadius: '6px', backgroundColor: 'rgba(239, 68, 68, 0.1)'
+                            border: '1px solid rgba(239, 68, 68, 0.25)', cursor: 'pointer', color: '#F87171',
+                            display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px',
+                            borderRadius: '6px', backgroundColor: 'rgba(239, 68, 68, 0.08)', fontSize: '0.8rem', fontWeight: 500
                           }}
                         >
-                          <Trash2 size={16} /> Hapus
+                          <Trash2 size={14} /> Hapus
                         </button>
                       </div>
                     </td>
@@ -409,36 +410,36 @@ export default function UserManagementPage() {
       {editingUser && (
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
-          backgroundColor: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(4px)',
+          backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
         }}>
           <div className="animate-fade-in" style={{ 
-            backgroundColor: '#1E293B', width: '100%', maxWidth: '450px', 
-            borderRadius: '12px', border: '1px solid #334155', overflow: 'hidden'
+            backgroundColor: '#111114', width: '100%', maxWidth: '450px', 
+            borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden'
           }}>
-            <div style={{ padding: '20px', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <UserCog size={20} color="#60A5FA" /> Edit Pengguna
+            <div style={{ padding: '18px 20px', borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
+                <UserCog size={18} color="#A1A1AA" /> Edit Pengguna
               </h3>
-              <button onClick={() => setEditingUser(null)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
+              <button onClick={() => setEditingUser(null)} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer' }}>
                 <X size={20} />
               </button>
             </div>
             
             <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Nama Pengguna</p>
-                <div style={{ padding: '10px 14px', backgroundColor: '#0F172A', borderRadius: '6px', color: '#F8FAFC', border: '1px solid #334155' }}>
+                <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Nama Pengguna</p>
+                <div style={{ padding: '10px 14px', backgroundColor: '#09090B', borderRadius: '6px', color: '#FAFAFA', border: '1px solid #27272A' }}>
                   {editingUser.full_name}
                 </div>
               </div>
 
               <div>
-                <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Role (Jabatan)</p>
+                <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Role (Jabatan)</p>
                 <select 
                   value={editForm.role}
                   onChange={(e) => setEditForm({...editForm, role: e.target.value})}
-                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                 >
                   <option value="Sales">Sales</option>
                   <option value="Leader">Leader</option>
@@ -449,12 +450,12 @@ export default function UserManagementPage() {
                 
                 {editForm.subscription_status === 'Active' && (
                   <div style={{ marginTop: '16px' }}>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Tanggal Berakhir Lisensi</p>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Tanggal Berakhir Lisensi</p>
                     <input 
                       type="date" 
                       value={editForm.subscription_end_date}
                       onChange={(e) => setEditForm({...editForm, subscription_end_date: e.target.value})}
-                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none', colorScheme: 'dark' }}
+                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', colorScheme: 'dark' }}
                     />
                   </div>
                 )}
@@ -464,11 +465,11 @@ export default function UserManagementPage() {
 
               {editForm.role === 'Sales' && (
                 <div>
-                  <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Tim (Supervisor)</p>
+                  <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Tim (Supervisor)</p>
                   <select 
                     value={editForm.supervisor_id}
                     onChange={(e) => setEditForm({...editForm, supervisor_id: e.target.value})}
-                    style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                    style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                   >
                     <option value="">Tanpa Tim (Kosong)</option>
                     {leaders.map(l => (
@@ -479,11 +480,11 @@ export default function UserManagementPage() {
               )}
 
               <div>
-                <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Status Akun</p>
+                <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Status Akun</p>
                 <select 
                   value={editForm.subscription_status}
                   onChange={(e) => setEditForm({...editForm, subscription_status: e.target.value})}
-                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}
+                  style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}
                 >
                   <option value="Active">Active</option>
                   <option value="Pending Approval">Pending Approval (Menunggu Aktivasi)</option>
@@ -493,19 +494,19 @@ export default function UserManagementPage() {
               </div>
             </div>
 
-            <div style={{ padding: '20px', borderTop: '1px solid #334155', display: 'flex', justifyContent: 'flex-end', gap: '12px', backgroundColor: '#0F172A' }}>
+            <div style={{ padding: '16px 20px', borderTop: '1px solid #27272A', display: 'flex', justifyContent: 'flex-end', gap: '10px', backgroundColor: '#0C0C0E' }}>
               <button 
                 onClick={() => setEditingUser(null)}
-                style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: 'transparent', color: '#F8FAFC', cursor: 'pointer' }}
+                style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #27272A', backgroundColor: '#18181B', color: '#E4E4E7', cursor: 'pointer', fontSize: '0.85rem' }}
               >
                 Batal
               </button>
               <button 
                 onClick={handleSave}
                 disabled={saving}
-                style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: '#3B82F6', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', opacity: saving ? 0.7 : 1 }}
+                style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', backgroundColor: '#FAFAFA', color: '#09090B', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', opacity: saving ? 0.7 : 1, fontSize: '0.85rem' }}
               >
-                <Save size={16} /> {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+                <Save size={15} /> {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
               </button>
             </div>
           </div>
@@ -514,27 +515,27 @@ export default function UserManagementPage() {
     
       {/* Create Modal */}
       {showCreateModal && typeof document !== 'undefined' ? createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div className="animate-fade-in" style={{ backgroundColor: '#1E293B', width: '100%', maxWidth: '480px', borderRadius: '12px', border: '1px solid #334155', overflow: 'hidden', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div className="animate-fade-in" style={{ backgroundColor: '#111114', width: '100%', maxWidth: '480px', borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
             
             {/* Header */}
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#0F172A' }}>
-              <h3 style={{ margin: 0, color: '#F8FAFC', fontSize: '1.1rem' }}>Buat Akun Baru</h3>
-              <button onClick={() => setShowCreateModal(false)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}><X size={20} /></button>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid #27272A', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#0C0C0E' }}>
+              <h3 style={{ margin: 0, color: '#FAFAFA', fontSize: '1.05rem' }}>Buat Akun Baru</h3>
+              <button onClick={() => setShowCreateModal(false)} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer' }}><X size={20} /></button>
             </div>
 
             {/* Mode Switch Tabs */}
-            <div style={{ display: 'flex', borderBottom: '1px solid #334155', backgroundColor: '#0B1120' }}>
+            <div style={{ display: 'flex', borderBottom: '1px solid #27272A', backgroundColor: '#09090B' }}>
               <button
                 type="button"
                 onClick={() => setCreateMode('TL_SALES')}
                 style={{
                   flex: 1,
                   padding: '12px 16px',
-                  background: createMode === 'TL_SALES' ? '#1E293B' : 'transparent',
+                  background: createMode === 'TL_SALES' ? '#141417' : 'transparent',
                   border: 'none',
-                  borderBottom: createMode === 'TL_SALES' ? '2px solid #10B981' : 'none',
-                  color: createMode === 'TL_SALES' ? '#34D399' : '#94A3B8',
+                  borderBottom: createMode === 'TL_SALES' ? '2px solid #FAFAFA' : 'none',
+                  color: createMode === 'TL_SALES' ? '#FAFAFA' : '#71717A',
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontSize: '0.85rem',
@@ -552,10 +553,10 @@ export default function UserManagementPage() {
                 style={{
                   flex: 1,
                   padding: '12px 16px',
-                  background: createMode === 'STANDARD' ? '#1E293B' : 'transparent',
+                  background: createMode === 'STANDARD' ? '#141417' : 'transparent',
                   border: 'none',
-                  borderBottom: createMode === 'STANDARD' ? '2px solid #3B82F6' : 'none',
-                  color: createMode === 'STANDARD' ? '#60A5FA' : '#94A3B8',
+                  borderBottom: createMode === 'STANDARD' ? '2px solid #FAFAFA' : 'none',
+                  color: createMode === 'STANDARD' ? '#FAFAFA' : '#71717A',
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontSize: '0.85rem',
@@ -573,12 +574,12 @@ export default function UserManagementPage() {
             <div style={{ overflowY: 'auto', flex: 1 }}>
               {createMode === 'TL_SALES' ? (
                 <form onSubmit={handleCreateTlSalesUser} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div style={{ padding: '10px 12px', backgroundColor: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '8px', fontSize: '0.785rem', color: '#A7F3D0', lineHeight: 1.4 }}>
-                    💡 <strong>Format Akun Sales TL:</strong> Akun ini sama persis dengan sistem <em>alfath_sales</em>, <em>parulian_sales</em>, atau <em>ayi_cro</em>. Nama & Tanda Tangan TL yang diisi di sini akan otomatis terkunci di kolom kanan bawah PDF formulir!
+                  <div style={{ padding: '10px 12px', backgroundColor: '#18181B', border: '1px solid #27272A', borderRadius: '8px', fontSize: '0.785rem', color: '#D4D4D8', lineHeight: 1.45 }}>
+                    <strong style={{ color: '#FAFAFA' }}>Format Akun Sales TL:</strong> Nama &amp; tanda tangan Team Leader yang diisi akan otomatis terkunci pada kolom kanan bawah PDF formulir.
                   </div>
 
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
                       Nama Lengkap Team Leader (TL) <span style={{ color: '#EF4444' }}>*</span>
                     </p>
                     <input 
@@ -596,36 +597,36 @@ export default function UserManagementPage() {
                           salesEmail: prev.salesEmail || (firstWord ? `${firstWord.toLowerCase()}_sales@zentry.com` : '')
                         }));
                       }} 
-                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} 
+                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} 
                     />
-                    <span style={{ fontSize: '0.72rem', color: '#64748B' }}>Nama ini yang akan tercetak di kotak tanda tangan TL (kanan bawah PDF).</span>
+                    <span style={{ fontSize: '0.72rem', color: '#71717A' }}>Nama ini yang akan tercetak di kotak tanda tangan TL (kanan bawah PDF).</span>
                   </div>
 
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
                       Tanda Tangan Digital TL <span style={{ color: '#EF4444' }}>*</span>
                     </p>
                     <input type="file" accept="image/*" ref={tlSigFileInputRef} onChange={handleTlSigUpload} style={{ display: 'none' }} />
                     <div 
                       onClick={() => tlSigFileInputRef.current?.click()} 
                       style={{ 
-                        border: '2px dashed #334155', 
+                        border: '1px dashed #3F3F46', 
                         borderRadius: '8px', 
                         padding: '16px', 
                         textAlign: 'center', 
                         cursor: 'pointer', 
-                        backgroundColor: '#0F172A',
+                        backgroundColor: '#09090B',
                         transition: 'all 0.2s'
                       }}
                     >
                       {tlSigBase64 ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                           <img src={tlSigBase64} alt="Preview TTD TL" style={{ maxHeight: '80px', objectFit: 'contain' }} />
-                          <span style={{ fontSize: '0.75rem', color: '#10B981', fontWeight: 600 }}>✓ Tanda Tangan Terpilih (Klik untuk ganti)</span>
+                          <span style={{ fontSize: '0.75rem', color: '#34D399', fontWeight: 600 }}>Tanda Tangan Terpilih (Klik untuk ganti)</span>
                         </div>
                       ) : (
-                        <div style={{ color: '#94A3B8', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                          <Upload size={20} color="#64748B" />
+                        <div style={{ color: '#A1A1AA', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                          <Upload size={20} color="#71717A" />
                           <span style={{ fontSize: '0.82rem', fontWeight: 500 }}>Klik untuk pilih file tanda tangan (.png transparan)</span>
                         </div>
                       )}
@@ -633,7 +634,7 @@ export default function UserManagementPage() {
                   </div>
 
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
                       Email Login Sales <span style={{ color: '#EF4444' }}>*</span>
                     </p>
                     <input 
@@ -642,12 +643,12 @@ export default function UserManagementPage() {
                       placeholder="Contoh: dimas_sales@zentry.com" 
                       value={tlSalesForm.salesEmail} 
                       onChange={e => setTlSalesForm({...tlSalesForm, salesEmail: e.target.value})} 
-                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} 
+                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} 
                     />
                   </div>
 
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
                       Password Login <span style={{ color: '#EF4444' }}>*</span>
                     </p>
                     <input 
@@ -657,12 +658,12 @@ export default function UserManagementPage() {
                       placeholder="Contoh: password123" 
                       value={tlSalesForm.salesPassword} 
                       onChange={e => setTlSalesForm({...tlSalesForm, salesPassword: e.target.value})} 
-                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} 
+                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} 
                     />
                   </div>
 
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8', fontWeight: 500 }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
                       Nama Akun / Sales Display (Opsional)
                     </p>
                     <input 
@@ -670,7 +671,7 @@ export default function UserManagementPage() {
                       placeholder="Contoh: Sales Dimas" 
                       value={tlSalesForm.salesFullName} 
                       onChange={e => setTlSalesForm({...tlSalesForm, salesFullName: e.target.value})} 
-                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} 
+                      style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} 
                     />
                   </div>
 
@@ -678,41 +679,40 @@ export default function UserManagementPage() {
                     type="submit" 
                     disabled={creating} 
                     style={{ 
-                      padding: '12px 16px', 
+                      padding: '11px 16px', 
                       borderRadius: '8px', 
                       border: 'none', 
-                      backgroundColor: '#10B981', 
-                      color: 'white', 
+                      backgroundColor: '#FAFAFA', 
+                      color: '#09090B', 
                       cursor: creating ? 'not-allowed' : 'pointer', 
-                      fontWeight: 700, 
+                      fontWeight: 600, 
                       marginTop: '6px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
-                      boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3)'
                     }}
                   >
-                    <Shield size={18} /> {creating ? 'Memproses Akun...' : 'Simpan & Aktifkan Akun Sales TL'}
+                    <Shield size={16} /> {creating ? 'Memproses Akun...' : 'Simpan & Aktifkan Akun Sales TL'}
                   </button>
                 </form>
               ) : (
                 <form onSubmit={handleCreateUser} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Nama Lengkap</p>
-                    <input required type="text" value={createForm.fullName} onChange={e => setCreateForm({...createForm, fullName: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} />
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Nama Lengkap</p>
+                    <input required type="text" value={createForm.fullName} onChange={e => setCreateForm({...createForm, fullName: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
                   </div>
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Email</p>
-                    <input required type="email" value={createForm.email} onChange={e => setCreateForm({...createForm, email: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} />
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Email</p>
+                    <input required type="email" value={createForm.email} onChange={e => setCreateForm({...createForm, email: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
                   </div>
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Password</p>
-                    <input required type="text" minLength={6} value={createForm.password} onChange={e => setCreateForm({...createForm, password: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }} />
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Password</p>
+                    <input required type="text" minLength={6} value={createForm.password} onChange={e => setCreateForm({...createForm, password: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
                   </div>
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Role / Jabatan</p>
-                    <select value={createForm.role} onChange={e => setCreateForm({...createForm, role: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Role / Jabatan</p>
+                    <select value={createForm.role} onChange={e => setCreateForm({...createForm, role: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}>
                       <option value="Sales">Sales</option>
                       <option value="Leader">Leader</option>
                       <option value="Manager">Manager</option>
@@ -721,14 +721,14 @@ export default function UserManagementPage() {
                   </div>
                   {createForm.role === 'Sales' && (
                     <div>
-                      <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Pilih Atasan (Leader)</p>
-                      <select value={createForm.supervisorId} onChange={e => setCreateForm({...createForm, supervisorId: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none' }}>
+                      <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Pilih Atasan (Leader)</p>
+                      <select value={createForm.supervisorId} onChange={e => setCreateForm({...createForm, supervisorId: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }}>
                         <option value="">-- Pilih Leader --</option>
                         {leaders.map(l => <option key={l.id} value={l.id}>{l.full_name}</option>)}
                       </select>
                     </div>
                   )}
-                  <button type="submit" disabled={creating} style={{ padding: '10px 16px', borderRadius: '6px', border: 'none', backgroundColor: '#3B82F6', color: 'white', cursor: 'pointer', fontWeight: 600, marginTop: '8px' }}>
+                  <button type="submit" disabled={creating} style={{ padding: '10px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#FAFAFA', color: '#09090B', cursor: 'pointer', fontWeight: 600, marginTop: '8px' }}>
                     {creating ? 'Menyimpan...' : 'Buat Akun Standar'}
                   </button>
                 </form>
@@ -739,18 +739,18 @@ export default function UserManagementPage() {
 
       {/* Signature Modal */}
       {showSigModal && typeof document !== 'undefined' ? createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="animate-fade-in" style={{ backgroundColor: '#1E293B', width: '100%', maxWidth: '400px', borderRadius: '12px', border: '1px solid #334155', overflow: 'hidden', padding: '24px' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div className="animate-fade-in" style={{ backgroundColor: '#111114', width: '100%', maxWidth: '400px', borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#F8FAFC' }}>Tanda Tangan: {selectedUserForSig?.full_name}</h3>
-              <button onClick={() => { setShowSigModal(false); setSigBase64(null); }} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}><X size={20} /></button>
+              <h3 style={{ margin: 0, color: '#FAFAFA' }}>Tanda Tangan: {selectedUserForSig?.full_name}</h3>
+              <button onClick={() => { setShowSigModal(false); setSigBase64(null); }} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer' }}><X size={20} /></button>
             </div>
-            <p style={{ margin: '0 0 16px 0', fontSize: '0.85rem', color: '#94A3B8' }}>Upload gambar tanda tangan berlatar transparan (.png/.jpeg).</p>
+            <p style={{ margin: '0 0 16px 0', fontSize: '0.85rem', color: '#A1A1AA' }}>Upload gambar tanda tangan berlatar transparan (.png/.jpeg).</p>
             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleSigUpload} style={{ display: 'none' }} />
-            <div onClick={() => fileInputRef.current?.click()} style={{ border: '2px dashed #334155', borderRadius: '8px', padding: '24px', textAlign: 'center', cursor: 'pointer', marginBottom: '16px', backgroundColor: '#0F172A' }}>
-              {sigBase64 ? <img src={sigBase64} alt="Preview" style={{ maxHeight: '100px', margin: '0 auto' }} /> : <div style={{ color: '#64748B' }}>Klik untuk memilih gambar</div>}
+            <div onClick={() => fileInputRef.current?.click()} style={{ border: '1px dashed #3F3F46', borderRadius: '8px', padding: '24px', textAlign: 'center', cursor: 'pointer', marginBottom: '16px', backgroundColor: '#09090B' }}>
+              {sigBase64 ? <img src={sigBase64} alt="Preview" style={{ maxHeight: '100px', margin: '0 auto' }} /> : <div style={{ color: '#71717A' }}>Klik untuk memilih gambar</div>}
             </div>
-            <button onClick={saveSignature} disabled={!sigBase64 || creating} style={{ width: '100%', padding: '10px 16px', borderRadius: '6px', border: 'none', backgroundColor: '#3B82F6', color: 'white', cursor: 'pointer', fontWeight: 600 }}>
+            <button onClick={saveSignature} disabled={!sigBase64 || creating} style={{ width: '100%', padding: '10px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#FAFAFA', color: '#09090B', cursor: 'pointer', fontWeight: 600 }}>
               {creating ? 'Menyimpan...' : 'Simpan Tanda Tangan'}
             </button>
           </div>

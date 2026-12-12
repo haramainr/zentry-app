@@ -57,36 +57,36 @@ export default function DeveloperSubscriptionsClient() {
       
       {/* Pending Users */}
       <div>
-        <h4 style={{ margin: '0 0 12px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ margin: '0 0 12px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#F59E0B' }}></span>
           Menunggu Aktivasi ({pendingUsers.length})
         </h4>
-        <div style={{ backgroundColor: '#0F172A', borderRadius: '8px', overflow: 'hidden', border: '1px solid #334155' }}>
+        <div style={{ backgroundColor: '#09090B', borderRadius: '10px', overflow: 'hidden', border: '1px solid #27272A' }}>
           {pendingUsers.length === 0 ? (
-            <div style={{ padding: '16px', color: '#64748B', textAlign: 'center' }}>Tidak ada user pending</div>
+            <div style={{ padding: '16px', color: '#71717A', textAlign: 'center' }}>Tidak ada user pending</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid #334155', backgroundColor: '#1E293B' }}>
-                  <th style={{ padding: '12px', color: '#94A3B8' }}>Nama / Email</th>
-                  <th style={{ padding: '12px', color: '#94A3B8' }}>Role</th>
-                  <th style={{ padding: '12px', textAlign: 'right', color: '#94A3B8' }}>Aksi</th>
+                <tr style={{ borderBottom: '1px solid #27272A', backgroundColor: '#111114' }}>
+                  <th style={{ padding: '12px', color: '#A1A1AA' }}>Nama / Email</th>
+                  <th style={{ padding: '12px', color: '#A1A1AA' }}>Role</th>
+                  <th style={{ padding: '12px', textAlign: 'right', color: '#A1A1AA' }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {pendingUsers.map(u => (
-                  <tr key={u.id} style={{ borderBottom: '1px solid #1E293B' }}>
+                  <tr key={u.id} style={{ borderBottom: '1px solid #18181B' }}>
                     <td style={{ padding: '12px' }}>
-                      <div style={{ color: '#F8FAFC', fontWeight: 500 }}>{u.full_name}</div>
-                      <div style={{ color: '#64748B', fontSize: '0.8rem' }}>{u.email}</div>
+                      <div style={{ color: '#FAFAFA', fontWeight: 500 }}>{u.full_name}</div>
+                      <div style={{ color: '#71717A', fontSize: '0.8rem' }}>{u.email}</div>
                     </td>
-                    <td style={{ padding: '12px', color: '#E2E8F0' }}>{u.role}</td>
+                    <td style={{ padding: '12px', color: '#E4E4E7' }}>{u.role}</td>
                     <td style={{ padding: '12px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
                         <select 
                           value={durations[u.id] || 30} 
                           onChange={(e) => setDurations({...durations, [u.id]: parseInt(e.target.value)})}
-                          style={{ backgroundColor: '#1E293B', color: '#E2E8F0', border: '1px solid #334155', borderRadius: '4px', padding: '5px 8px', fontSize: '0.8rem', outline: 'none' }}
+                          style={{ backgroundColor: '#18181B', color: '#FAFAFA', border: '1px solid #27272A', borderRadius: '6px', padding: '5px 8px', fontSize: '0.8rem', outline: 'none' }}
                         >
                           <option value={7}>7 Hari</option>
                           <option value={30}>30 Hari</option>
@@ -96,7 +96,7 @@ export default function DeveloperSubscriptionsClient() {
                         </select>
                         <button 
                           onClick={() => activateUser(u.id, durations[u.id] || 30)}
-                          style={{ backgroundColor: '#3B82F6', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
+                          style={{ backgroundColor: '#FAFAFA', color: '#09090B', fontWeight: 600, border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}
                         >
                           Aktifkan
                         </button>
@@ -112,18 +112,18 @@ export default function DeveloperSubscriptionsClient() {
 
       {/* Active Users Summary */}
       <div>
-        <h4 style={{ margin: '0 0 12px 0', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ margin: '0 0 12px 0', color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10B981' }}></span>
           User Aktif ({activeUsers.length})
         </h4>
-        <div style={{ backgroundColor: '#0F172A', borderRadius: '8px', padding: '16px', border: '1px solid #334155' }}>
+        <div style={{ backgroundColor: '#09090B', borderRadius: '10px', padding: '16px', border: '1px solid #27272A' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             {activeUsers.map(u => (
-              <div key={u.id} style={{ backgroundColor: '#1E293B', padding: '4px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#E2E8F0', border: '1px solid #334155' }}>
+              <div key={u.id} style={{ backgroundColor: '#141417', padding: '4px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#E4E4E7', border: '1px solid #27272A' }}>
                 {u.email}
               </div>
             ))}
-            {activeUsers.length === 0 && <span style={{ color: '#64748B' }}>Belum ada user aktif</span>}
+            {activeUsers.length === 0 && <span style={{ color: '#71717A' }}>Belum ada user aktif</span>}
           </div>
         </div>
       </div>

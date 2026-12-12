@@ -101,7 +101,7 @@ export default async function DeveloperDashboardPage() {
   }
 
   return (
-    <div style={{ flex: 1, backgroundColor: "#0B1220", minHeight: "100vh" }}>
+    <div style={{ flex: 1, backgroundColor: "#09090B", minHeight: "100vh" }}>
       <DeveloperOverviewClient 
         stats={stats} 
         recentSubmissions={recentSubmissions || []} 

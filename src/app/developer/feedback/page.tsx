@@ -84,30 +84,30 @@ export default function DeveloperFeedbackPage() {
     <div className="animate-fade-in" style={{ padding: 'var(--spacing-xl)', flex: 1 }}>
       <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 className="h2" style={{ color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <MessageSquare size={28} color="#94A3B8" />
-            Data Kritik & Saran
+          <h1 className="h2" style={{ color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '12px', margin: 0 }}>
+            <MessageSquare size={24} color="#A1A1AA" />
+            Data Kritik &amp; Saran
           </h1>
-          <p style={{ color: '#94A3B8' }}>Pantau masukan, saran, dan kritik dari seluruh karyawan.</p>
+          <p style={{ color: '#A1A1AA', margin: '6px 0 0 0' }}>Pantau masukan, saran, dan kritik dari seluruh karyawan.</p>
         </div>
       </header>
 
       {/* Filter Bar */}
-      <div style={{ backgroundColor: '#1E293B', padding: '16px', borderRadius: '12px', border: '1px solid #334155', marginBottom: 'var(--spacing-xl)', display: 'flex', gap: '16px' }}>
+      <div style={{ backgroundColor: '#111114', padding: '16px', borderRadius: '10px', border: '1px solid #27272A', marginBottom: 'var(--spacing-xl)', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
         <select 
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          style={{ padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none', width: '200px' }}
+          style={{ padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', width: '200px' }}
         >
           <option value="All">Semua Kategori</option>
-          <option value="Saran">Saran & Masukan</option>
+          <option value="Saran">Saran &amp; Masukan</option>
           <option value="Kritik">Kritik / Laporan</option>
         </select>
         
         <select 
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          style={{ padding: '10px 14px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none', width: '200px' }}
+          style={{ padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', width: '200px' }}
         >
           <option value="All">Semua Status</option>
           <option value="New">New (Baru)</option>
@@ -116,49 +116,50 @@ export default function DeveloperFeedbackPage() {
         </select>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {loading ? (
-          <div style={{ color: '#94A3B8', textAlign: 'center', padding: '40px' }}>Memuat data feedback...</div>
+          <div style={{ color: '#A1A1AA', textAlign: 'center', padding: '40px' }}>Memuat data feedback...</div>
         ) : filteredFeedbacks.length === 0 ? (
-          <div style={{ color: '#94A3B8', textAlign: 'center', padding: '40px', backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155' }}>
+          <div style={{ color: '#71717A', textAlign: 'center', padding: '40px', backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A' }}>
             Tidak ada pesan yang ditemukan.
           </div>
         ) : filteredFeedbacks.map((f: any) => (
           <div key={f.id} style={{ 
-            backgroundColor: '#1E293B', borderRadius: '12px', border: '1px solid #334155', overflow: 'hidden',
-            borderLeft: `4px solid ${f.type === 'Kritik' ? '#EF4444' : '#0F172A'}`
+            backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', overflow: 'hidden',
+            borderLeft: `3px solid ${f.type === 'Kritik' ? '#EF4444' : '#52525B'}`
           }}>
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 {f.type === 'Kritik' ? (
-                  <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.2)', padding: '8px', borderRadius: '50%' }}>
-                    <AlertTriangle size={18} color="#F87171" />
+                  <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.14)', border: '1px solid rgba(239, 68, 68, 0.25)', padding: '8px', borderRadius: '8px' }}>
+                    <AlertTriangle size={16} color="#F87171" />
                   </div>
                 ) : (
-                  <div style={{ backgroundColor: 'rgba(148, 163, 184, 0.2)', padding: '8px', borderRadius: '50%' }}>
-                    <Lightbulb size={18} color="#94A3B8" />
+                  <div style={{ backgroundColor: '#18181B', border: '1px solid #27272A', padding: '8px', borderRadius: '8px' }}>
+                    <Lightbulb size={16} color="#A1A1AA" />
                   </div>
                 )}
                 <div>
-                  <div style={{ color: '#F8FAFC', fontWeight: 600, fontSize: '1.1rem' }}>{f.user_name}</div>
-                  <div style={{ color: '#94A3B8', fontSize: '0.85rem' }}>{f.user_role} • {new Date(f.created_at).toLocaleString('id-ID')}</div>
+                  <div style={{ color: '#FAFAFA', fontWeight: 600, fontSize: '1rem' }}>{f.user_name}</div>
+                  <div style={{ color: '#71717A', fontSize: '0.82rem' }}>{f.user_role} • {new Date(f.created_at).toLocaleString('id-ID')}</div>
                 </div>
               </div>
               
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span style={{ 
-                  display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 600, padding: '4px 12px', borderRadius: '16px',
-                  backgroundColor: f.status === 'Resolved' ? 'rgba(16, 185, 129, 0.1)' : f.status === 'In Progress' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(148, 163, 184, 0.1)',
-                  color: f.status === 'Resolved' ? '#34D399' : f.status === 'In Progress' ? '#FBBF24' : '#94A3B8'
+                  display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: 600, padding: '4px 10px', borderRadius: '6px',
+                  backgroundColor: f.status === 'Resolved' ? 'rgba(16, 185, 129, 0.1)' : f.status === 'In Progress' ? 'rgba(245, 158, 11, 0.1)' : '#18181B',
+                  border: '1px solid #27272A',
+                  color: f.status === 'Resolved' ? '#34D399' : f.status === 'In Progress' ? '#FBBF24' : '#A1A1AA'
                 }}>
-                  {f.status === 'Resolved' ? <CheckCircle size={14}/> : f.status === 'In Progress' ? <Clock size={14}/> : <div style={{width:'8px', height:'8px', borderRadius:'50%', backgroundColor:'#94A3B8'}}></div>}
+                  {f.status === 'Resolved' ? <CheckCircle size={13}/> : f.status === 'In Progress' ? <Clock size={13}/> : <div style={{width:'7px', height:'7px', borderRadius:'50%', backgroundColor:'#71717A'}}></div>}
                   {f.status}
                 </span>
 
                 <select 
                   value={f.status}
                   onChange={(e) => handleUpdateStatus(f.id, e.target.value)}
-                  style={{ padding: '6px 10px', backgroundColor: '#0F172A', color: 'white', borderRadius: '6px', border: '1px solid #334155', outline: 'none', fontSize: '0.85rem' }}
+                  style={{ padding: '6px 10px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', fontSize: '0.82rem' }}
                 >
                   <option value="New">Set: New</option>
                   <option value="In Progress">Set: In Progress</option>
@@ -167,7 +168,7 @@ export default function DeveloperFeedbackPage() {
               </div>
             </div>
             
-            <div style={{ padding: '20px', color: '#E2E8F0', lineHeight: '1.6', fontSize: '0.95rem' }}>
+            <div style={{ padding: '18px 20px', color: '#E4E4E7', lineHeight: '1.6', fontSize: '0.92rem' }}>
               {f.message}
             </div>
           </div>
