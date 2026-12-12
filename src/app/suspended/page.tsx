@@ -10,6 +10,7 @@ export default function SuspendedPage() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
+  const [userEmail, setUserEmail] = useState<string>('');
 
   useEffect(() => {
     async function checkStatus() {
@@ -18,6 +19,8 @@ export default function SuspendedPage() {
         router.push('/login');
         return;
       }
+
+      setUserEmail(user.email || '');
 
       const { data: userData } = await supabase
         .from('users')
@@ -46,26 +49,21 @@ export default function SuspendedPage() {
           <>
             <h1 className="h2" style={{ color: 'var(--text-primary)', marginBottom: 'var(--spacing-md)' }}>Masa Aktif Belum Dimulai / Habis</h1>
             <p className="text-body" style={{ marginBottom: 'var(--spacing-md)', color: 'var(--text-secondary)' }}>
-              Untuk mulai menggunakan atau memperpanjang akses ZEntry, silakan lakukan pembelian paket langganan melalui toko resmi Shopee kami.
+              Untuk mulai menggunakan atau memperpanjang akses ZEntry, silakan hubungi <strong>Admin ZEntry</strong> untuk mendapatkan informasi paket langganan.
             </p>
             <div style={{ backgroundColor: '#fff5f5', padding: 'var(--spacing-md)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--spacing-lg)', border: '1px solid #fed7d7' }}>
-              <p style={{ fontWeight: 600, marginBottom: '8px', color: '#e53e3e' }}>Cara Aktivasi:</p>
+              <p style={{ fontWeight: 600, marginBottom: '8px', color: '#e53e3e' }}>Cara Aktivasi / Perpanjangan:</p>
               <ol style={{ textAlign: 'left', paddingLeft: '20px', color: 'var(--text-secondary)', margin: 0, fontSize: '0.9rem' }}>
-                <li style={{ marginBottom: '4px' }}>Beli Paket Langganan di <strong>Store Shopee ZEntry</strong>.</li>
-                <li style={{ marginBottom: '4px' }}>Chat Admin ZEntry di Shopee dan infokan Email akun ini.</li>
-                <li>Admin akan memverifikasi order dan mengaktifkan akun Anda.</li>
+                <li style={{ marginBottom: '6px' }}>Hubungi <strong>Admin ZEntry</strong> untuk informasi paket &amp; proses berlangganan.</li>
+                <li style={{ marginBottom: '6px' }}>
+                  Infokan email akun ini kepada Admin{userEmail ? <>: <strong>{userEmail}</strong></> : '.'}
+                </li>
+                <li>Setelah dikonfirmasi, Admin akan mengaktifkan akses akun Anda.</li>
               </ol>
             </div>
 
-            <div style={{ marginBottom: 'var(--spacing-lg)' }}>
-              <a href="https://shopee.co.id/product/50831595/55113834525/" target="_blank" rel="noopener noreferrer">
-                <button className="btn btn-primary" style={{ width: '100%', backgroundColor: '#ee4d2d', borderColor: '#ee4d2d' }}>
-                  Beli Langganan di Shopee
-                </button>
-              </a>
-            </div>
-            <button className="btn btn-outline" style={{ width: '100%' }} onClick={() => window.location.reload()}>
-              Saya Sudah Beli (Refresh Status)
+            <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => window.location.reload()}>
+              Refresh Status Akun
             </button>
           </>
         ) : profile?.subscription_status === 'Pending Approval' ? (
