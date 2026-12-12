@@ -172,6 +172,31 @@ export async function POST(req: NextRequest) {
       }
     };
 
+    const drawCenteredText = (fieldName: string, value: string, fontSize: number = 9) => {
+      try {
+        const field = form.getTextField(fieldName);
+        const widgets = field.acroField.getWidgets();
+        if (widgets.length > 0 && value) {
+          const cleanVal = value.toString().trim();
+          const rect = widgets[0].getRectangle();
+          const textWidth = helveticaBoldFont.widthOfTextAtSize(cleanVal, fontSize);
+          const x = rect.x + (rect.width - textWidth) / 2;
+          const y = rect.y + (rect.height - fontSize) / 2 + 1.5;
+
+          firstPage.drawText(cleanVal, {
+            x,
+            y,
+            size: fontSize,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0)
+          });
+        }
+        form.removeField(field);
+      } catch (e) {
+        console.error(`Gagal menggambar centered text untuk ${fieldName}`, e);
+      }
+    };
+
     const fillSignatureName = (fieldName: string, value: string, fontSize: number = 7) => {
       try {
         const field = form.getTextField(fieldName);
@@ -497,8 +522,8 @@ export async function POST(req: NextRequest) {
     // 3. Paket Layanan & Perangkat
     const formatPaketText = (spec: string, area: string, promo: string) => {
       let text = spec || '';
-      // Strip ' + DramaFlix' from the text printed on the PDF form
-      text = text.replace(' + DramaFlix', '');
+      // Strip ' + DramaFlix' and ' + STB V.3' from the text printed on the PDF form
+      text = text.replace(' + DramaFlix', '').replace(' + STB V.3', '');
       return text;
     };
 
@@ -540,13 +565,16 @@ export async function POST(req: NextRequest) {
 
     if (data.routerQty || data.routerText) {
       checkBox('Button31', true);
-      if (data.routerQty) fillText('Text46', data.routerQty.toString());
+      if (data.routerQty) drawCenteredText('Text46', data.routerQty.toString(), 9);
       if (data.routerText) drawCustomFieldText('Text41', data.routerText, 3, 9, true, 40);
     }
     if (data.smartboxQty || data.smartboxText) {
       checkBox('Button32', true);
-      if (data.smartboxQty) fillText('Text47', data.smartboxQty.toString());
-      if (data.smartboxText) drawCustomFieldText('Text42', data.smartboxText.replace(' STB', ''), 3, 9, true, 40);
+      if (data.smartboxQty) drawCenteredText('Text47', data.smartboxQty.toString(), 9);
+      if (data.smartboxText) {
+        const smartboxLabel = data.smartboxText === 'DensTV' ? 'STB Vision+' : data.smartboxText.replace(' STB', '');
+        drawCustomFieldText('Text42', smartboxLabel, 3, 9, true, 40);
+      }
     }
     if (data.customQty || data.customText) {
       checkBox('Button33', true);

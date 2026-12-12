@@ -138,6 +138,42 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentStep]);
 
+  const getStbMonthMultiplier = (term: string) => {
+    if (!term) return 1;
+    if (term.includes('Get 6')) return 6;
+    if (term.includes('Get 7')) return 7;
+    if (term.includes('Get 12')) return 12;
+    if (term.includes('Get 14')) return 14;
+    if (term.includes('Get 15')) return 15;
+    return 1;
+  };
+
+  const calculatePerangkatTotal = (
+    sBox: string,
+    sQtyRaw: string,
+    rPriceRaw: string,
+    rQtyRaw: string,
+    cPriceRaw: string,
+    cQtyRaw: string,
+    promoTerm: string
+  ) => {
+    let total = 0;
+    const qtySBox = parseInt(sQtyRaw) || 0;
+    if (sBox && SMARTBOX_PRICES[sBox]) {
+      const unitQty = qtySBox > 0 ? qtySBox : 1;
+      total += SMARTBOX_PRICES[sBox] * unitQty * getStbMonthMultiplier(promoTerm);
+    }
+    const rPrice = parseInt(rPriceRaw) || 0;
+    const rQty = parseInt(rQtyRaw) || 0;
+    if (rPrice > 0) total += rPrice * (rQty > 0 ? rQty : 1);
+
+    const cPrice = parseInt(cPriceRaw) || 0;
+    const cQty = parseInt(cQtyRaw) || 0;
+    if (cPrice > 0) total += cPrice * (cQty > 0 ? cQty : 1);
+
+    return total;
+  };
+
   useEffect(() => {
     setFormData(prev => {
       let updated = { ...prev };
@@ -178,12 +214,12 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       }
 
       // If biayaLainnya is 0 for regular promos, force it to 5000
-      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps', '300 Mbps', '20 Mbps', '20 Mbps + DramaFlix', '100 Mbps + DramaFlix', '150 Mbps + DramaFlix', '200 Mbps + DramaFlix', '300 Mbps + DramaFlix'].includes(updated.paketSpec)) {
+      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps', '300 Mbps', '20 Mbps', '20 Mbps + DramaFlix', '20 Mbps + STB V.3', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '300 Mbps + DramaFlix'].includes(updated.paketSpec)) {
          updated.biayaLainnya = '5000';
          changed = true;
       }
 
-      // Ensure biayaPaket is correctly multiplied for Advance Pay
+      // Ensure biayaPaket and STB perangkat multiplier are synced for Advance Pay
       if (updated.promoTerm && updated.promoTerm.includes('Advance Pay')) {
          const areaData = PACKAGES_DATA[updated.area];
          const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
@@ -196,6 +232,21 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                   updated.biayaPaket = expectedPaket;
                   changed = true;
                }
+            }
+         }
+         if (updated.smartboxText && SMARTBOX_PRICES[updated.smartboxText]) {
+            const expectedPerangkat = calculatePerangkatTotal(
+              updated.smartboxText,
+              updated.smartboxQty,
+              updated.routerPrice,
+              updated.routerQty,
+              updated.customPrice,
+              updated.customQty,
+              updated.promoTerm
+            ).toString();
+            if (updated.biayaPerangkat !== expectedPerangkat) {
+              updated.biayaPerangkat = expectedPerangkat;
+              changed = true;
             }
          }
       }
@@ -338,7 +389,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     routerText: parsedExtras.routerText || '',
     routerPrice: parsedExtras.routerPrice || '',
     smartboxQty: initialData?.smartbox_qty ? initialData.smartbox_qty.toString() : (parsedExtras.smartboxQty || ''),
-    smartboxText: (parsedExtras.smartboxText || '').replace(' STB', ''),
+    smartboxText: (parsedExtras.smartboxText || '').replace(' STB', '') === 'DensTV' ? 'STB Vision+' : (parsedExtras.smartboxText || '').replace(' STB', ''),
     customQty: parsedExtras.customQty || '',
     customText: parsedExtras.customText || '',
     customPrice: parsedExtras.customPrice || '',
@@ -432,7 +483,22 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         const areaData = PACKAGES_DATA[newData.area];
         const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
         const category = categoryMap[newData.paketLayanan];
+        const LOYALTY_PROMO = 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months';
+        const isLoyaltyPromo = newData.promoTerm === LOYALTY_PROMO;
+        const resolveOverridePrice = (fallbackBasic: number) => {
+          if (isLoyaltyPromo) {
+            const promoPrice = areaData?.[category]?.prices?.[LOYALTY_PROMO]?.[newData.paketSpec];
+            if (promoPrice !== undefined) return promoPrice.toString();
+          }
+          return (fallbackBasic * getPromoMultiplier(newData.promoTerm)).toString();
+        };
         
+        if (prev.paketSpec?.includes('+ STB V.3') && !newData.paketSpec?.includes('+ STB V.3')) {
+          newData.smartboxText = '';
+          newData.smartboxQty = '';
+          newData.biayaPerangkat = '0';
+        }
+
         if (newData.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER 100, 150, 200 Mbps
           newData.vas = [
@@ -440,11 +506,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
           
-          let basicPrice = '199000';
-          if (newData.paketSpec === '150 Mbps') basicPrice = '229000';
-          if (newData.paketSpec === '200 Mbps') basicPrice = '339000';
+          let basicPrice = 199000;
+          if (newData.paketSpec === '150 Mbps') basicPrice = 229000;
+          if (newData.paketSpec === '200 Mbps') basicPrice = 339000;
           
-          newData.biayaPaket = (Number(basicPrice) * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -452,7 +518,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'REGULER PROMO JULY 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (newData.paketLayanan === 'Fiber' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix', '200 Mbps + DramaFlix'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER 100, 150, 200 Mbps + DramaFlix
           newData.vas = [
@@ -461,11 +527,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
           
-          let basicPrice = '199000';
-          if (newData.paketSpec === '150 Mbps + DramaFlix') basicPrice = '229000';
-          if (newData.paketSpec === '200 Mbps + DramaFlix') basicPrice = '339000';
+          let basicPrice = 199000;
+          if (newData.paketSpec === '150 Mbps + DramaFlix') basicPrice = 229000;
+          if (newData.paketSpec === '200 Mbps + DramaFlix') basicPrice = 339000;
           
-          newData.biayaPaket = (Number(basicPrice) * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -474,7 +540,72 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'Regular Promo July 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
+        } else if (newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER 100, 150, 200 Mbps + STB V.3
+          newData.vas = [
+            'CBN Fiber July 2026 Package 2 (100, 150, & 200 Mbps)',
+            'Speedboost +50Mbps',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+
+          let basicPrice = 199000;
+          if (newData.paketSpec === '150 Mbps + STB V.3') basicPrice = 229000;
+          if (newData.paketSpec === '200 Mbps + STB V.3') basicPrice = 339000;
+
+          const selectedSmartbox = newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText] ? newData.smartboxText : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
+        } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps') {
+          // OVERRIDE FOR FIBER SAFE 20 Mbps
+          newData.vas = [
+            'CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)'
+          ];
+          newData.biayaPaket = resolveOverridePrice(189000);
+          newData.biayaPemasangan = '0';
+          newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps + DramaFlix') {
+          // OVERRIDE FOR FIBER SAFE 20 Mbps + DramaFlix
+          newData.vas = [
+            'DramaFlix +50Mbps',
+            'CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)'
+          ];
+          newData.biayaPaket = resolveOverridePrice(189000);
+          newData.biayaPemasangan = '0';
+          newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else if (newData.paketLayanan === 'Safe' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps
           newData.vas = [
@@ -482,11 +613,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
           
-          let basicPrice = '219000';
-          if (newData.paketSpec === '150 Mbps') basicPrice = '249000';
-          if (newData.paketSpec === '200 Mbps') basicPrice = '359000';
+          let basicPrice = 219000;
+          if (newData.paketSpec === '150 Mbps') basicPrice = 249000;
+          if (newData.paketSpec === '200 Mbps') basicPrice = 359000;
           
-          newData.biayaPaket = (Number(basicPrice) * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -494,13 +625,34 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'Reguler Promo July 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (newData.paketLayanan === 'Safe' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 100, 150 Mbps + DramaFlix
+          newData.vas = [
+            'DramaFlix +50Mbps',
+            'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+
+          let basicPrice = 219000;
+          if (newData.paketSpec === '150 Mbps + DramaFlix') basicPrice = 249000;
+
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = '0';
+          newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps') {
           // OVERRIDE FOR FIBER 20 Mbps
           newData.vas = [
             'CBN Fiber July 2026 Package 1 (15 & 20 Mbps)'
           ];
-          newData.biayaPaket = (169000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(169000);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -508,14 +660,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'REGULER PROMO JULY 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + DramaFlix') {
           // OVERRIDE FOR FIBER 20 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
             'CBN Fiber July 2026 Package 1 (15 & 20 Mbps)'
           ];
-          newData.biayaPaket = (169000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(169000);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -524,14 +676,43 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'REGULER PROMO JULY 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
+        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + STB V.3') {
+          // OVERRIDE FOR FIBER 20 Mbps + STB V.3
+          newData.vas = [
+            'Genflix Premium (Free)',
+            'Speedboost +50Mbps',
+            'CBN Fiber July 2026 Package 1 (15 & 20 Mbps)'
+          ];
+          const selectedSmartbox = newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText] ? newData.smartboxText : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+          newData.biayaPaket = resolveOverridePrice(169000);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps') {
           // OVERRIDE FOR FIBER 300 Mbps
           newData.vas = [
             'CBN Fiber July 2026 Package 3 (300 Mbps)',
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
-          newData.biayaPaket = (429000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(429000);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -539,7 +720,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'REGULER PROMO JULY 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps + DramaFlix') {
           // OVERRIDE FOR FIBER 300 Mbps + DramaFlix
           newData.vas = [
@@ -547,7 +728,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
             'CBN Fiber July 2026 Package 3 (300 Mbps)',
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
-          newData.biayaPaket = (429000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(429000);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -556,14 +737,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'Regular Promo July 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
         } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '300 Mbps') {
           // OVERRIDE FOR FIBER SAFE 300 Mbps
           newData.vas = [
             'CBN Fiber Safe July 2026 Package 3 (300 Mbps)',
             'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
           ];
-          newData.biayaPaket = (449000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaPaket = resolveOverridePrice(449000);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
@@ -571,7 +752,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
-          newData.catatan = 'Reguler Promo July 2026 - NAB';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else {
           if (areaData && areaData[category] && newData.paketSpec) {
             if (newData.promoTerm === 'Bulanan (Regular)' && areaData[category].monthlyPrices?.[newData.paketSpec]) {
@@ -586,6 +767,8 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
               }
               if (newData.promoTerm && newData.promoTerm.includes('Advance Pay')) {
                 newData.biayaPemasangan = '0';
+              } else if (areaData[category].monthlyPrices?.[newData.paketSpec]) {
+                newData.biayaPemasangan = areaData[category].monthlyPrices[newData.paketSpec].setupFee.toString();
               }
             }
           } else if (name === 'paketSpec' && !newData.paketSpec) {
@@ -596,6 +779,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         // Auto-fill Catatan (Notes)
         const getAutoNotes = (area: string, cat: string, term: string) => {
           if (area === 'Regular FS') {
+            if (term === LOYALTY_PROMO) return LOYALTY_PROMO;
             if (term === 'Advance Pay 5 Get 6') return "Regular Promo July 2026 - Bill in Advance Pay 5 Get 6 - NAB";
             if (term === 'Advance Pay 9 Get 12') return "Regular Promo July 2026 - Bill in Advance Pay 9 Get 12 - NAB";
             return "Regular Promo July 2026 - NAB";
@@ -643,7 +827,19 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.catatan = autoNotes;
         }
         
-        // Recalculate VAS based on new promo multiplier
+        // Recalculate VAS & STB device total based on promo term
+        if (!newData.paketSpec?.includes('+ STB V.3') && newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText]) {
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            newData.smartboxText,
+            newData.smartboxQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm
+          ).toString();
+        }
+
         if (newData.vas && Array.isArray(newData.vas)) {
           const m = getPromoMultiplier(newData.promoTerm);
           let totalServices = 0;
@@ -665,25 +861,19 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       }
       
       if (['smartboxText', 'smartboxQty', 'routerQty', 'customQty', 'routerPrice', 'customPrice'].includes(name)) {
-        const qtySBox = name === 'smartboxQty' ? parseInt(value) || 0 : parseInt(newData.smartboxQty) || 0;
         const sBox = name === 'smartboxText' ? value : newData.smartboxText;
-        
-        let perangkatTotal = 0;
-        if (sBox && SMARTBOX_PRICES[sBox]) {
-          const multiplier = qtySBox > 0 ? qtySBox : 1;
-          perangkatTotal += SMARTBOX_PRICES[sBox] * multiplier;
-          if (name === 'smartboxText' && !newData.smartboxQty) newData.smartboxQty = '1';
+        if (sBox && SMARTBOX_PRICES[sBox] && name === 'smartboxText' && !newData.smartboxQty) {
+          newData.smartboxQty = '1';
         }
-
-        const rPrice = name === 'routerPrice' ? parseInt(value) || 0 : parseInt(newData.routerPrice) || 0;
-        const rQty = name === 'routerQty' ? parseInt(value) || 0 : parseInt(newData.routerQty) || 0;
-        if (rPrice > 0) perangkatTotal += rPrice * (rQty > 0 ? rQty : 1);
-
-        const cPrice = name === 'customPrice' ? parseInt(value) || 0 : parseInt(newData.customPrice) || 0;
-        const cQty = name === 'customQty' ? parseInt(value) || 0 : parseInt(newData.customQty) || 0;
-        if (cPrice > 0) perangkatTotal += cPrice * (cQty > 0 ? cQty : 1);
-        
-        newData.biayaPerangkat = perangkatTotal.toString();
+        newData.biayaPerangkat = calculatePerangkatTotal(
+          sBox,
+          name === 'smartboxQty' ? value : newData.smartboxQty,
+          name === 'routerPrice' ? value : newData.routerPrice,
+          name === 'routerQty' ? value : newData.routerQty,
+          name === 'customPrice' ? value : newData.customPrice,
+          name === 'customQty' ? value : newData.customQty,
+          newData.promoTerm
+        ).toString();
       }
       
       return newData;
@@ -767,28 +957,24 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         }
       });
       
-      const qty = parseInt(prev.smartboxQty) || 0;
-      let perangkatTotal = 0;
-      if (prev.smartboxText && SMARTBOX_PRICES[prev.smartboxText]) {
-        const multiplier = qty > 0 ? qty : 1;
-        perangkatTotal += SMARTBOX_PRICES[prev.smartboxText] * multiplier;
-      }
-      const rPrice = parseInt(prev.routerPrice) || 0;
-      const rQty = parseInt(prev.routerQty) || 0;
-      if (rPrice > 0) perangkatTotal += rPrice * (rQty > 0 ? rQty : 1);
-  
-      const cPrice = parseInt(prev.customPrice) || 0;
-      const cQty = parseInt(prev.customQty) || 0;
-      if (cPrice > 0) perangkatTotal += cPrice * (cQty > 0 ? cQty : 1);
+      const perangkatTotal = calculatePerangkatTotal(
+        prev.smartboxText,
+        prev.smartboxQty,
+        prev.routerPrice,
+        prev.routerQty,
+        prev.customPrice,
+        prev.customQty,
+        prev.promoTerm
+      );
       
-      let baseLainnya = 5000;
+      const baseLainnya = 5000;
       
       return {
         ...prev,
         vas: newVas,
         biayaServices: totalServices.toString(),
         biayaTambahan: totalTambahanFromVas > 0 ? totalTambahanFromVas.toString() : prev.biayaTambahan,
-          biayaLainnya: baseLainnya.toString(),
+        biayaLainnya: baseLainnya.toString(),
         biayaPerangkat: perangkatTotal.toString()
       };
     });
@@ -1852,7 +2038,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
                 <label className="flex items-center gap-sm" style={{ minWidth: '100px', fontSize: '0.85rem', lineHeight: '1.2' }}>Smartbox</label>
                 <select name="smartboxText" className="input-field" value={formData.smartboxText} onChange={handleChange} style={{ flex: 1, fontSize: '0.85rem' }}>
                   <option value="">-- Pilih --</option>
-                  <option value="DensTV">DensTV (Rp 45.000)</option>
+                  <option value="STB Vision+">STB Vision+ (Rp 45.000)</option>
                   <option value="DensTV V.3">DensTV V.3 (Rp 55.000)</option>
                   <option value="DensTV V.3 (Area JMS)">DensTV V.3 Area JMS (Rp 60.000)</option>
                 </select>
