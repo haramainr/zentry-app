@@ -2579,7 +2579,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       </div>
 
       {/* Right Column: Live Order Summary & Progress */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'sticky', top: '24px' }}>
+      <div className="hidden-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'sticky', top: '24px' }}>
         
         {/* Widget 1: RINGKASAN TAGIHAN (LIVE ORDER SUMMARY) */}
         <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '20px', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)' }}>
