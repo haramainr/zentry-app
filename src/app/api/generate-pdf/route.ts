@@ -150,7 +150,15 @@ export async function POST(req: NextRequest) {
       }
     };
 
-    const drawCustomFieldText = (fieldName: string, text: string, yOffset: number = 3, fontSize: number = 9, bold: boolean = true, xOffset: number = 0) => {
+    const fitFontSize = (text: string, font: any, targetSize: number, maxAllowedWidth: number) => {
+      let fitted = targetSize;
+      while (fitted > 4 && font.widthOfTextAtSize(text, fitted) > maxAllowedWidth) {
+        fitted = Number((fitted - 0.25).toFixed(2));
+      }
+      return fitted;
+    };
+
+    const drawCustomFieldText = (fieldName: string, text: string, yOffset: number = 3, fontSize: number = 9, bold: boolean = true, xOffset: number = 0, maxWidth?: number) => {
       if (!text) return;
       try {
         const field = form.getTextField(fieldName);
@@ -159,16 +167,65 @@ export async function POST(req: NextRequest) {
         field.defaultUpdateAppearances(helveticaFont);
         
         const rect = widgets[0].getRectangle();
+        const chosenFont = bold ? helveticaBoldFont : helveticaFont;
+        const startX = rect.x + 2 + xOffset;
+        const pageLimitWidth = Math.max(20, width - 12 - startX);
+        const effectiveMaxWidth = maxWidth ? Math.min(maxWidth, pageLimitWidth) : pageLimitWidth;
+        const fittedSize = fitFontSize(text, chosenFont, fontSize, effectiveMaxWidth);
 
         firstPage.drawText(text, {
-          x: rect.x + 2 + xOffset,
+          x: startX,
           y: rect.y + yOffset,
-          size: fontSize,
-          font: bold ? helveticaBoldFont : helveticaFont,
+          size: fittedSize,
+          font: chosenFont,
           color: rgb(0, 0, 0)
         });
       } catch (e) {
         console.error(`Gagal menggambar custom text untuk ${fieldName}`, e);
+      }
+    };
+
+    const drawCustomFieldTwoLines = (
+      fieldName: string,
+      line1: string,
+      line2: string,
+      y1Offset: number,
+      y2Offset: number,
+      fontSize: number,
+      xOffset: number = -4,
+      maxWidth: number = 128
+    ) => {
+      try {
+        const field = form.getTextField(fieldName);
+        const widgets = field.acroField.getWidgets();
+        widgets.forEach((w: any) => w.dict.delete(PDFName.of('MK')));
+        field.defaultUpdateAppearances(helveticaFont);
+
+        const rect = widgets[0].getRectangle();
+        const startX = rect.x + 2 + xOffset;
+        const pageLimitWidth = Math.max(20, width - 12 - startX);
+        const effectiveMaxWidth = Math.min(maxWidth, pageLimitWidth);
+        const fittedSize = Math.min(
+          fitFontSize(line1, helveticaBoldFont, fontSize, effectiveMaxWidth),
+          fitFontSize(line2, helveticaBoldFont, fontSize, effectiveMaxWidth)
+        );
+
+        firstPage.drawText(line1, {
+          x: startX,
+          y: rect.y + y1Offset,
+          size: fittedSize,
+          font: helveticaBoldFont,
+          color: rgb(0, 0, 0)
+        });
+        firstPage.drawText(line2, {
+          x: startX,
+          y: rect.y + y2Offset,
+          size: fittedSize,
+          font: helveticaBoldFont,
+          color: rgb(0, 0, 0)
+        });
+      } catch (e) {
+        console.error(`Gagal menggambar 2-baris text untuk ${fieldName}`, e);
       }
     };
 
@@ -588,10 +645,10 @@ export async function POST(req: NextRequest) {
     // Custom Add-On TV (Lainnya) -> Left Side (Button51 & Text53)
     if (data.addon1Check || data.addon1Text) {
       if (data.addon1Check) checkBox('Button51', true, true);
-      if (data.addon1Text) drawCustomFieldText('Text53', data.addon1Text, 3, 9);
+      if (data.addon1Text) drawCustomFieldText('Text53', data.addon1Text, 3, 9, true, 0, 112);
     }
 
-    // VAS Mapping -> Right Side (3 Slots)
+    // VAS Mapping -> Right Side (3 Slots; borrow empty slot below for long text)
     let vasArray: string[] = [];
     if (data.vas && Array.isArray(data.vas)) {
       vasArray = data.vas.filter((v: string) => v && v.trim() !== '');
@@ -599,19 +656,83 @@ export async function POST(req: NextRequest) {
       vasArray = [data.vas];
     }
 
-    if (vasArray.length > 0) {
-      checkBox('Button49', true);
-      drawCustomFieldText('Text51', vasArray[0], 2, getDynamicFontSize(vasArray[0]), true, -4);
-    }
-    if (vasArray.length > 1) {
-      checkBox('Button50', true);
-      drawCustomFieldText('Text52', vasArray[1], 4, getDynamicFontSize(vasArray[1]), true, -4);
-    }
-    if (vasArray.length > 2) {
-      checkBox('Button1', true, true);
-      // Jika lebih dari 3, gabungkan sisanya di slot ke-3
-      const remaining = vasArray.slice(2).join(', ');
-      drawCustomFieldText('Text49', remaining, 4, getDynamicFontSize(remaining), true, -4);
+    const splitVasLine = (text: string, maxWidth: number, fontSize: number): [string, string] | null => {
+      const pkgIdx = text.indexOf(' Package ');
+      if (pkgIdx > 0) {
+        const l1 = text.slice(0, pkgIdx).trim();
+        const l2 = text.slice(pkgIdx + 1).trim();
+        if (
+          helveticaBoldFont.widthOfTextAtSize(l1, fontSize) <= maxWidth &&
+          helveticaBoldFont.widthOfTextAtSize(l2, fontSize) <= maxWidth
+        ) {
+          return [l1, l2];
+        }
+      }
+      const words = text.split(/\s+/);
+      let best: [string, string] | null = null;
+      let bestDiff = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(' ');
+        const l2 = words.slice(i).join(' ');
+        const w1 = helveticaBoldFont.widthOfTextAtSize(l1, fontSize);
+        const w2 = helveticaBoldFont.widthOfTextAtSize(l2, fontSize);
+        if (w1 <= maxWidth && w2 <= maxWidth) {
+          const diff = Math.abs(w1 - w2);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = [l1, l2];
+          }
+        }
+      }
+      return best;
+    };
+
+    const vasSlots: Array<{ field: string; cb: string; yOff: number; forceRemove?: boolean }> = [
+      { field: 'Text51', cb: 'Button49', yOff: 2 },
+      { field: 'Text52', cb: 'Button50', yOff: 4 },
+      { field: 'Text49', cb: 'Button1', yOff: 4, forceRemove: true },
+    ];
+
+    const normalizedVas = vasArray.length > 3
+      ? [vasArray[0], vasArray[1], vasArray.slice(2).join(', ')]
+      : vasArray;
+
+    let extraLines = Math.max(0, 3 - normalizedVas.length);
+    let slotIdx = 0;
+
+    for (let i = 0; i < normalizedVas.length && slotIdx < vasSlots.length; i++) {
+      const text = normalizedVas[i];
+      const slot = vasSlots[slotIdx];
+      checkBox(slot.cb, true, slot.forceRemove);
+
+      const widthAt7 = helveticaBoldFont.widthOfTextAtSize(text, 7);
+      if (extraLines > 0 && slotIdx + 1 < vasSlots.length && widthAt7 > 122) {
+        const split = splitVasLine(text, 128, 7);
+        if (split) {
+          const nextSlot = vasSlots[slotIdx + 1];
+          drawCustomFieldText(slot.field, split[0], slot.yOff, 7, true, -4, 128);
+          drawCustomFieldText(nextSlot.field, split[1], nextSlot.yOff, 7, true, -4, 128);
+          extraLines -= 1;
+          slotIdx += 2;
+          continue;
+        }
+      }
+
+      // If still too wide for 1 clean line (e.g. Slot 3 or 3-VAS mode), wrap into 2 compact lines inside the slot
+      if (widthAt7 > 122) {
+        const compactSize = slotIdx === 2 ? 6.5 : 5.5;
+        const splitCompact = splitVasLine(text, 128, compactSize);
+        if (splitCompact) {
+          const y1 = slotIdx === 2 ? 6.8 : 7.0;
+          const y2 = slotIdx === 2 ? -2.0 : 1.0;
+          drawCustomFieldTwoLines(slot.field, splitCompact[0], splitCompact[1], y1, y2, compactSize, -4, 128);
+          slotIdx += 1;
+          continue;
+        }
+      }
+
+      drawCustomFieldText(slot.field, text, slot.yOff, getDynamicFontSize(text), true, -4, 128);
+      slotIdx += 1;
     }
 
     // 4. Aktivasi, Jadwal & Catatan
