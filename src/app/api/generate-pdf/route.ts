@@ -776,23 +776,59 @@ export async function POST(req: NextRequest) {
     // fillText('Text8', data.catatan, 6); 
     if (data.catatan) {
       const cleanCatatan = data.catatan.replace(/\n/g, ' ').trim();
+      let notesStartX = 316.63;
+      let maxNotesWidth = Math.max(100, width - 16 - notesStartX);
       try {
         // Hapus background color (MK dictionary) pada kolom Text8 agar tidak ada kotak abu-abu
         const field = form.getTextField('Text8');
         const widgets = field.acroField.getWidgets();
         widgets.forEach((w: any) => w.dict.delete(PDFName.of('MK')));
         field.defaultUpdateAppearances(helveticaFont);
+        if (widgets.length > 0) {
+          const rect = widgets[0].getRectangle();
+          notesStartX = rect.x + 1;
+          maxNotesWidth = Math.min(rect.width - 4, width - 16 - notesStartX);
+        }
       } catch (e) {
         console.error("Gagal menghapus background Text8", e);
       }
 
-      firstPage.drawText(cleanCatatan, {
-        x: 316.63,
-        y: 92, // Dinaikkan 3 poin lagi agar tulisan benar-benar di atas titik-titik
-        size: 9,
-        font: helveticaBoldFont,
-        color: rgb(0, 0, 0)
-      });
+      const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 9, maxNotesWidth);
+      if (singleSize >= 6.75) {
+        firstPage.drawText(cleanCatatan, {
+          x: notesStartX,
+          y: 92, // Dinaikkan agar tulisan benar-benar di atas titik-titik
+          size: singleSize,
+          font: helveticaBoldFont,
+          color: rgb(0, 0, 0)
+        });
+      } else {
+        const split = splitVasLine(cleanCatatan, maxNotesWidth, 7.5);
+        if (split) {
+          firstPage.drawText(split[0], {
+            x: notesStartX,
+            y: 92,
+            size: 7.5,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0)
+          });
+          firstPage.drawText(split[1], {
+            x: notesStartX,
+            y: 81.5,
+            size: 7.5,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0)
+          });
+        } else {
+          firstPage.drawText(cleanCatatan, {
+            x: notesStartX,
+            y: 92,
+            size: singleSize,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0)
+          });
+        }
+      }
     }
 
     // 5. Pembayaran Via Kartu Kredit (Ubah font ke 6 agar super pas!)
