@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, ClipboardList, MessageSquare, Crown, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, ClipboardList, MessageSquare, Crown, ChevronsLeft, ChevronsRight, Camera } from 'lucide-react';
 import LogoutButton from "@/components/LogoutButton";
 import DeveloperSidebar from "@/components/DeveloperSidebar";
 import ProfileDropdown from "@/components/ProfileDropdown";
@@ -23,6 +23,7 @@ const getMenuForRole = (role: Role) => {
         { name: 'Monitoring Tim', href: '/leader/team', icon: Users },
         { name: 'Laporan & Export', href: '/leader/reports', icon: Download },
         { name: 'Jadwal Pemasangan', href: '/leader/calendar', icon: Calendar },
+        { name: 'Timestamp Foto', href: '/timestamp', icon: Camera },
         { name: 'Kritik & Saran', href: '/feedback', icon: MessageSquare },
       ];
     case 'Manager':
@@ -30,6 +31,7 @@ const getMenuForRole = (role: Role) => {
           { name: 'Executive Dashboard', href: '/manager', icon: LayoutDashboard },
         { name: 'Monitoring Leader', href: '/manager/leaders', icon: Users },
         { name: 'Laporan Bisnis', href: '/manager/reports', icon: BarChart3 },
+        { name: 'Timestamp Foto', href: '/timestamp', icon: Camera },
         { name: 'Kritik & Saran', href: '/feedback', icon: MessageSquare },
       ];
     case 'Developer':
@@ -44,6 +46,7 @@ const getMenuForRole = (role: Role) => {
         { name: 'Dashboard', href: '/sales', icon: LayoutDashboard },
         { name: 'Form Pendaftaran', href: '/sales/form', icon: FileText },
         { name: 'Riwayat & Draft', href: '/sales/history', icon: History },
+        { name: 'Timestamp Foto', href: '/timestamp', icon: Camera },
         { name: 'Kritik & Saran', href: '/feedback', icon: MessageSquare },
       ];
   }

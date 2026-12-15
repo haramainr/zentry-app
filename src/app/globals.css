@@ -553,6 +553,16 @@ button {
     gap: 10px !important;
     width: 100% !important;
   }
+
+  .timestamp-layout {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+  }
+
+  .timestamp-preview-card {
+    position: static !important;
+  }
 }
 
 
