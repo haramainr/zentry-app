@@ -8,6 +8,7 @@ import {
   Globe, FileText, Check, Copy, ExternalLink, Calendar, ArrowUpRight, Edit, Trash2
 } from "lucide-react";
 import Select from "react-select";
+import { PACKAGES_DATA } from "@/lib/packagesData";
 
 export default function HistoryClient({ initialSubmissions }: { initialSubmissions: any[] }) {
   const [submissionsData, setSubmissionsData] = useState<any[]>(initialSubmissions);
@@ -59,7 +60,6 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
   };
 
   const allAvailableServices = useMemo(() => {
-    const { PACKAGES_DATA } = require('@/lib/packagesData');
     const pkgs = new Set<string>();
     
     if (PACKAGES_DATA) {
@@ -555,6 +555,7 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                         {/* Nama Sales */}
                         <td style={{ padding: '20px 22px', fontSize: '0.9rem', color: '#475569', fontWeight: 500 }}>
                           {(() => {
+                            if (sub.sales_name_manual) return sub.sales_name_manual;
                             let salesName = "-";
                             if (sub.vas) {
                               try {

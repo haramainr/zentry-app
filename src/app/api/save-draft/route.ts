@@ -68,14 +68,14 @@ export async function POST(req: Request) {
         .from('submissions')
         .update(payload)
         .eq('id', id)
-        .select()
+        .select('id')
         .single();
     } else {
       // Insert new draft
       result = await supabase
         .from('submissions')
         .insert([payload])
-        .select()
+        .select('id')
         .single();
     }
 
