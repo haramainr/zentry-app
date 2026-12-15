@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Camera,
   Upload,
   MapPin,
+  Map as MapIcon,
   Clock,
   Download,
   Share2,
@@ -17,6 +19,10 @@ import {
   AlertCircle,
   LocateFixed,
 } from 'lucide-react';
+
+const MapPinPickerModal = dynamic(() => import('@/components/MapPinPickerModal'), {
+  ssr: false,
+});
 
 type StampSize = 'small' | 'medium' | 'large';
 type StampStyle = 'timemark' | 'compact';
@@ -217,6 +223,7 @@ export default function TimestampPage() {
   const [coordCopied, setCoordCopied] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [shareHint, setShareHint] = useState<string | null>(null);
+  const [isMapPickerOpen, setIsMapPickerOpen] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -653,35 +660,66 @@ export default function TimestampPage() {
                 <MapPin size={16} color="#0284C7" />
                 <span>2. Lokasi &amp; Alamat Otomatis</span>
               </div>
-              <button
-                type="button"
-                onClick={handleUseMyGps}
-                disabled={lookupLoading}
-                style={{
-                  background: lookupLoading ? '#38BDF8' : '#0284C7',
-                  border: '1px solid #0369A1',
-                  color: '#FFFFFF',
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: lookupLoading ? 'not-allowed' : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 4px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-                  transition: 'all 0.15s ease',
-                }}
-                onMouseEnter={(e) => {
-                  if (!lookupLoading) e.currentTarget.style.background = '#0369A1';
-                }}
-                onMouseLeave={(e) => {
-                  if (!lookupLoading) e.currentTarget.style.background = '#0284C7';
-                }}
-              >
-                <LocateFixed size={14} />
-                <span>Pakai GPS Saya</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsMapPickerOpen(true)}
+                  disabled={lookupLoading}
+                  style={{
+                    background: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    color: '#0F172A',
+                    padding: '7px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: lookupLoading ? 'not-allowed' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08)',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!lookupLoading) e.currentTarget.style.background = '#F8FAFC';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!lookupLoading) e.currentTarget.style.background = '#FFFFFF';
+                  }}
+                >
+                  <MapIcon size={14} color="#0284C7" />
+                  <span>Pilih di Peta</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUseMyGps}
+                  disabled={lookupLoading}
+                  style={{
+                    background: lookupLoading ? '#38BDF8' : '#0284C7',
+                    border: '1px solid #0369A1',
+                    color: '#FFFFFF',
+                    padding: '7px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: lookupLoading ? 'not-allowed' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    boxShadow: '0 2px 4px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!lookupLoading) e.currentTarget.style.background = '#0369A1';
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!lookupLoading) e.currentTarget.style.background = '#0284C7';
+                  }}
+                >
+                  <LocateFixed size={14} />
+                  <span>Pakai GPS Saya</span>
+                </button>
+              </div>
             </div>
 
             <div className="input-group" style={{ marginBottom: '12px' }}>
@@ -990,6 +1028,22 @@ export default function TimestampPage() {
           )}
         </div>
       </div>
+
+      {isMapPickerOpen && (() => {
+        const parsedCurrent = parseCoords(coordText);
+        return (
+          <MapPinPickerModal
+            initialLat={parsedCurrent?.lat}
+            initialLng={parsedCurrent?.lng}
+            onConfirm={({ lat, lng }) => {
+              setIsMapPickerOpen(false);
+              setCoordText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+              resolveLocation({ lat, lng });
+            }}
+            onClose={() => setIsMapPickerOpen(false)}
+          />
+        );
+      })()}
     </div>
   );
 }
