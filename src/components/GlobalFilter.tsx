@@ -29,6 +29,12 @@ export default function GlobalFilter({
   setSelectedServices,
   actionButton
 }: GlobalFilterProps) {
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <div style={{ 
       backgroundColor: '#FFFFFF', 
@@ -168,62 +174,80 @@ export default function GlobalFilter({
               <Layers size={16} color="#64748B" /> <span>Layanan / Area Spesifik</span>
             </div>
             <div style={{ marginTop: '16px' }}>
-              <Select
-                instanceId="services-filter"
-                isMulti
-                name="services"
-                options={allAvailableServices}
-                className="basic-multi-select"
-                classNamePrefix="select"
-                placeholder="Pilih layanan atau area..."
-                value={selectedServices}
-                onChange={(newValue) => setSelectedServices(newValue as any)}
-                menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                styles={{
-                  control: (base) => ({
-                    ...base,
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#CBD5E1',
-                    borderRadius: '8px',
-                    padding: '1px 4px',
-                    minHeight: '40px',
-                    fontSize: '0.85rem',
-                    boxShadow: 'none',
-                    '&:hover': { borderColor: '#475569' }
-                  }),
-                  menuPortal: (base) => ({
-                    ...base,
-                    zIndex: 9999,
-                  }),
-                  menu: (base) => ({
-                    ...base,
-                    zIndex: 9999,
-                    borderRadius: '8px',
-                    boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #E2E8F0',
-                  }),
-                  multiValue: (base) => ({
-                    ...base,
-                    backgroundColor: '#F1F5F9',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: '6px',
-                  }),
-                  multiValueLabel: (base) => ({
-                    ...base,
-                    color: '#0F172A',
-                    fontWeight: 600,
-                    fontSize: '0.78rem'
-                  }),
-                  multiValueRemove: (base) => ({
-                    ...base,
-                    color: '#64748B',
-                    ':hover': {
-                      backgroundColor: '#E2E8F0',
+              {isMounted ? (
+                <Select
+                  instanceId="services-filter"
+                  isMulti
+                  name="services"
+                  options={allAvailableServices}
+                  className="basic-multi-select"
+                  classNamePrefix="select"
+                  placeholder="Pilih layanan atau area..."
+                  value={selectedServices}
+                  onChange={(newValue) => setSelectedServices(newValue as any)}
+                  menuPortalTarget={document.body}
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      backgroundColor: '#FFFFFF',
+                      borderColor: '#CBD5E1',
+                      borderRadius: '8px',
+                      padding: '1px 4px',
+                      minHeight: '40px',
+                      fontSize: '0.85rem',
+                      boxShadow: 'none',
+                      '&:hover': { borderColor: '#475569' }
+                    }),
+                    menuPortal: (base) => ({
+                      ...base,
+                      zIndex: 9999,
+                    }),
+                    menu: (base) => ({
+                      ...base,
+                      zIndex: 9999,
+                      borderRadius: '8px',
+                      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
+                      border: '1px solid #E2E8F0',
+                    }),
+                    multiValue: (base) => ({
+                      ...base,
+                      backgroundColor: '#F1F5F9',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '6px',
+                    }),
+                    multiValueLabel: (base) => ({
+                      ...base,
                       color: '#0F172A',
-                    },
-                  }),
-                }}
-              />
+                      fontWeight: 600,
+                      fontSize: '0.78rem'
+                    }),
+                    multiValueRemove: (base) => ({
+                      ...base,
+                      color: '#64748B',
+                      ':hover': {
+                        backgroundColor: '#E2E8F0',
+                        color: '#0F172A',
+                      },
+                    }),
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    minHeight: '40px',
+                    borderRadius: '8px',
+                    border: '1px solid #CBD5E1',
+                    backgroundColor: '#FFFFFF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '0 12px',
+                    fontSize: '0.85rem',
+                    color: '#94A3B8',
+                  }}
+                >
+                  Pilih layanan atau area...
+                </div>
+              )}
             </div>
           </div>
 
