@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Image as ImageIcon,
   AlertCircle,
+  LocateFixed,
 } from 'lucide-react';
 
 type StampSize = 'small' | 'medium' | 'large';
@@ -657,20 +658,28 @@ export default function TimestampPage() {
                 onClick={handleUseMyGps}
                 disabled={lookupLoading}
                 style={{
-                  background: '#F0F9FF',
-                  border: '1px solid #BAE6FD',
-                  color: '#0369A1',
-                  padding: '5px 10px',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
+                  background: lookupLoading ? '#38BDF8' : '#0284C7',
+                  border: '1px solid #0369A1',
+                  color: '#FFFFFF',
+                  padding: '7px 12px',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
                   cursor: lookupLoading ? 'not-allowed' : 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
+                  gap: '6px',
+                  boxShadow: '0 2px 4px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                  transition: 'all 0.15s ease',
+                }}
+                onMouseEnter={(e) => {
+                  if (!lookupLoading) e.currentTarget.style.background = '#0369A1';
+                }}
+                onMouseLeave={(e) => {
+                  if (!lookupLoading) e.currentTarget.style.background = '#0284C7';
                 }}
               >
-                <MapPin size={13} />
+                <LocateFixed size={14} />
                 <span>Pakai GPS Saya</span>
               </button>
             </div>
