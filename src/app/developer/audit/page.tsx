@@ -1,33 +1,25 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Clock, UserPlus, FileText, CheckCircle, Save } from "lucide-react";
 
 export default async function AuditLogPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) redirect("/login");
-
-  // Periksa role
-  const { data: profile } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   if (profile?.role !== 'Developer') {
     redirect("/sales");
   }
 
-  // 1. Ambil data Users (Pendaftaran Akun)
-  const { data: usersData } = await supabase
-    .from('users')
-    .select('id, full_name, role, created_at');
-
-  // 2. Ambil data Submissions (Aktivitas Sales)
-  const { data: submissionsData } = await supabase
-    .from('submissions')
-    .select('id, nama_lengkap, is_draft, status_pemasangan, created_at, updated_at, sales:users(full_name)');
+  // Ambil data Users dan Submissions secara paralel
+  const [{ data: usersData }, { data: submissionsData }] = await Promise.all([
+    supabase
+      .from('users')
+      .select('id, full_name, role, created_at'),
+    supabase
+      .from('submissions')
+      .select('id, nama_lengkap, is_draft, status_pemasangan, created_at, updated_at, sales:users(full_name)'),
+  ]);
 
   // 3. Gabungkan dan bentuk menjadi array of logs
   let logs: any[] = [];

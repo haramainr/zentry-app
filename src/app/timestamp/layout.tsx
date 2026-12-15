@@ -1,26 +1,12 @@
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 
 export default async function TimestampLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  let role: 'Sales' | 'Leader' | 'Manager' | 'Developer' | 'Admin' = 'Sales';
-  let subscriptionEndDate = null;
-  let profile: { full_name?: string; role?: string } | null = null;
-
-  if (user) {
-    const { data } = await supabase
-      .from('users')
-      .select('subscription_end_date, full_name, role')
-      .eq('id', user.id)
-      .single();
-    if (data) {
-      role = (data.role as any) || 'Sales';
-      subscriptionEndDate = data.subscription_end_date;
-      profile = { full_name: data.full_name, role: data.role };
-    }
-  }
+  const { profile: cachedProfile } = await getCachedAuthContext();
+  const role: 'Sales' | 'Leader' | 'Manager' | 'Developer' | 'Admin' = (cachedProfile?.role as any) || 'Sales';
+  const subscriptionEndDate = cachedProfile?.subscription_end_date ?? null;
+  const profile = cachedProfile ? { full_name: cachedProfile.full_name, role: cachedProfile.role } : null;
 
   return (
     <div className="flex stack-mobile app-layout-wrapper" style={{ height: '100vh', maxHeight: '100vh', overflow: 'hidden', backgroundColor: '#F8FAFC', position: 'relative' }}>

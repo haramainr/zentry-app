@@ -1,40 +1,47 @@
 import FormWizard from "@/components/FormWizard";
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 
 export default async function SalesFormPage({
   searchParams,
 }: {
   searchParams: Promise<{ draft_id?: string }>
 }) {
-  const supabase = await createClient();
+  const [{ supabase, user, profile }, resolvedParams] = await Promise.all([
+    getCachedAuthContext(),
+    searchParams,
+  ]);
   let draftData: any = null;
   let caeName = '';
   let tlName = '';
   let isManualTl = false;
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const [tlRes, draftRes] = await Promise.all([
+    user && profile?.supervisor_id
+      ? supabase.from('users').select('full_name').eq('id', profile.supervisor_id).single()
+      : Promise.resolve({ data: null }),
+    resolvedParams.draft_id
+      ? supabase.from("submissions").select("*").eq("id", resolvedParams.draft_id).single()
+      : Promise.resolve({ data: null }),
+  ]);
+
   if (user) {
     isManualTl = user.user_metadata?.manual_tl === true || user.email === 'custom_sales@zentry.com';
-    const { data: profile } = await supabase.from('users').select('full_name, supervisor_id').eq('id', user.id).single();
     if (profile) {
-      caeName = profile.full_name;
+      caeName = profile.full_name || '';
       if (user.email === 'ayi_cro@zentry.com' || user.email?.includes('sales')) {
         caeName = '';
       }
-      if (profile.supervisor_id) {
-        const { data: tlProfile } = await supabase.from('users').select('full_name').eq('id', profile.supervisor_id).single();
-        if (tlProfile) {
-          tlName = tlProfile.full_name;
-        }
+      if (tlRes.data) {
+        tlName = tlRes.data.full_name;
       }
-      
+
       if (!tlName) {
-          tlName = 'Windih Niswanti Yanna';
-        }
-        
-        if (user.email === 'demo_sales@zentry.com') {
-          tlName = '';
-        } else if (user.email === 'alfath_sales@zentry.com') {
+        tlName = 'Windih Niswanti Yanna';
+      }
+
+      if (user.email === 'demo_sales@zentry.com') {
+        tlName = '';
+      } else if (user.email === 'alfath_sales@zentry.com') {
         tlName = 'Alfath Nugraha N. A.';
       } else if (user.email === 'iz_sales@zentry.com') {
         tlName = 'Iz Timisela';
@@ -57,18 +64,8 @@ export default async function SalesFormPage({
     }
   }
 
-  const resolvedParams = await searchParams;
-
-  if (resolvedParams.draft_id) {
-    const { data } = await supabase
-      .from("submissions")
-      .select("*")
-      .eq("id", resolvedParams.draft_id)
-      .single();
-      
-    if (data) {
-      draftData = data;
-    }
+  if (draftRes.data) {
+    draftData = draftRes.data;
   }
 
   return (

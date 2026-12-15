@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import ExportExcelButton from "@/components/ExportExcelButton";
 import ManagerDashboardClient from "@/components/ManagerDashboardClient";
@@ -7,32 +7,24 @@ import ProfileDropdown from "@/components/ProfileDropdown";
 export const dynamic = 'force-dynamic';
 
 export default async function ManagerDashboardPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) redirect("/login");
-
-  // Periksa role
-  const { data: profile } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   if (profile?.role !== 'Manager' && profile?.role !== 'Developer') {
     redirect("/sales");
   }
 
-  // Ambil semua submissions (kecuali draft)
-  const { data: submissions, error } = await supabase
-    .from("submissions")
-    .select("id, status_pemasangan, biaya_total, created_at, paket_layanan, sales_id")
-    .eq("is_draft", false);
-
-  // Ambil semua pengguna untuk modal export
-  const { data: allUsers } = await supabase
-    .from("users")
-    .select("id, full_name, role, supervisor_id");
+  // Ambil semua submissions (kecuali draft) dan semua pengguna secara paralel
+  const [{ data: submissions, error }, { data: allUsers }] = await Promise.all([
+    supabase
+      .from("submissions")
+      .select("id, status_pemasangan, biaya_total, created_at, paket_layanan, sales_id")
+      .eq("is_draft", false),
+    supabase
+      .from("users")
+      .select("id, full_name, role, supervisor_id"),
+  ]);
 
   if (error) {
     console.error("Error fetching all submissions:", error);

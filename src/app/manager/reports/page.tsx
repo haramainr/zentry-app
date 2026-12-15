@@ -1,28 +1,21 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import ExportCSVButton from "@/components/ExportCSVButton";
 
 export default async function ManagerReportsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) redirect("/login");
-
-  // Periksa role
-  const { data: profile } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   if (profile?.role !== 'Manager' && profile?.role !== 'Developer') {
     redirect("/sales");
   }
 
-  // 1. Ambil semua submissions untuk ditampilkan dan diexport
-  const { data: submissions } = await supabase
-    .from("submissions")
-    .select(`
+  // Ambil submissions dan data users secara paralel
+  const [{ data: submissions }, { data: allUsers }] = await Promise.all([
+    supabase
+      .from("submissions")
+      .select(`
       id, 
       nama_lengkap, 
       ktp, 
@@ -33,11 +26,10 @@ export default async function ManagerReportsPage() {
       sales_id,
       sales:users(full_name, supervisor_id)
     `)
-    .eq('is_draft', false)
-    .order('created_at', { ascending: false });
-
-  // Kita juga perlu data users untuk mapping nama leader
-  const { data: allUsers } = await supabase.from('users').select('id, full_name');
+      .eq('is_draft', false)
+      .order('created_at', { ascending: false }),
+    supabase.from('users').select('id, full_name'),
+  ]);
   const userMap = new Map();
   allUsers?.forEach(u => userMap.set(u.id, u.full_name));
 

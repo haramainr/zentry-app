@@ -1,23 +1,15 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import ProfileForm from "@/components/ProfileForm";
 import Footer from "@/components/Footer";
 
 export default async function SettingsProfilePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) {
     redirect("/login");
   }
-
-  // Ambil data profil dari tabel users
-  const { data: profile } = await supabase
-    .from("users")
-    .select("*")
-    .eq("id", user.id)
-    .single();
 
   let supervisorName = "-";
   if (profile?.supervisor_id) {

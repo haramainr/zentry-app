@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 import { getDummyClient } from './dummy'
 
 export async function createClient() {
@@ -42,3 +43,37 @@ export async function createClient() {
     }
   )
 }
+
+export interface CachedUserProfile {
+  id?: string;
+  full_name?: string;
+  role?: 'Sales' | 'Leader' | 'Manager' | 'Developer' | 'Admin';
+  supervisor_id?: string | null;
+  subscription_status?: string | null;
+  subscription_end_date?: string | null;
+}
+
+export const getCachedServerClient = cache(async () => {
+  return createClient();
+});
+
+export const getCachedAuthContext = cache(async () => {
+  const supabase = await getCachedServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { supabase, user: null, profile: null as CachedUserProfile | null };
+  }
+
+  const { data: profile } = await supabase
+    .from('users')
+    .select('id, full_name, role, supervisor_id, subscription_status, subscription_end_date')
+    .eq('id', user.id)
+    .single();
+
+  return {
+    supabase,
+    user,
+    profile: (profile || null) as CachedUserProfile | null,
+  };
+});

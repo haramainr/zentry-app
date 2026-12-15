@@ -1,33 +1,25 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { Users, Award, TrendingUp, AlertCircle } from "lucide-react";
 
 export default async function ManagerLeadersPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) redirect("/login");
-
-  // Periksa role
-  const { data: profile } = await supabase
-    .from("users")
-    .select("role")
-    .eq("id", user.id)
-    .single();
 
   if (profile?.role !== 'Manager' && profile?.role !== 'Developer') {
     redirect("/sales");
   }
 
-  // Ambil data user (Leaders dan Sales)
-  const { data: allUsers } = await supabase.from('users').select('id, full_name, role, supervisor_id');
-  const leaders = allUsers?.filter(u => u.role === 'Leader') || [];
-  
-  // Ambil semua submissions
-  const { data: submissions } = await supabase
-    .from('submissions')
-    .select('id, sales_id, status_pemasangan, biaya_total')
-    .eq('is_draft', false);
+  // Ambil data user (Leaders dan Sales) dan submissions secara paralel
+  const [{ data: allUsers }, { data: submissions }] = await Promise.all([
+    supabase.from('users').select('id, full_name, role, supervisor_id'),
+    supabase
+      .from('submissions')
+      .select('id, sales_id, status_pemasangan, biaya_total')
+      .eq('is_draft', false),
+  ]);
+  const leaders = allUsers?.filter((u: any) => u.role === 'Leader') || [];
 
   // Kalkulasi performa tiap Leader
   const leaderStats = leaders.map(leader => {

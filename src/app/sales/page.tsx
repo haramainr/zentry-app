@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import SalesDashboardClient from "@/components/SalesDashboardClient";
 import ProfileDropdown from "@/components/ProfileDropdown";
@@ -6,19 +6,11 @@ import ProfileDropdown from "@/components/ProfileDropdown";
 export const dynamic = 'force-dynamic';
 
 export default async function SalesDashboard() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, profile } = await getCachedAuthContext();
 
   if (!user) {
     redirect("/login");
   }
-
-  // Ambil data profile
-  const { data: profile } = await supabase
-    .from("users")
-    .select("full_name, role")
-    .eq("id", user.id)
-    .single();
 
   // Jika nyasar ke halaman sales tapi rolenya bukan sales, kembalikan ke tempat yang benar
   if (profile?.role === 'Developer') {
