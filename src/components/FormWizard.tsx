@@ -529,6 +529,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         
         newData.paketSpec = '';
         newData.biayaPaket = '0';
+        newData.biayaPemasangan = '0';
+        newData.biayaTambahan = '0';
+        newData.biayaServices = '0';
+        newData.biayaAddons = '0';
+        newData.biayaPerangkat = '0';
+        newData.vas = [];
+        newData.routerText = '';
+        newData.routerQty = '';
       } else if (name === 'paketLayanan') {
         const areaData = PACKAGES_DATA[newData.area] || {};
         const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
@@ -546,6 +554,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       if (['area', 'paketLayanan', 'promoTerm', 'paketSpec'].includes(name)) {
         const areaData = PACKAGES_DATA[newData.area];
         const category = CATEGORY_MAP[newData.paketLayanan];
+        const isRegularFs = newData.area === 'Regular FS';
         const isLoyaltyPromo = newData.promoTerm === LOYALTY_PROMO;
         const resolveOverridePrice = (fallbackBasic: number) => {
           if (isLoyaltyPromo) {
@@ -561,7 +570,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.biayaPerangkat = '0';
         }
 
-        if (newData.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
+        if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER 100, 150, 200 Mbps
           newData.vas = [
             'CBN Fiber July 2026 Package 2 (100, 150, & 200 Mbps)',
@@ -581,7 +590,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix', '200 Mbps + DramaFlix'].includes(newData.paketSpec)) {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix', '200 Mbps + DramaFlix'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER 100, 150, 200 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
@@ -603,7 +612,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3'].includes(newData.paketSpec)) {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER 100, 150, 200 Mbps + STB V.3
           newData.vas = [
             'CBN Fiber July 2026 Package 2 (100, 150, & 200 Mbps)',
@@ -638,7 +647,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps') {
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps') {
           // OVERRIDE FOR FIBER SAFE 20 Mbps
           newData.vas = [
             'CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)'
@@ -652,7 +661,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps + DramaFlix') {
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps + DramaFlix') {
           // OVERRIDE FOR FIBER SAFE 20 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
@@ -668,7 +677,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Safe' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps
           newData.vas = [
             'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)',
@@ -688,7 +697,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Safe' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix'].includes(newData.paketSpec)) {
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER SAFE 100, 150 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
@@ -709,7 +718,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps') {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps') {
           // OVERRIDE FOR FIBER 20 Mbps
           newData.vas = [
             'CBN Fiber July 2026 Package 1 (15 & 20 Mbps)'
@@ -723,7 +732,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + DramaFlix') {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + DramaFlix') {
           // OVERRIDE FOR FIBER 20 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
@@ -739,7 +748,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + STB V.3') {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + STB V.3') {
           // OVERRIDE FOR FIBER 20 Mbps + STB V.3
           newData.vas = [
             'Genflix Premium (Free)',
@@ -768,7 +777,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps') {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps') {
           // OVERRIDE FOR FIBER 300 Mbps
           newData.vas = [
             'CBN Fiber July 2026 Package 3 (300 Mbps)',
@@ -783,7 +792,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps + DramaFlix') {
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '300 Mbps + DramaFlix') {
           // OVERRIDE FOR FIBER 300 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
@@ -800,7 +809,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
-        } else if (newData.paketLayanan === 'Safe' && newData.paketSpec === '300 Mbps') {
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '300 Mbps') {
           // OVERRIDE FOR FIBER SAFE 300 Mbps
           newData.vas = [
             'CBN Fiber Safe July 2026 Package 3 (300 Mbps)',
@@ -832,6 +841,15 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
               } else if (areaData[category].monthlyPrices?.[newData.paketSpec]) {
                 newData.biayaPemasangan = areaData[category].monthlyPrices[newData.paketSpec].setupFee.toString();
               }
+            }
+            newData.biayaLainnya = '5000';
+            if ((newData.area === 'PIK 1 JMS' || newData.area === 'PIK 2 JMS') && newData.paketLayanan === 'Fiber') {
+              newData.vas = ['Drama Hits (Free)', 'Dens Go Premium (Free)'];
+              newData.routerText = 'Huawei';
+              newData.routerQty = '1';
+              newData.biayaTambahan = '0';
+              newData.biayaServices = '0';
+              newData.biayaAddons = '0';
             }
           } else if (name === 'paketSpec' && !newData.paketSpec) {
             newData.biayaPaket = '0';
