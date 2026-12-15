@@ -31,49 +31,59 @@ export async function POST(req: NextRequest) {
           salesFullName = data.salesNameManual;
         }
         
-        // Default leader (Windih)
-        leaderSignatureBase64 = WINDIH_SIGNATURE;
-        leaderFullName = 'Windih Niswanti Yanna';
+        const isManualTlAccount = user.user_metadata?.manual_tl === true || user.email === 'custom_sales@zentry.com';
 
-        // 1. Cek apakah akun memiliki Team Leader (supervisor_id) terdaftar di database
-        const { data: userProfile } = await supabase.from('users').select('supervisor_id').eq('id', user.id).maybeSingle();
-        if (userProfile && userProfile.supervisor_id) {
-          const { data: tlUser } = await supabase.from('users').select('full_name').eq('id', userProfile.supervisor_id).maybeSingle();
-          if (tlUser && tlUser.full_name) {
-            leaderFullName = tlUser.full_name;
+        if (isManualTlAccount) {
+          // Akun khusus: Nama & TTD Team Leader diisi manual dari form tanpa mengganggu akun lain
+          leaderFullName = typeof data.leaderNameManual === 'string' ? data.leaderNameManual.trim() : '';
+          leaderSignatureBase64 = typeof data.leaderSignatureManual === 'string' && data.leaderSignatureManual.trim() !== ''
+            ? data.leaderSignatureManual.replace(/^data:image\/\w+;base64,/, '')
+            : null;
+        } else {
+          // Default leader (Windih)
+          leaderSignatureBase64 = WINDIH_SIGNATURE;
+          leaderFullName = 'Windih Niswanti Yanna';
+
+          // 1. Cek apakah akun memiliki Team Leader (supervisor_id) terdaftar di database
+          const { data: userProfile } = await supabase.from('users').select('supervisor_id').eq('id', user.id).maybeSingle();
+          if (userProfile && userProfile.supervisor_id) {
+            const { data: tlUser } = await supabase.from('users').select('full_name').eq('id', userProfile.supervisor_id).maybeSingle();
+            if (tlUser && tlUser.full_name) {
+              leaderFullName = tlUser.full_name;
+            }
+            const { data: tlSig } = await supabase.from('signatures').select('signature_url').eq('user_id', userProfile.supervisor_id).maybeSingle();
+            if (tlSig && tlSig.signature_url) {
+              leaderSignatureBase64 = tlSig.signature_url.replace(/^data:image\/\w+;base64,/, '');
+            }
           }
-          const { data: tlSig } = await supabase.from('signatures').select('signature_url').eq('user_id', userProfile.supervisor_id).maybeSingle();
-          if (tlSig && tlSig.signature_url) {
-            leaderSignatureBase64 = tlSig.signature_url.replace(/^data:image\/\w+;base64,/, '');
-          }
+            
+          if (user.email === 'demo_sales@zentry.com') {
+              // HANYA hapus TTD Leader. TTD Sales tetap dipertahankan.
+              leaderSignatureBase64 = null;
+              leaderFullName = '';
+            } else if (user.email === 'alfath_sales@zentry.com') {
+              leaderSignatureBase64 = ALFATH_SIGNATURE;
+              leaderFullName = 'Alfath Nugraha N. A.';
+            } else if (user.email === 'iz_sales@zentry.com') {
+              leaderSignatureBase64 = IZ_SIGNATURE;
+              leaderFullName = 'Iz Timisela';
+            } else if (user.email === 'fachry_sales@zentry.com') {
+                leaderSignatureBase64 = FACHRY_SIGNATURE;
+                leaderFullName = 'Fachry Suryari';
+              } else if (user.email === 'ramadhani_sales@zentry.com') {
+                leaderSignatureBase64 = RAMADHANI_SIGNATURE;
+                leaderFullName = 'Ramadhani Alvian Sandy';
+              } else if (user.email === 'parulian_sales@zentry.com') {
+                leaderSignatureBase64 = PARULIAN_SIGNATURE;
+                leaderFullName = 'Parulian Butar Butar';
+              } else if (user.email === 'bima_sales@zentry.com') {
+              leaderSignatureBase64 = BIMA_SIGNATURE;
+              leaderFullName = 'Bima Giri Pangestu';
+            } else if (user.email === 'ayi_cro@zentry.com') {
+              leaderSignatureBase64 = AYI_SIGNATURE;
+              leaderFullName = 'Muhammad Ayi N. H.';
+            }
         }
-          
-        if (user.email === 'demo_sales@zentry.com') {
-            // HANYA hapus TTD Leader. TTD Sales tetap dipertahankan.
-            leaderSignatureBase64 = null;
-            leaderFullName = '';
-          } else if (user.email === 'alfath_sales@zentry.com') {
-            leaderSignatureBase64 = ALFATH_SIGNATURE;
-            leaderFullName = 'Alfath Nugraha N. A.';
-          } else if (user.email === 'iz_sales@zentry.com') {
-            leaderSignatureBase64 = IZ_SIGNATURE;
-            leaderFullName = 'Iz Timisela';
-          } else if (user.email === 'fachry_sales@zentry.com') {
-              leaderSignatureBase64 = FACHRY_SIGNATURE;
-              leaderFullName = 'Fachry Suryari';
-            } else if (user.email === 'ramadhani_sales@zentry.com') {
-              leaderSignatureBase64 = RAMADHANI_SIGNATURE;
-              leaderFullName = 'Ramadhani Alvian Sandy';
-            } else if (user.email === 'parulian_sales@zentry.com') {
-              leaderSignatureBase64 = PARULIAN_SIGNATURE;
-              leaderFullName = 'Parulian Butar Butar';
-            } else if (user.email === 'bima_sales@zentry.com') {
-            leaderSignatureBase64 = BIMA_SIGNATURE;
-            leaderFullName = 'Bima Giri Pangestu';
-          } else if (user.email === 'ayi_cro@zentry.com') {
-            leaderSignatureBase64 = AYI_SIGNATURE;
-            leaderFullName = 'Muhammad Ayi N. H.';
-          }
       }
 
     const templatePath = path.join(process.cwd(), 'public', 'templates', 'cbn-form-template.pdf');

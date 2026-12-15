@@ -10,9 +10,11 @@ export default async function SalesFormPage({
   let draftData: any = null;
   let caeName = '';
   let tlName = '';
+  let isManualTl = false;
 
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
+    isManualTl = user.user_metadata?.manual_tl === true || user.email === 'custom_sales@zentry.com';
     const { data: profile } = await supabase.from('users').select('full_name, supervisor_id').eq('id', user.id).single();
     if (profile) {
       caeName = profile.full_name;
@@ -48,6 +50,11 @@ export default async function SalesFormPage({
         tlName = 'Muhammad Ayi N. H.';
       }
     }
+
+    if (isManualTl) {
+      caeName = '';
+      tlName = '';
+    }
   }
 
   const resolvedParams = await searchParams;
@@ -74,13 +81,15 @@ export default async function SalesFormPage({
           <p style={{ fontSize: 'clamp(0.825rem, 2.5vw, 0.95rem)', color: '#64748B', margin: 0, marginTop: '4px', lineHeight: 1.45 }}>
             {draftData 
               ? "Lanjutkan pengisian form yang tersimpan. Tanda tangan Anda akan terlampir di akhir."
-              : "Lengkapi 6 langkah pendaftaran berikut. Tanda tangan Anda dan Leader akan terlampir otomatis di dokumen akhir."}
+              : isManualTl
+                ? "Lengkapi 6 langkah pendaftaran berikut. Nama & TTD Sales serta Team Leader diisi manual di langkah akhir."
+                : "Lengkapi 6 langkah pendaftaran berikut. Tanda tangan Anda dan Leader akan terlampir otomatis di dokumen akhir."}
           </p>
         </div>
       </header>
       
       {/* Multi-step Form Wizard with 2-Column Layout */}
-      <FormWizard key={draftData?.id || 'new'} initialData={draftData} caeName={caeName} tlName={tlName} />
+      <FormWizard key={draftData?.id || 'new'} initialData={draftData} caeName={caeName} tlName={tlName} isManualTl={isManualTl} />
     </div>
   );
 }

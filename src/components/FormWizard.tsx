@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { generateWaTemplate } from "@/lib/waGenerator";
 import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES } from '@/lib/packagesData';
 
-export default function FormWizard({ initialData, caeName, tlName }: { initialData?: any, caeName?: string, tlName?: string }) {
+export default function FormWizard({ initialData, caeName, tlName, isManualTl = false }: { initialData?: any, caeName?: string, tlName?: string, isManualTl?: boolean }) {
   const supabase = createClient();
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 6;
@@ -21,26 +21,55 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
   
   const sigCanvas = useRef<SignatureCanvas>(null);
   const ccSigCanvas = useRef<SignatureCanvas>(null);
+  const leaderSigCanvas = useRef<SignatureCanvas>(null);
 
   const sigFileInputRef = useRef<HTMLInputElement>(null);
+  const leaderSigFileInputRef = useRef<HTMLInputElement>(null);
+
+  const drawUploadedSignatureToCanvas = (
+    file: File,
+    targetCanvasRef: React.RefObject<SignatureCanvas | null>,
+    onComplete: (dataUrl: string) => void
+  ) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result?.toString();
+      if (!dataUrl || !targetCanvasRef.current) return;
+      const canvas = targetCanvasRef.current.getCanvas();
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        if (!targetCanvasRef.current || !ctx) return;
+        targetCanvasRef.current.clear();
+        const pad = 8;
+        const availW = Math.max(10, canvas.width - pad * 2);
+        const availH = Math.max(10, canvas.height - pad * 2);
+        const scale = Math.min(availW / img.width, availH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const dx = (canvas.width - drawW) / 2;
+        const dy = (canvas.height - drawH) / 2;
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        onComplete(canvas.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
   
   const handleSigImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result && sigCanvas.current) {
-          sigCanvas.current.clear();
-                      sigCanvas.current.fromDataURL(event.target.result.toString(), {
-              width: sigCanvas.current.getCanvas().width,
-              height: sigCanvas.current.getCanvas().height
-            });
-            setTimeout(() => {
-              onSigEnd();
-            }, 100);
-        }
-      };
-      reader.readAsDataURL(file);
+    const file = e.target.files?.[0];
+    if (file) {
+      drawUploadedSignatureToCanvas(file, sigCanvas, (pngUrl) => setSignatureData(pngUrl));
+      e.target.value = '';
+    }
+  };
+
+  const handleLeaderSigImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      drawUploadedSignatureToCanvas(file, leaderSigCanvas, (pngUrl) => setLeaderSignatureData(pngUrl));
+      e.target.value = '';
     }
   };
 
@@ -91,6 +120,8 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
   const [ccSignatureData, setCcSignatureData] = useState<string | null>(initialData?.cc_signature_base64 || parsedExtras?.cc_signature_base64 || null);
   const [salesSignatureData, setSalesSignatureData] = useState<string | null>(null);
   const [salesNameInput, setSalesNameInput] = useState<string>(parsedExtras?.salesNameManual || caeName || '');
+  const [leaderNameInput, setLeaderNameInput] = useState<string>(parsedExtras?.leaderNameManual || '');
+  const [leaderSignatureData, setLeaderSignatureData] = useState<string | null>(parsedExtras?.leader_signature_base64 || null);
 
   // Auto load sales signature & default name from DB if not yet set
   useEffect(() => {
@@ -334,10 +365,13 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     if (currentStep === 6 && signatureData && sigCanvas.current && sigCanvas.current.isEmpty()) {
       sigCanvas.current.fromDataURL(signatureData);
     }
+    if (currentStep === 6 && isManualTl && leaderSignatureData && leaderSigCanvas.current && leaderSigCanvas.current.isEmpty()) {
+      leaderSigCanvas.current.fromDataURL(leaderSignatureData);
+    }
     if (currentStep === 5 && ccSignatureData && ccSigCanvas.current && ccSigCanvas.current.isEmpty()) {
       ccSigCanvas.current.fromDataURL(ccSignatureData);
     }
-  }, [currentStep, signatureData, ccSignatureData, salesSignatureData]);
+  }, [currentStep, signatureData, leaderSignatureData, ccSignatureData, salesSignatureData, isManualTl]);
 
   const [isDrafting, setIsDrafting] = useState(false);
   const [isOcring, setIsOcring] = useState(false);
@@ -1145,6 +1179,17 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
     }
   };
 
+  const clearLeaderSignature = () => {
+    leaderSigCanvas.current?.clear();
+    setLeaderSignatureData(null);
+  };
+
+  const onLeaderSigEnd = () => {
+    if (leaderSigCanvas.current && !leaderSigCanvas.current.isEmpty()) {
+      setLeaderSignatureData(leaderSigCanvas.current.toDataURL());
+    }
+  };
+
   const handleSaveDraft = async (isSilent: boolean | React.MouseEvent = false, isFinal: boolean = false) => {
     const silent = typeof isSilent === 'boolean' ? isSilent : false;
     
@@ -1187,7 +1232,11 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
           promo: formData.promo,
           signature_base64: signatureData,
           cc_signature_base64: ccSignatureData,
-          salesNameManual: salesNameInput
+          salesNameManual: salesNameInput,
+          ...(isManualTl ? {
+            leaderNameManual: leaderNameInput,
+            leader_signature_base64: leaderSignatureData,
+          } : {})
         }),
         promo: formData.promoTerm || formData.promo || null,
         router_qty: Number(formData.routerQty) || 0,
@@ -1271,6 +1320,16 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
       alert("Peringatan: Tanda Tangan Sales wajib diisi!");
       return;
     }
+    const effectiveLeaderName = isManualTl ? leaderNameInput.trim() : '';
+    const effectiveLeaderSignature = isManualTl ? leaderSignatureData : null;
+    if (isManualTl && !effectiveLeaderName) {
+      alert("Peringatan: Nama Lengkap Team Leader wajib diisi!");
+      return;
+    }
+    if (isManualTl && (!effectiveLeaderSignature || effectiveLeaderSignature.trim() === '')) {
+      alert("Peringatan: Tanda Tangan Team Leader wajib diisi!");
+      return;
+    }
     setIsSubmitting(true);
     try {
       await handleSaveDraft(true, true);
@@ -1307,8 +1366,12 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
         biayaTotal: formatRupiah(kalkulasi.total),
         // Signatures fetched from client-side for dummy DB compatibility
         salesSignatureBase64: salesSignatureBase64 || effectiveSignature,
-        leaderSignatureBase64,
-        salesNameManual: effectiveSalesName
+        leaderSignatureBase64: isManualTl ? effectiveLeaderSignature : leaderSignatureBase64,
+        salesNameManual: effectiveSalesName,
+        ...(isManualTl ? {
+          leaderNameManual: effectiveLeaderName,
+          leaderSignatureManual: effectiveLeaderSignature,
+        } : {})
         };
 
         const response = await fetch('/api/generate-pdf', {
@@ -1501,14 +1564,14 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
 
   const handleShareWa = async () => {
     const { generateWaTemplate } = await import("@/lib/waGenerator");
-    const template = generateWaTemplate({ ...formData, salesNameManual: salesNameInput });
+    const template = generateWaTemplate({ ...formData, salesNameManual: salesNameInput, ...(isManualTl ? { tlName: leaderNameInput.trim() } : {}) });
     const waUrl = `https://wa.me/?text=${encodeURIComponent(template)}`;
     window.open(waUrl, '_blank');
   };
 
   const handleCopyText = async () => {
     const { generateWaTemplate } = await import("@/lib/waGenerator");
-    const template = generateWaTemplate({ ...formData, salesNameManual: salesNameInput });
+    const template = generateWaTemplate({ ...formData, salesNameManual: salesNameInput, ...(isManualTl ? { tlName: leaderNameInput.trim() } : {}) });
     try {
       await navigator.clipboard.writeText(template);
       setIsWaCopied(true);
@@ -1536,7 +1599,7 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
               Preview Format WhatsApp
             </h4>
             <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: '12px', color: '#374151', fontFamily: 'inherit', maxHeight: '200px', overflowY: 'auto', backgroundColor: '#ffffff', padding: '10px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-              {generateWaTemplate({ ...formData, salesNameManual: salesNameInput })}
+              {generateWaTemplate({ ...formData, salesNameManual: salesNameInput, ...(isManualTl ? { tlName: leaderNameInput.trim() } : {}) })}
             </pre>
           </div>
           <button type="button" className="btn btn-primary" onClick={handleShareWa} style={{ width: '100%', backgroundColor: '#25D366', borderColor: '#25D366', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
@@ -2499,9 +2562,69 @@ export default function FormWizard({ initialData, caeName, tlName }: { initialDa
               />
             </div>
             <div className="flex justify-end" style={{ marginTop: 'var(--spacing-sm)' }}>
-              <button className="btn btn-secondary" onClick={clearSignature}>Hapus & Ulangi</button>
+              <button type="button" className="btn btn-secondary" onClick={clearSignature}>Hapus &amp; Ulangi</button>
             </div>
             {signatureData && <span style={{fontSize: '12px', color: 'green', display: 'block', textAlign: 'right'}}>✓ Tersimpan</span>}
+
+            {isManualTl && (
+              <div style={{ marginTop: '28px', paddingTop: '24px', borderTop: '1px solid #E2E8F0' }}>
+                <h3 className="text-lg font-semibold mb-2">Nama &amp; Tanda Tangan Team Leader / SPV</h3>
+                <p className="text-muted" style={{ marginBottom: 'var(--spacing-sm)' }}>
+                  Akun khusus: silakan isi nama dan tanda tangan Team Leader secara manual atau unggah dari file gambar.
+                </p>
+
+                <div className="input-group" style={{ marginBottom: '16px', width: '100%' }}>
+                  <label className="input-label">Nama Lengkap Team Leader <span style={{ color: 'red' }}>*</span></label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    style={{ width: '100%' }}
+                    placeholder="Ketik nama lengkap Team Leader..."
+                    value={leaderNameInput}
+                    onChange={(e) => setLeaderNameInput(e.target.value)}
+                  />
+                </div>
+
+                <label className="input-label">Tanda Tangan Team Leader <span style={{ color: 'red' }}>*</span></label>
+
+                <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', padding: '12px', borderRadius: '8px', marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <Upload size={18} color="#475569" style={{ marginTop: '2px' }} />
+                    <div>
+                      <span style={{ fontSize: '0.85rem', color: '#0F172A', fontWeight: 600, display: 'block' }}>Import dari Galeri / File</span>
+                      <span style={{ fontSize: '0.8rem', color: '#64748B' }}>Pilih file gambar tanda tangan Team Leader (disarankan berlatar transparan).</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => leaderSigFileInputRef.current?.click()}
+                    style={{ background: 'white', border: '1px solid #CBD5E1', color: '#334155', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, marginTop: '10px', cursor: 'pointer', transition: 'all 0.2s' }}
+                  >
+                    Pilih File Tanda Tangan TL
+                  </button>
+                  <input ref={leaderSigFileInputRef} type="file" accept="image/*" onChange={handleLeaderSigImageUpload} style={{ display: 'none' }} />
+                </div>
+
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>Atau gambar manual di bawah ini:</div>
+                <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
+                  <SignatureCanvas
+                    ref={leaderSigCanvas}
+                    onEnd={onLeaderSigEnd}
+                    clearOnResize={false}
+                    minWidth={2.5}
+                    maxWidth={4}
+                    canvasProps={{
+                      className: 'signature-canvas',
+                      style: { width: '100%', height: '200px', cursor: 'crosshair', touchAction: 'none' }
+                    }}
+                  />
+                </div>
+                <div className="flex justify-end" style={{ marginTop: 'var(--spacing-sm)' }}>
+                  <button type="button" className="btn btn-secondary" onClick={clearLeaderSignature}>Hapus &amp; Ulangi TTD TL</button>
+                </div>
+                {leaderSignatureData && <span style={{ fontSize: '12px', color: 'green', display: 'block', textAlign: 'right' }}>✓ Tersimpan</span>}
+              </div>
+            )}
           </div>
         )}
           </div>
