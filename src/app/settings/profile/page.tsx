@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import ProfileForm from "@/components/ProfileForm";
-import SignatureSettings from "@/components/SignatureSettings";
 import Footer from "@/components/Footer";
 
 export default async function SettingsProfilePage() {
@@ -35,8 +34,8 @@ export default async function SettingsProfilePage() {
       {/* We use Sidebar here but pass the role and profile so it knows what menu and user details to show */}
       <Sidebar role={profile?.role || 'Sales'} profile={profile} subscriptionEndDate={profile?.subscription_end_date} />
 
-      <main style={{ flex: 1, height: '100%', padding: 'var(--spacing-xl)', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-        <div className="animate-fade-in" style={{ maxWidth: '600px', margin: '0 auto', flex: 1 }}>
+      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+        <div className="animate-fade-in" style={{ maxWidth: '640px', width: '100%', margin: '0 auto', padding: 'var(--spacing-xl)', flex: 1 }}>
           <header style={{ marginBottom: 'var(--spacing-xl)' }}>
             <h1 className="h2" style={{ color: 'var(--text-primary)' }}>Pengaturan Profil</h1>
             <p className="text-body">Kelola informasi akun Anda dan ganti kata sandi.</p>
@@ -71,13 +70,8 @@ export default async function SettingsProfilePage() {
             <ProfileForm />
           </div>
 
-          <div className="card" style={{ marginBottom: 'var(--spacing-lg)' }}>
-            <h3 className="h3" style={{ marginBottom: 'var(--spacing-md)' }}>Tanda Tangan Digital</h3>
-            <SignatureSettings userId={user.id} />
-          </div>
-
           <div style={{ textAlign: 'center', marginTop: 'var(--spacing-xl)', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            <p>ZEntry Web Platform v1.0.0 (Release 3)</p>
+            <p>ZentryX Web Platform v1.0.0 (Release 3)</p>
             <p>Dibangun dan dikelola oleh Administrator</p>
           </div>
         </div>

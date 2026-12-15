@@ -21,7 +21,7 @@ export default function Footer({ isDark = false }: FooterProps) {
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
         <p style={{ margin: 0, fontWeight: 500 }}>
-          &copy; {new Date().getFullYear()} <strong style={{ color: isDark ? '#E4E4E7' : '#0F172A' }}>ZEntry Database System</strong>. All rights reserved.
+          &copy; {new Date().getFullYear()} <strong style={{ color: isDark ? '#E4E4E7' : '#0F172A' }}>ZentryX Database System</strong>. All rights reserved.
         </p>
         <p style={{ margin: 0, fontSize: '0.75rem', color: isDark ? '#52525B' : '#94A3B8' }}>
           Developed by{' '}
