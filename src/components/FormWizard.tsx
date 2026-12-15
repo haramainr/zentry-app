@@ -520,6 +520,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     biayaLainnya: initialData?.biaya_lainnya ? initialData.biaya_lainnya.toString() : '5000',
     caeName: caeName || '',
     tlName: tlName || '',
+    waAccountNote: parsedExtras.waAccountNote || '',
+    waAccountNoteCustom: parsedExtras.waAccountNoteCustom || '',
   });
 
   const [kalkulasi, setKalkulasi] = useState({
@@ -1233,6 +1235,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           signature_base64: signatureData,
           cc_signature_base64: ccSignatureData,
           salesNameManual: salesNameInput,
+          waAccountNote: formData.waAccountNote,
+          waAccountNoteCustom: formData.waAccountNoteCustom,
           ...(isManualTl ? {
             leaderNameManual: leaderNameInput,
             leader_signature_base64: leaderSignatureData,
@@ -2526,6 +2530,39 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             <h3 className="text-lg font-semibold mb-2">Nama & Tanda Tangan Sales</h3>
             <p className="text-muted" style={{ marginBottom: 'var(--spacing-sm)' }}>Silakan masukkan nama dan tanda tangan Sales. (Kotak TTD Pelanggan dibiarkan kosong untuk tanda tangan basah).</p>
             
+            <div className="input-group" style={{ marginBottom: '16px', width: '100%' }}>
+              <label className="input-label">
+                Catatan Akun Tambahan <span style={{ color: '#64748B', fontWeight: 400 }}>(Khusus Format WA, tidak masuk ke PDF)</span>
+              </label>
+              <select
+                name="waAccountNote"
+                className="input-field"
+                style={{ width: '100%' }}
+                value={formData.waAccountNote}
+                onChange={handleChange}
+              >
+                <option value="">Pemasangan Baru (Akun Pertama) — Tanpa Note</option>
+                <option value="Pemasangan Akun Kedua Di Alamat Berbeda">Pemasangan Akun Kedua Di Alamat Berbeda</option>
+                <option value="Pemasangan Akun Kedua Di Alamat Yang Sama">Pemasangan Akun Kedua Di Alamat Yang Sama</option>
+                <option value="Pemasangan Akun Ketiga Di Alamat Berbeda">Pemasangan Akun Ketiga Di Alamat Berbeda</option>
+                <option value="Pemasangan Akun Ketiga Di Alamat Yang Sama">Pemasangan Akun Ketiga Di Alamat Yang Sama</option>
+                <option value="Pemasangan Akun Keempat Di Alamat Berbeda">Pemasangan Akun Keempat Di Alamat Berbeda</option>
+                <option value="Pemasangan Akun Keempat Di Alamat Yang Sama">Pemasangan Akun Keempat Di Alamat Yang Sama</option>
+                <option value="__CUSTOM__">Lainnya (Tulis Manual)...</option>
+              </select>
+              {formData.waAccountNote === '__CUSTOM__' && (
+                <input
+                  type="text"
+                  name="waAccountNoteCustom"
+                  className="input-field"
+                  style={{ width: '100%', marginTop: '8px' }}
+                  placeholder="Contoh: Pemasangan Akun Kelima Di Alamat Berbeda"
+                  value={formData.waAccountNoteCustom}
+                  onChange={handleChange}
+                />
+              )}
+            </div>
+
             <div className="input-group" style={{ marginBottom: '16px', width: '100%' }}>
                 <label className="input-label">Nama Lengkap Sales <span style={{color: 'red'}}>*</span></label>
                 <input type="text" className="input-field" style={{ width: '100%' }} placeholder="Ketik nama lengkap Sales..." value={salesNameInput} onChange={(e) => setSalesNameInput(e.target.value)} />

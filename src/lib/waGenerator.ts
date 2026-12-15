@@ -32,6 +32,10 @@ export const generateWaTemplate = (formData: any) => {
   };
 
   const formattedNama = toTitleCase(formData.namaLengkap);
+  const rawWaNote = formData.waAccountNote === '__CUSTOM__'
+    ? (formData.waAccountNoteCustom || '').trim()
+    : (formData.waAccountNote || '').trim();
+  const waNoteBlock = rawWaNote ? `\n\n*Note : ${rawWaNote}*` : '';
 
   return `Format Pendaftaran
 
@@ -56,7 +60,7 @@ Alamat : ${formData.alamat || ''}
 Tikor : ${formData.titikKoordinat || ''}
 
 CAE : ${formData.salesNameManual || formData.caeName || '[Ketik Nama Anda]'}
-TL : ${formData.tlNameManual || formData.tlName || '[Ketik Nama TL Anda]'}
+TL : ${formData.tlNameManual || formData.tlName || '[Ketik Nama TL Anda]'}${waNoteBlock}
 
 Terima kasih`;
 };
