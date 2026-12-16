@@ -501,7 +501,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     addon2Check: false,
     addon2Text: '',
     username: initialData?.username_zentry || '',
-    tglPemasangan: initialData?.waktu_pemasangan === 'Secepatnya' ? 'Secepatnya' : (initialData?.tgl_pemasangan || ''),
+    tglPemasangan: initialData?.waktu_pemasangan === 'Secepatnya' ? 'Secepatnya' : (initialData?.tgl_pemasangan || 'Secepatnya'),
     waktuPemasangan: initialData?.waktu_pemasangan === 'Secepatnya' ? '' : (initialData?.waktu_pemasangan || ''),
     catatan: initialData?.catatan || '',
     homepassId: initialData?.homepass_id || '',
