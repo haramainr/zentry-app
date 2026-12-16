@@ -12,18 +12,20 @@ export default function DeveloperLayout({ children }: { children: React.ReactNod
         <div style={{
           backgroundColor: '#0C0C0E',
           borderBottom: '1px solid #27272A',
-          padding: '8px 24px',
-          fontSize: '0.78rem',
+          padding: '8px 14px',
+          fontSize: '0.75rem',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '8px',
+          flexWrap: 'wrap',
+          gap: '6px 8px',
           letterSpacing: '0.02em',
+          textAlign: 'center',
         }}>
           <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#F59E0B', display: 'inline-block' }} />
           <span style={{ fontWeight: 600, color: '#E4E4E7', fontFamily: 'monospace' }}>DEVELOPER MODE</span>
-          <span style={{ color: '#52525B' }}>|</span>
-          <span style={{ color: '#A1A1AA', fontWeight: 500 }}>Elevated system privileges active</span>
+          <span className="hidden-mobile" style={{ color: '#52525B' }}>|</span>
+          <span className="hidden-mobile" style={{ color: '#A1A1AA', fontWeight: 500 }}>Elevated system privileges active</span>
         </div>
         
         <div style={{ flex: 1, color: '#FAFAFA' }}>

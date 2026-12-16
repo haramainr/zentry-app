@@ -260,16 +260,29 @@ export default function UserManagementPage() {
   // List of possible supervisors (Leaders)
   const leaders = users.filter(u => u.role === 'Leader');
 
+  const formatLicenseCountdown = (user: any): string | null => {
+    if (user.subscription_status !== 'Active' || !user.subscription_end_date || user.role === 'Developer' || user.role === 'Admin') {
+      return null;
+    }
+    const end = new Date(user.subscription_end_date);
+    const diff = end.getTime() - new Date().getTime();
+    if (diff <= 0) return '(Berakhir)';
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    if (days > 0) return `(${days}hr ${hours}j)`;
+    return `(${hours} jam lagi)`;
+  };
+
   return (
-    <div className="animate-fade-in" style={{ padding: 'var(--spacing-xl)', flex: 1 }}>
-      <header style={{ marginBottom: 'var(--spacing-xl)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <h1 className="h2" style={{ color: '#FAFAFA', margin: 0 }}>User Management</h1>
-          <p style={{ color: '#A1A1AA', margin: '6px 0 0 0', fontSize: '0.9rem' }}>Atur peran, keanggotaan tim, dan status akun seluruh platform.</p>
+    <div className="animate-fade-in" style={{ padding: 'clamp(12px, 3vw, 28px)', flex: 1 }}>
+      <header style={{ marginBottom: 'clamp(14px, 3vw, 24px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+        <div style={{ minWidth: 0 }}>
+          <h1 className="h2" style={{ color: '#FAFAFA', margin: 0, fontSize: 'clamp(1.25rem, 4vw, 1.75rem)' }}>User Management</h1>
+          <p style={{ color: '#A1A1AA', margin: '4px 0 0 0', fontSize: '0.86rem' }}>Atur peran, keanggotaan tim, dan status akun seluruh platform.</p>
         </div>
         
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative' }}>
+        <div className="stack-mobile" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', width: 'auto', flex: '1 1 auto', justifyContent: 'flex-end' }}>
+            <div className="mobile-full-width" style={{ position: 'relative', minWidth: '220px' }}>
               <Search size={16} color="#71717A" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
               <input 
                 type="text" 
@@ -277,31 +290,34 @@ export default function UserManagementPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{ 
-                  padding: '9px 12px 9px 36px', borderRadius: '8px', border: '1px solid #27272A', backgroundColor: '#111114', color: '#FAFAFA', outline: 'none', fontSize: '0.875rem'
+                  width: '100%', padding: '9px 12px 9px 36px', borderRadius: '8px', border: '1px solid #27272A', backgroundColor: '#111114', color: '#FAFAFA', outline: 'none', fontSize: '0.875rem'
                 }}
               />
             </div>
-            <button 
-              onClick={() => { setCreateMode('TL_SALES'); setShowCreateModal(true); }}
-              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#FAFAFA', color: '#09090B', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '0.875rem' }}
-            >
-              <Shield size={16} /> + Akun Sales TL
-            </button>
-            <button 
-              onClick={() => { setCreateMode('STANDARD'); setShowCreateModal(true); }}
-              style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#18181B', color: '#FAFAFA', border: '1px solid #27272A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, fontSize: '0.875rem' }}
-            >
-              <Plus size={16} /> Tambah Akun Biasa
-            </button>
+            <div className="mobile-grid-2 mobile-full-width" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button 
+                onClick={() => { setCreateMode('TL_SALES'); setShowCreateModal(true); }}
+                style={{ padding: '9px 12px', borderRadius: '8px', backgroundColor: '#FAFAFA', color: '#09090B', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontWeight: 600, fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+              >
+                <Shield size={15} /> + Akun Sales TL
+              </button>
+              <button 
+                onClick={() => { setCreateMode('STANDARD'); setShowCreateModal(true); }}
+                style={{ padding: '9px 12px', borderRadius: '8px', backgroundColor: '#18181B', color: '#FAFAFA', border: '1px solid #27272A', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontWeight: 600, fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+              >
+                <Plus size={15} /> Tambah Biasa
+              </button>
+            </div>
           </div>
       </header>
 
-      <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', overflowX: 'auto' }}>
+      <div style={{ backgroundColor: '#111114', borderRadius: '10px', border: '1px solid #27272A', overflow: 'hidden' }}>
         {loading ? (
           <div style={{ padding: '40px', textAlign: 'center', color: '#A1A1AA' }}>Memuat data pengguna...</div>
         ) : (
-          <div className="table-responsive">
-
+          <>
+          {/* Desktop Table */}
+          <div className="hidden-mobile table-responsive">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', color: '#FAFAFA' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E' }}>
@@ -321,6 +337,7 @@ export default function UserManagementPage() {
                 </tr>
               ) : filteredUsers.map(user => {
                 const supervisor = users.find(u => u.id === user.supervisor_id);
+                const countdown = formatLicenseCountdown(user);
                 return (
                   <tr key={user.id} style={{ borderBottom: '1px solid #18181B' }}>
                     <td style={{ padding: '14px 16px' }}>
@@ -347,21 +364,9 @@ export default function UserManagementPage() {
                       }}>
                         <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: user.subscription_status === 'Active' ? '#34D399' : '#F87171' }}></div>
                         {user.subscription_status || 'Active'}
-                        
-                        {/* Countdown for active users */}
-                        {user.subscription_status === 'Active' && user.subscription_end_date && user.role !== 'Developer' && user.role !== 'Admin' && (
+                        {countdown && (
                           <span style={{ fontSize: '0.75rem', color: '#71717A', marginLeft: '4px' }}>
-                            {(() => {
-                              const end = new Date(user.subscription_end_date);
-                              const diff = end.getTime() - new Date().getTime();
-                              if (diff <= 0) return '(Berakhir)';
-                              
-                              const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                              const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                              
-                              if (days > 0) return `(${days}hr ${hours}j)`;
-                              return `(${hours} jam lagi)`;
-                            })()}
+                            {countdown}
                           </span>
                         )}
                       </span>
@@ -401,8 +406,101 @@ export default function UserManagementPage() {
               })}
             </tbody>
           </table>
-
           </div>
+
+          {/* Mobile Card List (Zero Horizontal Scroll) */}
+          <div className="hidden-desktop">
+            {filteredUsers.length === 0 ? (
+              <div style={{ padding: '24px', textAlign: 'center', color: '#71717A', fontSize: '0.88rem' }}>
+                Tidak ada pengguna yang ditemukan.
+              </div>
+            ) : filteredUsers.map((user, idx) => {
+              const supervisor = users.find(u => u.id === user.supervisor_id);
+              const countdown = formatLicenseCountdown(user);
+              return (
+                <div
+                  key={user.id}
+                  style={{
+                    padding: '14px',
+                    borderBottom: idx === filteredUsers.length - 1 ? 'none' : '1px solid #27272A',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: 600, color: '#FAFAFA', fontSize: '0.92rem', wordBreak: 'break-word' }}>
+                        {user.full_name}
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: '#71717A', marginTop: '2px', wordBreak: 'break-all' }}>
+                        {user.email || '(Email tidak tersimpan)'}
+                      </div>
+                    </div>
+                    <span style={{ 
+                      padding: '3px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, flexShrink: 0,
+                      backgroundColor: '#18181B',
+                      border: '1px solid #27272A',
+                      color: user.role === 'Developer' ? '#E4E4E7' : user.role === 'Manager' ? '#FCA5A5' : user.role === 'Leader' ? '#FCD34D' : '#93C5FD'
+                    }}>
+                      {user.role}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '0.78rem' }}>
+                    <span style={{ 
+                      display: 'inline-flex', alignItems: 'center', gap: '6px',
+                      color: user.subscription_status === 'Active' ? '#34D399' : '#F87171' 
+                    }}>
+                      <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: user.subscription_status === 'Active' ? '#34D399' : '#F87171', display: 'inline-block' }} />
+                      <span>{user.subscription_status || 'Active'}</span>
+                      {countdown && <span style={{ color: '#71717A' }}>{countdown}</span>}
+                    </span>
+
+                    {supervisor && (
+                      <span style={{ color: '#A1A1AA' }}>
+                        TL: <strong style={{ color: '#E4E4E7' }}>{supervisor.full_name}</strong>
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>
+                    <button 
+                      onClick={() => handleEditClick(user)}
+                      style={{ 
+                        border: '1px solid #27272A', cursor: 'pointer', color: '#E4E4E7',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '8px 6px',
+                        borderRadius: '7px', backgroundColor: '#18181B', fontSize: '0.76rem', fontWeight: 600
+                      }}
+                    >
+                      <Edit size={13} /> Edit
+                    </button>
+                    <button 
+                      onClick={() => { setSelectedUserForSig(user); setShowSigModal(true); }}
+                      style={{ 
+                        border: '1px solid #27272A', cursor: 'pointer', color: '#34D399',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '8px 6px',
+                        borderRadius: '7px', backgroundColor: '#18181B', fontSize: '0.76rem', fontWeight: 600
+                      }}
+                    >
+                      <Upload size={13} /> TTD
+                    </button>
+                    <button 
+                      onClick={() => handleDelete(user)}
+                      style={{ 
+                        border: '1px solid rgba(239, 68, 68, 0.25)', cursor: 'pointer', color: '#F87171',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '8px 6px',
+                        borderRadius: '7px', backgroundColor: 'rgba(239, 68, 68, 0.08)', fontSize: '0.76rem', fontWeight: 600
+                      }}
+                    >
+                      <Trash2 size={13} /> Hapus
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          </>
         )}
       </div>
 
@@ -411,13 +509,13 @@ export default function UserManagementPage() {
         <div style={{
           position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
           backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px'
         }}>
           <div className="animate-fade-in" style={{ 
-            backgroundColor: '#111114', width: '100%', maxWidth: '450px', 
-            borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden'
+            backgroundColor: '#111114', width: '100%', maxWidth: '450px', maxHeight: '90vh',
+            borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden', display: 'flex', flexDirection: 'column'
           }}>
-            <div style={{ padding: '18px 20px', borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <h3 style={{ margin: 0, color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.05rem' }}>
                 <UserCog size={18} color="#A1A1AA" /> Edit Pengguna
               </h3>
@@ -426,7 +524,7 @@ export default function UserManagementPage() {
               </button>
             </div>
             
-            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', flex: 1 }}>
               <div>
                 <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Nama Pengguna</p>
                 <div style={{ padding: '10px 14px', backgroundColor: '#09090B', borderRadius: '6px', color: '#FAFAFA', border: '1px solid #27272A' }}>
@@ -739,11 +837,11 @@ export default function UserManagementPage() {
 
       {/* Signature Modal */}
       {showSigModal && typeof document !== 'undefined' ? createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="animate-fade-in" style={{ backgroundColor: '#111114', width: '100%', maxWidth: '400px', borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden', padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#FAFAFA' }}>Tanda Tangan: {selectedUserForSig?.full_name}</h3>
-              <button onClick={() => { setShowSigModal(false); setSigBase64(null); }} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer' }}><X size={20} /></button>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div className="animate-fade-in" style={{ backgroundColor: '#111114', width: '100%', maxWidth: '400px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', border: '1px solid #27272A', padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '8px' }}>
+              <h3 style={{ margin: 0, color: '#FAFAFA', fontSize: '1rem', wordBreak: 'break-word' }}>Tanda Tangan: {selectedUserForSig?.full_name}</h3>
+              <button onClick={() => { setShowSigModal(false); setSigBase64(null); }} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer', flexShrink: 0 }}><X size={20} /></button>
             </div>
             <p style={{ margin: '0 0 16px 0', fontSize: '0.85rem', color: '#A1A1AA' }}>Upload gambar tanda tangan berlatar transparan (.png/.jpeg).</p>
             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleSigUpload} style={{ display: 'none' }} />
