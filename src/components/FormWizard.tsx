@@ -21,6 +21,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const [showMobileAddressRules, setShowMobileAddressRules] = useState(false);
   const [showMobileExtraVas, setShowMobileExtraVas] = useState(false);
   const [showMobileDevicesAddons, setShowMobileDevicesAddons] = useState(false);
+  const [showNotesSection, setShowNotesSection] = useState(false);
   
   const sigCanvas = useRef<SignatureCanvas>(null);
   const ccSigCanvas = useRef<SignatureCanvas>(null);
@@ -2465,8 +2466,50 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             </div>
 
             <div className="input-group" style={{ marginTop: 'var(--spacing-md)' }}>
-              <label className="input-label">Catatan (Notes) / Promo Tertulis</label>
-              <textarea name="catatan" className="input-field" rows={4} value={formData.catatan} onChange={handleChange} placeholder="Masukkan catatan opsional..."></textarea>
+              <button
+                type="button"
+                onClick={() => setShowNotesSection(prev => !prev)}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #E2E8F0',
+                  backgroundColor: '#F8FAFC',
+                  color: '#0F172A',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div>Catatan (Notes) / Promo Tertulis</div>
+                  {!showNotesSection && (
+                    <div style={{ fontSize: '0.74rem', color: '#64748B', fontWeight: 500, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {formData.catatan ? formData.catatan : 'Otomatis terisi sesuai promo terpilih'}
+                    </div>
+                  )}
+                </div>
+                {showNotesSection ? <ChevronUp size={16} color="#64748B" /> : <ChevronDown size={16} color="#64748B" />}
+              </button>
+
+              {showNotesSection && (
+                <div style={{ marginTop: '8px' }}>
+                  <textarea
+                    name="catatan"
+                    className="input-field"
+                    rows={3}
+                    value={formData.catatan}
+                    onChange={handleChange}
+                    placeholder="Otomatis terisi dari promo terpilih..."
+                    style={{ width: '100%', lineHeight: 1.45 }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -3166,56 +3209,58 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       </div>
 
 
-      {/* OCR Scanning Overlay */}
+      {/* OCR Processing Overlay */}
       {isOcring && typeof document !== 'undefined' && createPortal(
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.7)', zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(6px)' }}>
-          <div style={{ background: 'white', padding: '40px', borderRadius: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', maxWidth: '85%', width: '360px', textAlign: 'center', animation: 'scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-            
-            {/* Animated Scanner Ring */}
-            <div style={{ position: 'relative', width: '90px', height: '90px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ position: 'absolute', width: '100%', height: '100%', border: '6px solid #F1F5F9', borderRadius: '50%' }} />
-              <div style={{ position: 'absolute', width: '100%', height: '100%', border: '6px solid #0F172A', borderRadius: '50%', borderTopColor: 'transparent', animation: 'spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite' }} />
-              
-              {/* Inner scanning laser */}
-              <div style={{ position: 'absolute', width: '40px', height: '40px', overflow: 'hidden' }}>
-                <Scan size={40} color="#0F172A" strokeWidth={2} />
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: '#0F172A', boxShadow: '0 0 8px rgba(15, 23, 42, 0.5)', animation: 'scan 1.5s ease-in-out infinite alternate' }} />
-              </div>
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.55)',
+          backdropFilter: 'blur(3px)',
+          zIndex: 99999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px',
+        }}>
+          <div style={{
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '12px',
+            padding: '24px',
+            width: '100%',
+            maxWidth: '320px',
+            boxShadow: '0 16px 36px rgba(15, 23, 42, 0.2)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: '14px',
+          }}>
+            <div style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '10px',
+              backgroundColor: '#F1F5F9',
+              border: '1px solid #E2E8F0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <Loader2 size={22} color="#0F172A" className="animate-spin" />
             </div>
 
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0F172A', marginBottom: '8px', fontWeight: 800 }}>Menganalisis KTP...</h3>
-              <p style={{ margin: 0, color: '#64748B', fontSize: '0.95rem', lineHeight: '1.5' }}>Sistem sedang mengekstrak data dari KTP Anda. Mohon tunggu sebentar.</p>
-            </div>
-            
-            <div style={{ width: '100%', background: '#F1F5F9', height: '6px', borderRadius: '4px', overflow: 'hidden' }}>
-              <div style={{ width: '50%', height: '100%', background: '#0F172A', borderRadius: '4px', animation: 'progress 2s ease-in-out infinite' }} />
+              <h3 style={{ margin: '0 0 4px 0', fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
+                Memproses e-KTP
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748B', lineHeight: 1.45 }}>
+                Membaca NIK, nama, dan tanggal lahir...
+              </p>
             </div>
           </div>
-          
-          <style>{`
-            @keyframes spin {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
-            }
-            @keyframes scaleUp {
-              0% { transform: scale(0.9); opacity: 0; }
-              100% { transform: scale(1); opacity: 1; }
-            }
-            @keyframes scan {
-              0% { top: 0%; opacity: 0; }
-              10% { opacity: 1; }
-              90% { opacity: 1; }
-              100% { top: 100%; opacity: 0; }
-            }
-            @keyframes progress {
-              0% { transform: translateX(-100%); }
-              100% { transform: translateX(200%); }
-            }
-          `}</style>
-          </div>,
-          document.body
-        )}
+        </div>,
+        document.body
+      )}
   
       {/* GLOBAL LOADING OVERLAY */}
       {isSubmitting && (
