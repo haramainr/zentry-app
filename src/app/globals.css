@@ -563,6 +563,20 @@ button {
   .timestamp-preview-card {
     position: static !important;
   }
+
+  .form-compact-mobile .input-group {
+    margin-bottom: 10px !important;
+    gap: 3px !important;
+  }
+
+  .form-compact-mobile .input-label {
+    font-size: 0.8rem !important;
+  }
+
+  .form-compact-mobile .input-field {
+    padding: 9px 12px !important;
+    font-size: 15.5px !important;
+  }
 }
 
 

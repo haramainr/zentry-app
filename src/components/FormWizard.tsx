@@ -2,7 +2,7 @@
 import { createPortal } from 'react-dom';
 
 import React, { useState, useRef, useEffect } from "react";
-import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, ShieldCheck, Copy, Check, Info, Loader2, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, ShieldCheck, Copy, Check, Info, Loader2, AlertCircle, ChevronDown, ChevronUp, User, MapPin, Package, CheckSquare, FileCheck2 } from "lucide-react";
 import SignatureCanvas from 'react-signature-canvas';
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
@@ -18,6 +18,9 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const [showMobileCreditCard, setShowMobileCreditCard] = useState<boolean>(
     Boolean(initialData?.cc_nama || initialData?.cc_nomor || initialData?.cc_signature_base64)
   );
+  const [showMobileAddressRules, setShowMobileAddressRules] = useState(false);
+  const [showMobileExtraVas, setShowMobileExtraVas] = useState(false);
+  const [showMobileDevicesAddons, setShowMobileDevicesAddons] = useState(false);
   
   const sigCanvas = useRef<SignatureCanvas>(null);
   const ccSigCanvas = useRef<SignatureCanvas>(null);
@@ -1128,7 +1131,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     }
     if (currentStep === 4) {
         if (!formData.username || formData.username.trim() === '') {
-          failValidation("Username ZEntry wajib diisi.", "username");
+          failValidation("Username wajib diisi.", "username");
           return;
         }
         if (!formData.titikKoordinat || formData.titikKoordinat.trim() === '') {
@@ -1644,44 +1647,34 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     );
   }
 
-  const STEP_TITLES = ['Data Pelanggan', 'Data Alamat', 'Paket & Layanan', 'Dokumen', 'Rincian Harga', 'Finalisasi'];
-  const STEP_ICONS = ['👤', '📍', '📦', '📄', '✅', '📝'];
+  const STEP_TITLES = ['Data Pelanggan', 'Data Alamat', 'Service dan Promo', 'HID dan Tikor', 'Rincian Harga', 'Finalisasi'];
+  const STEP_ICON_COMPONENTS = [User, MapPin, Package, FileText, CheckSquare, FileCheck2];
+  const StepIcon = STEP_ICON_COMPONENTS[currentStep - 1] || User;
+  const formatFreeVasLabel = (name: string) => (/\bfree\b/i.test(name) ? name : `${name} (Free)`);
   const STEP_TIPS = [
-      [
-      'Pastikan data sesuai dengan KTP',
-      'Periksa kembali NIK, nama, dan tanggal lahir',
-      'Data yang benar mempercepat proses verifikasi',
-      'Simpan draft jika belum selesai'
-    ],
-      [
-      'Wajib sama persis dengan alamat terdaftar pada Home ID',
-      'Baris 1: Nama perumahan jika ada (lalu Enter)',
-      'Baris 2: Nama jalan dan nomor rumah (lalu Enter)',
-      'Baris 3: Kelurahan/Desa - Kecamatan (AREN JAYA - BEKASI TIMUR)'
-    ],
-      [
-      'Pilih paket yang sesuai dengan kebutuhan internet',
-      'Periksa promo atau diskon yang sedang berlaku',
-      'Pastikan area jangkauan (servis) sudah sesuai',
-      'Tambahkan VAS jika pelanggan membutuhkan'
+    [
+      'Pastikan NIK 16 digit & nama lengkap sesuai e-KTP',
+      'Gunakan fitur Scan e-KTP atau isi manual jika foto buram',
     ],
     [
-      'Unggah foto KTP asli dengan jelas dan tidak buram',
-      'Pastikan seluruh sudut dokumen masuk ke dalam frame',
-      'Format file yang didukung: JPG, PNG, atau PDF',
-      'Periksa kembali lampiran sebelum melanjutkan ke tahap verifikasi'
+      'Alamat wajib sama persis dengan alamat terdaftar di Home ID',
+      'Baris 1: Perumahan/Komplek • Baris 2: Jalan & No • Baris 3: Kel - Kec',
     ],
     [
-      'Periksa ringkasan paket dan biaya yang telah dipilih',
-      'Pastikan pelanggan telah membaca syarat & ketentuan',
-      'Konfirmasi kembali total biaya bulanan kepada pelanggan',
-      'Lakukan tanda tangan persetujuan kontak darurat jika diperlukan'
+      'Pastikan area servis (Regular / PIK / Promo) sesuai lokasi',
+      'Tambahkan VAS atau STB hanya jika pelanggan berlangganan',
     ],
     [
-      'Pastikan tanda tangan pelanggan jelas dan berada di dalam kotak',
-      'Tanda tangan Leader/Sales akan terlampir secara otomatis',
-      'Tekan tombol Simpan & Generate PDF untuk menghasilkan dokumen resmi',
-      'Bagikan ringkasan PDF ke grup WhatsApp atau unduh arsipnya'
+      'Pastikan Home ID dan titik koordinat (Lat, Long) sesuai titik rumah',
+      'Pilih tanggal & slot waktu pemasangan atau centang ASAP jika secepatnya',
+    ],
+    [
+      'Konfirmasi estimasi tagihan pertama (termasuk PPN & admin) ke pelanggan',
+      'Isi otorisasi kartu kredit hanya jika pembayaran via auto-debit CC',
+    ],
+    [
+      'Pastikan tanda tangan pelanggan jelas di dalam kotak',
+      'Periksa nama Sales & format WhatsApp sebelum terbitkan PDF/JPG',
     ]
   ];
 
@@ -1758,8 +1751,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     color: isDone || isActive ? 'white' : '#94A3B8',
                     fontWeight: 700, fontSize: '0.85rem',
                     border: isDone || isActive ? 'none' : '1px solid #CBD5E1',
-                    boxShadow: isActive ? '0 4px 10px -2px rgba(37, 99, 235, 0.4)' : 'none',
-                    transition: 'all 0.3s ease'
+                    transition: 'all 0.2s ease'
                   }}>
                     {isDone ? <CheckCircle size={16} /> : step}
                   </div>
@@ -1781,67 +1773,61 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         </div>
 
         {/* White Card for Current Step Form */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: 'clamp(16px, 5vw, 32px)', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)' }}>
+        <div className="form-compact-mobile" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(12px, 3.5vw, 28px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
           
           {/* Step Header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '28px', borderBottom: '1px solid #F1F5F9', paddingBottom: '20px' }}>
-            <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: '#F1F5F9', color: '#0F172A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>
-              {STEP_ICONS[currentStep - 1]}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: 'clamp(14px, 3vw, 24px)', borderBottom: '1px solid #E2E8F0', paddingBottom: 'clamp(10px, 2vw, 16px)' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#F1F5F9', border: '1px solid #E2E8F0', color: '#0F172A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <StepIcon size={18} strokeWidth={2.1} />
             </div>
-            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#0F172A' }}>
-              {currentStep}. {STEP_TITLES[currentStep - 1]}
-            </h2>
+            <div>
+              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Langkah {currentStep} dari {totalSteps}
+              </div>
+              <h2 style={{ margin: 0, fontSize: 'clamp(1.05rem, 3.5vw, 1.25rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.2 }}>
+                {STEP_TITLES[currentStep - 1]}
+              </h2>
+            </div>
           </div>
 
           {/* Form Content Area */}
-          <div style={{ minHeight: '380px' }}>
+          <div>
             
             {/* STEP 1 */}
             {currentStep === 1 && (
               <div className="animate-fade-in">
-                {/* OCR Scanner Banner (Clean Enterprise SaaS) */}
+                {/* OCR Scanner Banner (Clean & Compact on Mobile) */}
                 <div style={{ 
                   background: '#F8FAFC', 
                   border: '1px solid #E2E8F0', 
                   borderRadius: '10px', 
-                  padding: '18px 20px', 
-                  marginBottom: '28px', 
+                  padding: 'clamp(12px, 3vw, 18px)', 
+                  marginBottom: 'clamp(14px, 3vw, 24px)', 
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'space-between', 
                   flexWrap: 'wrap', 
-                  gap: '16px' 
+                  gap: '12px' 
                 }}>
-                  <div style={{ flex: '1 1 340px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <div style={{ flex: '1 1 280px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                       <div style={{ 
-                        width: '28px', height: '28px', borderRadius: '6px', 
+                        width: '26px', height: '26px', borderRadius: '6px', 
                         backgroundColor: '#0F172A', color: '#FFFFFF', 
                         display: 'flex', alignItems: 'center', justifyContent: 'center' 
                       }}>
-                        <Scan size={15} strokeWidth={2.2} />
+                        <Scan size={14} strokeWidth={2.2} />
                       </div>
-                      <span style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.925rem', letterSpacing: '-0.2px' }}>
+                      <span style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.9rem', letterSpacing: '-0.2px' }}>
                         Scan e-KTP Otomatis
-                      </span>
-                      <span style={{ 
-                        background: '#E2E8F0', 
-                        color: '#475569', 
-                        fontSize: '0.68rem', 
-                        fontWeight: 700, 
-                        padding: '2px 6px', 
-                        borderRadius: '4px', 
-                        letterSpacing: '0.5px' 
-                      }}>
-                        BETA
                       </span>
                     </div>
                     
-                    <p style={{ fontSize: '0.8rem', color: '#64748B', margin: '0 0 14px 0', lineHeight: 1.4 }}>
+                    <p className="hidden-mobile" style={{ fontSize: '0.8rem', color: '#64748B', margin: '0 0 12px 0', lineHeight: 1.4 }}>
                       Pindai foto e-KTP fisik untuk mengisi NIK, Nama, dan Tempat/Tanggal Lahir secara otomatis.
                     </p>
 
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+                    <div className="mobile-grid-2" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                       <button 
                         type="button" 
                         onClick={() => cameraInputRef.current?.click()} 
@@ -1850,12 +1836,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                           background: '#0F172A', 
                           border: '1px solid #0F172A', 
                           color: '#FFFFFF', 
-                          padding: '7px 14px', 
+                          padding: '8px 12px', 
                           borderRadius: '6px', 
                           fontWeight: 600, 
-                          fontSize: '0.825rem', 
+                          fontSize: '0.8rem', 
                           display: 'inline-flex', 
                           alignItems: 'center', 
+                          justifyContent: 'center',
                           gap: '6px', 
                           cursor: isOcring ? 'not-allowed' : 'pointer', 
                           transition: 'all 0.15s ease' 
@@ -1864,7 +1851,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                         onMouseLeave={(e) => { if (!isOcring) e.currentTarget.style.backgroundColor = '#0F172A'; }}
                       >
                         <Camera size={14} strokeWidth={2} /> 
-                        <span>{isOcring ? 'Memindai...' : 'Buka Kamera'}</span>
+                        <span>{isOcring ? 'Memindai...' : 'Kamera'}</span>
                       </button>
 
                       <button 
@@ -1875,12 +1862,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                           background: '#FFFFFF', 
                           border: '1px solid #CBD5E1', 
                           color: '#334155', 
-                          padding: '7px 14px', 
+                          padding: '8px 12px', 
                           borderRadius: '6px', 
                           fontWeight: 600, 
-                          fontSize: '0.825rem', 
+                          fontSize: '0.8rem', 
                           display: 'inline-flex', 
                           alignItems: 'center', 
+                          justifyContent: 'center',
                           gap: '6px', 
                           cursor: isOcring ? 'not-allowed' : 'pointer', 
                           transition: 'all 0.15s ease' 
@@ -1889,14 +1877,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                         onMouseLeave={(e) => { if (!isOcring) e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
                       >
                         <Upload size={14} strokeWidth={2} /> 
-                        <span>{isOcring ? 'Memindai...' : 'Pilih File Galeri'}</span>
+                        <span>{isOcring ? 'Memindai...' : 'Galeri'}</span>
                       </button>
 
                       <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleOcrUpload} disabled={isOcring} style={{ display: 'none' }} />
                       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleOcrUpload} disabled={isOcring} style={{ display: 'none' }} />
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px' }}>
+                    <div className="hidden-mobile" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '10px' }}>
                       <ShieldCheck size={13} color="#10B981" />
                       <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
                         Privasi terjamin: Foto diproses langsung di memori browser dan tidak disimpan di server.
@@ -1996,15 +1984,43 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               <textarea 
                 name="alamat" 
                 className="input-field" 
-                rows={4} 
+                rows={3} 
                 value={formData.alamat} 
                 onChange={handleChange}
-                placeholder="Baris 1: Nama perumahan jika ada (tekan Enter)&#10;Baris 2: Nama jalan dan nomor rumah (tekan Enter)&#10;Baris 3: Kelurahan/desa - kecamatan (Contoh: AREN JAYA - BEKASI TIMUR)"
-                style={{ resize: 'vertical', minHeight: '98px', lineHeight: '1.5' }}
+                placeholder="Baris 1: Nama perumahan (Enter)&#10;Baris 2: Nama jalan &amp; no rumah (Enter)&#10;Baris 3: KELURAHAN - KECAMATAN"
+                style={{ resize: 'vertical', minHeight: '78px', lineHeight: '1.45' }}
               />
               
+              {/* Mobile Toggle untuk Panduan Format Alamat */}
+              <button
+                type="button"
+                className="hidden-desktop"
+                onClick={() => setShowMobileAddressRules(prev => !prev)}
+                style={{
+                  marginTop: '6px',
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 10px',
+                  borderRadius: '7px',
+                  border: '1px solid #E2E8F0',
+                  backgroundColor: '#F8FAFC',
+                  color: '#334155',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <Info size={14} color="#0284C7" />
+                  <span>Lihat Aturan Format 3 Baris Alamat</span>
+                </span>
+                {showMobileAddressRules ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+
               {/* Petunjuk / Note Alamat */}
-              <div style={{
+              <div className={showMobileAddressRules ? '' : 'hidden-mobile'} style={{
                 marginTop: '8px',
                 padding: '12px 14px',
                 borderRadius: '8px',
@@ -2058,12 +2074,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             </div>
 
             <div className="input-group">
-              <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Status Kepemilikan <span style={{color: 'red'}}>*</span></label>
-              <div className="flex stack-mobile gap-md">
-                <label className="flex items-center gap-sm" style={{ cursor: 'pointer' }}>
+              <label className="input-label" style={{ marginBottom: '6px' }}>Status Kepemilikan <span style={{color: 'red'}}>*</span></label>
+              <div className="flex gap-lg" style={{ flexWrap: 'wrap' }}>
+                <label className="flex items-center gap-sm" style={{ cursor: 'pointer', fontSize: '0.9rem' }}>
                   <input type="radio" name="statusKepemilikan" value="Pemilik" checked={formData.statusKepemilikan === 'Pemilik'} onChange={handleChange} /> Pemilik
                 </label>
-                <label className="flex items-center gap-sm" style={{ cursor: 'pointer' }}>
+                <label className="flex items-center gap-sm" style={{ cursor: 'pointer', fontSize: '0.9rem' }}>
                   <input type="radio" name="statusKepemilikan" value="Penyewa" checked={formData.statusKepemilikan === 'Penyewa'} onChange={handleChange} /> Penyewa
                 </label>
               </div>
@@ -2146,11 +2162,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               );
             })()}
 
-            <div className="input-group" style={{ marginTop: 'var(--spacing-xl)' }}>
-              <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>VAS (Value Added Service) - Bisa diketik untuk mencari</label>
-              {[0, 1, 2].map(index => (
-                <div key={index} style={{ marginBottom: 'var(--spacing-sm)' }}>
-                  <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>VAS {index + 1}</label>
+            <div className="input-group" style={{ marginTop: 'clamp(12px, 3vw, 24px)' }}>
+              <label className="input-label" style={{ marginBottom: '6px' }}>VAS (Value Added Service) - Ketik untuk cari</label>
+              {[0, 1, 2].map(index => {
+                const isExtraSlot = index > 0;
+                const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !formData.vas[1] && !formData.vas[2];
+                return (
+                <div key={index} className={shouldHideOnMobile ? 'hidden-mobile' : ''} style={{ marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>VAS {index + 1}</label>
                   <Select
                     instanceId={`vas-select-${index}`}
                     name={`vas-${index}`}
@@ -2161,7 +2180,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                       },
                       {
                         label: 'VAS Free',
-                        options: VAS_DATA.filter(v => v.category === 'Free').map(v => ({ value: v.name, label: `${v.name} (Gratis)` }))
+                        options: VAS_DATA.filter(v => v.category === 'Free').map(v => ({ value: v.name, label: formatFreeVasLabel(v.name) }))
                       }
                     ]}
                     className="basic-single-select"
@@ -2170,7 +2189,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                       formData.vas[index] ? {
                         value: formData.vas[index],
                         label: VAS_DATA.find(v => v.name === formData.vas[index])?.category === 'Free' 
-                          ? `${formData.vas[index]} (Gratis)` 
+                          ? formatFreeVasLabel(formData.vas[index]) 
                           : `${formData.vas[index]} (+Rp ${(VAS_DATA.find(v => v.name === formData.vas[index])?.price || 0).toLocaleString('id-ID')})`
                       } : null
                     }
@@ -2181,15 +2200,98 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                       control: (base) => ({
                         ...base,
                         borderColor: 'var(--border-color)',
-                        minHeight: '42px',
-                        padding: '2px',
+                        minHeight: '40px',
+                        padding: '1px',
                         borderRadius: '8px'
+                      }),
+                      singleValue: (base) => ({
+                        ...base,
+                        whiteSpace: 'normal',
+                        lineHeight: 1.35,
+                      }),
+                      option: (base) => ({
+                        ...base,
+                        whiteSpace: 'normal',
+                        lineHeight: 1.35,
+                        fontSize: '0.88rem',
                       })
                     }}
                   />
                 </div>
-              ))}
+                );
+              })}
+
+              {!formData.vas[1] && !formData.vas[2] && (
+                <button
+                  type="button"
+                  className="hidden-desktop"
+                  onClick={() => setShowMobileExtraVas(prev => !prev)}
+                  style={{
+                    marginTop: '2px',
+                    padding: '7px 10px',
+                    borderRadius: '7px',
+                    border: '1px dashed #CBD5E1',
+                    backgroundColor: '#F8FAFC',
+                    color: '#334155',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  {showMobileExtraVas ? <ChevronUp size={14} /> : <Plus size={14} />}
+                  <span>{showMobileExtraVas ? 'Sembunyikan VAS 2 & 3' : 'Tambah VAS 2 & 3 (Opsional)'}</span>
+                </button>
+              )}
             </div>
+
+            {(() => {
+              const hasFilledDevicesOrAddons = Boolean(
+                formData.routerText ||
+                Number(formData.routerPrice) > 0 ||
+                Number(formData.routerQty) > 0 ||
+                formData.smartboxText ||
+                Number(formData.smartboxQty) > 0 ||
+                formData.customText ||
+                Number(formData.customPrice) > 0 ||
+                Number(formData.customQty) > 0 ||
+                formData.densTvCheck ||
+                formData.visionTvCheck ||
+                formData.addon1Check ||
+                formData.addon1Text
+              );
+              const showOptionalOnMobile = showMobileDevicesAddons || hasFilledDevicesOrAddons;
+              return (
+                <>
+                  <button
+                    type="button"
+                    className="hidden-desktop"
+                    onClick={() => setShowMobileDevicesAddons(prev => !prev)}
+                    style={{
+                      marginTop: '12px',
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>
+                      Perangkat (Router / STB) &amp; Add-On TV {hasFilledDevicesOrAddons ? '• Terisi' : '(Opsional)'}
+                    </span>
+                    {showOptionalOnMobile ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                  </button>
+
+                  <div className={showOptionalOnMobile ? '' : 'hidden-mobile'}>
 
             <div className="input-group" style={{ marginTop: 'var(--spacing-xl)' }}>
               <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Perangkat Tambahan (Opsional)</label>
@@ -2279,6 +2381,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                 <input type="text" name="addon1Text" className="input-field" placeholder="Contoh: Dramaflix +50Mbps..." value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, width: '100%', fontSize: '0.85rem' }} />
               </div>
             </div>
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Mobile Compact Live Estimation Strip */}
             <div className="hidden-desktop" style={{ marginTop: '20px', background: '#F8FAFC', border: '1px solid #CBD5E1', borderRadius: '10px', padding: '14px' }}>
@@ -2300,7 +2406,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         {currentStep === 4 && (
           <div className="animate-fade-in">
             <div className="input-group">
-              <label className="input-label">Username ZEntry <span style={{color: 'red'}}>*</span></label>
+              <label className="input-label">Username <span style={{color: 'red'}}>*</span></label>
               <div className="flex items-center">
                 <input type="text" name="username" className="input-field" style={{ flex: 1 }} value={formData.username} onChange={handleChange} />
               </div>
@@ -2309,7 +2415,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             <div className="flex stack-mobile gap-md">
               <div className="input-group" style={{ flex: 1 }}>
                 <label className="input-label">Homepass ID</label>
-                <input type="text" name="homepassId" className="input-field" value={formData.homepassId} onChange={handleChange} placeholder="Contoh: CBN-12345" />
+                <input type="text" name="homepassId" className="input-field" value={formData.homepassId} onChange={handleChange} placeholder="Contoh: 11830H000.1.00104 / REQHID" />
               </div>
               <div className="input-group" style={{ flex: 1 }}>
                 <label className="input-label">Titik Koordinat (Lat, Long) <span style={{color: 'red'}}>*</span></label>
@@ -2359,7 +2465,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             </div>
 
             <div className="input-group" style={{ marginTop: 'var(--spacing-md)' }}>
-              <label className="input-label">Catatan (Notes)</label>
+              <label className="input-label">Catatan (Notes) / Promo Tertulis</label>
               <textarea name="catatan" className="input-field" rows={4} value={formData.catatan} onChange={handleChange} placeholder="Masukkan catatan opsional..."></textarea>
             </div>
           </div>
@@ -2939,14 +3045,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       <div className="hidden-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '20px', position: 'sticky', top: '24px' }}>
         
         {/* Widget 1: RINGKASAN TAGIHAN (LIVE ORDER SUMMARY) */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '20px', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', borderBottom: '1px solid #E2E8F0', paddingBottom: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Receipt size={17} color="#0F172A" />
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Ringkasan Tagihan</span>
+              <Receipt size={16} color="#0F172A" />
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Ringkasan Tagihan</span>
             </div>
-            <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 8px', borderRadius: '6px' }}>
-              Real-Time
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
+              Step {currentStep}/{totalSteps}
             </span>
           </div>
 
@@ -3032,46 +3138,25 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed #CBD5E1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A' }}>Total Tagihan</span>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.5px' }}>
+              <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums' }}>
                 {formatRupiah(kalkulasi.total)}
               </span>
             </div>
             <div style={{ fontSize: '0.7rem', color: '#94A3B8', textAlign: 'right' }}>
-              *Estimasi tagihan pembayaran pertama
+              Estimasi tagihan pembayaran pertama
             </div>
           </div>
         </div>
 
-        {/* Widget 2: PROGRES & PANDUAN LANGKAH */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '18px 20px', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Langkah {currentStep} dari {totalSteps}
-            </span>
-            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0F172A' }}>
-              {Math.round((currentStep / totalSteps) * 100)}% Selesai
-            </span>
+        {/* Widget 2: CATATAN LANGKAH */}
+        <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '14px 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', fontWeight: 700, color: '#0F172A', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+            <Info size={14} color="#475569" />
+            <span>Catatan {STEP_TITLES[currentStep - 1]}</span>
           </div>
-
-          {/* Progress bar */}
-          <div style={{ width: '100%', height: '6px', backgroundColor: '#F1F5F9', borderRadius: '9999px', overflow: 'hidden', marginBottom: '14px' }}>
-            <div 
-              style={{ 
-                width: `${(currentStep / totalSteps) * 100}%`, 
-                height: '100%', 
-                backgroundColor: '#0F172A', 
-                borderRadius: '9999px',
-                transition: 'width 0.3s ease'
-              }} 
-            />
-          </div>
-
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>
-            Petunjuk Pengisian:
-          </div>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {(STEP_TIPS[currentStep - 1] || STEP_TIPS[0]).slice(0, 2).map((tip, idx) => (
-              <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.78rem', color: '#475569', lineHeight: 1.4 }}>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '7px' }}>
+            {(STEP_TIPS[currentStep - 1] || STEP_TIPS[0]).map((tip, idx) => (
+              <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', fontSize: '0.77rem', color: '#475569', lineHeight: 1.4 }}>
                 <span style={{ color: '#0F172A', fontWeight: 700, flexShrink: 0 }}>•</span>
                 <span>{tip}</span>
               </li>

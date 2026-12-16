@@ -410,75 +410,75 @@ export default function SalesDashboardClient({
         />
       )}
 
-      {/* 4-Card KPI Summary Strip */}
-      <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '18px' }}>
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0F172A', borderRadius: '10px', padding: '14px 16px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Pelanggan Terkirim
+      {/* 4-Card KPI Summary Strip (2x2 on mobile, 4-col on desktop) */}
+      <div className="mobile-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '18px' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0F172A', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              Terkirim
             </span>
-            <Users size={15} color="#475569" />
+            <Users size={14} color="#475569" />
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
             {sentSubmissions.length}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
-            <span>Input hari ini: <strong style={{ color: '#0F172A' }}>{todaySentCount}</strong></span>
+          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px', display: 'flex', justifyContent: 'space-between', gap: '4px', flexWrap: 'wrap' }}>
+            <span>Hari ini: <strong style={{ color: '#0F172A' }}>{todaySentCount}</strong></span>
             <Link href="/sales/history" style={{ color: '#0284C7', fontWeight: 600, textDecoration: 'none' }}>Riwayat →</Link>
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #D97706', borderRadius: '10px', padding: '14px 16px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Draft Tersimpan
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #D97706', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              Draft
             </span>
-            <FileEdit size={15} color="#D97706" />
+            <FileEdit size={14} color="#D97706" />
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: draftSubmissions.length > 0 ? '#B45309' : '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: draftSubmissions.length > 0 ? '#B45309' : '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
             {draftSubmissions.length}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px' }}>
             {draftSubmissions.length > 0 ? (
               <Link
                 href={draftSubmissions[0]?.id ? `/sales/form?draft_id=${draftSubmissions[0].id}` : '/sales/history'}
                 style={{ color: '#D97706', fontWeight: 600, textDecoration: 'none' }}
               >
-                Lanjutkan draft terbaru →
+                Lanjutkan →
               </Link>
             ) : (
-              <span>Semua form sudah final</span>
+              <span>Semua final</span>
             )}
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #059669', borderRadius: '10px', padding: '14px 16px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #059669', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
               Nilai Transaksi
             </span>
-            <Wallet size={15} color="#059669" />
+            <Wallet size={14} color="#059669" />
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.05rem, 3.6vw, 1.45rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', wordBreak: 'break-word' }}>
             {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(totalRevenue)}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '6px' }}>
-            Rata-rata: <strong style={{ color: '#0F172A' }}>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(avgRevenue)}</strong>
+          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px', wordBreak: 'break-word' }}>
+            Rata2: <strong style={{ color: '#0F172A' }}>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(avgRevenue)}</strong>
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0284C7', borderRadius: '10px', padding: '14px 16px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Total Keseluruhan
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0284C7', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              Total Semua
             </span>
-            <Layers size={15} color="#0284C7" />
+            <Layers size={14} color="#0284C7" />
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
             {allTimeSentCount}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '6px' }}>
-            Total pelanggan tercatat di akun
+          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px' }}>
+            Tercatat di akun
           </div>
         </div>
       </div>
@@ -647,59 +647,107 @@ export default function SalesDashboardClient({
           </div>
 
           {filteredSubmissions && filteredSubmissions.length > 0 ? (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '520px' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
-                    <th style={{ padding: '10px 16px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Pelanggan</th>
-                    <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Paket & Promo</th>
-                    <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Waktu</th>
-                    <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</th>
-                    <th style={{ padding: '10px 16px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'right' }}>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredSubmissions.slice(0, 8).map((sub, idx, arr) => (
-                    <tr
-                      key={sub.id}
-                      style={{
-                        borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #F1F5F9',
-                      }}
-                    >
-                      <td style={{ padding: '11px 16px', fontSize: '0.84rem', fontWeight: 700, color: '#0F172A' }}>
-                        <Link href={`/sales/form?draft_id=${sub.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                          {sub.nama_lengkap || 'Tanpa Nama'}
-                        </Link>
-                      </td>
-                      <td style={{ padding: '11px 12px', fontSize: '0.8rem', color: '#475569' }}>
-                        {getFullPackageName(sub)}
-                      </td>
-                      <td style={{ padding: '11px 12px', fontSize: '0.78rem', color: '#64748B', whiteSpace: 'nowrap' }}>
-                        {formatRowDateTime(sub.created_at)}
-                      </td>
-                      <td style={{ padding: '11px 12px' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            fontSize: '0.7rem',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            backgroundColor: sub.is_draft ? '#FEF3C7' : '#DCFCE7',
-                            color: sub.is_draft ? '#B45309' : '#15803D',
-                          }}
-                        >
-                          {sub.is_draft ? 'Draft' : 'Terkirim'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '11px 16px', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-                        {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(sub.biaya_total || 0))}
-                      </td>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden-mobile" style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '520px' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+                      <th style={{ padding: '10px 16px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Pelanggan</th>
+                      <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Paket & Promo</th>
+                      <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Waktu</th>
+                      <th style={{ padding: '10px 12px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</th>
+                      <th style={{ padding: '10px 16px', fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'right' }}>Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {filteredSubmissions.slice(0, 8).map((sub, idx, arr) => (
+                      <tr
+                        key={sub.id}
+                        style={{
+                          borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #F1F5F9',
+                        }}
+                      >
+                        <td style={{ padding: '11px 16px', fontSize: '0.84rem', fontWeight: 700, color: '#0F172A' }}>
+                          <Link href={`/sales/form?draft_id=${sub.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                            {sub.nama_lengkap || 'Tanpa Nama'}
+                          </Link>
+                        </td>
+                        <td style={{ padding: '11px 12px', fontSize: '0.8rem', color: '#475569' }}>
+                          {getFullPackageName(sub)}
+                        </td>
+                        <td style={{ padding: '11px 12px', fontSize: '0.78rem', color: '#64748B', whiteSpace: 'nowrap' }}>
+                          {formatRowDateTime(sub.created_at)}
+                        </td>
+                        <td style={{ padding: '11px 12px' }}>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              backgroundColor: sub.is_draft ? '#FEF3C7' : '#DCFCE7',
+                              color: sub.is_draft ? '#B45309' : '#15803D',
+                            }}
+                          >
+                            {sub.is_draft ? 'Draft' : 'Terkirim'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '11px 16px', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                          {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(sub.biaya_total || 0))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Stacked Card List (Zero Horizontal Scroll) */}
+              <div className="hidden-desktop" style={{ display: 'flex', flexDirection: 'column' }}>
+                {filteredSubmissions.slice(0, 8).map((sub, idx, arr) => (
+                  <Link
+                    key={sub.id}
+                    href={`/sales/form?draft_id=${sub.id}`}
+                    style={{
+                      display: 'block',
+                      padding: '12px 14px',
+                      borderBottom: idx === arr.length - 1 ? 'none' : '1px solid #F1F5F9',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#0F172A', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {sub.nama_lengkap || 'Tanpa Nama'}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: '4px',
+                          flexShrink: 0,
+                          backgroundColor: sub.is_draft ? '#FEF3C7' : '#DCFCE7',
+                          color: sub.is_draft ? '#B45309' : '#15803D',
+                        }}
+                      >
+                        {sub.is_draft ? 'Draft' : 'Terkirim'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: '#475569', lineHeight: 1.35, marginBottom: '6px' }}>
+                      {getFullPackageName(sub)}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem' }}>
+                      <span style={{ color: '#94A3B8' }}>{formatRowDateTime(sub.created_at)}</span>
+                      <span style={{ fontWeight: 700, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
+                        {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(sub.biaya_total || 0))}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </>
           ) : (
             <div style={{ textAlign: 'center', padding: '36px 16px', color: '#94A3B8', fontSize: '0.84rem' }}>
               Belum ada pendaftaran pada periode ini. Klik <strong>+ Pendaftaran Baru</strong> untuk memulai.
