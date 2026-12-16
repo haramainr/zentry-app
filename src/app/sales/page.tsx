@@ -1,5 +1,7 @@
 import { getCachedAuthContext } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { Plus, Camera } from "lucide-react";
 import SalesDashboardClient from "@/components/SalesDashboardClient";
 import ProfileDropdown from "@/components/ProfileDropdown";
 
@@ -43,31 +45,66 @@ export default async function SalesDashboard() {
   return (
     <div className="animate-fade-in" style={{ position: 'relative', minHeight: '100vh' }}>
       
-      <div style={{ padding: 'clamp(12px, 4vw, 32px)' }}>
+      <div style={{ padding: 'clamp(14px, 3vw, 28px)' }}>
         <header style={{ 
-          marginBottom: '28px', 
+          marginBottom: '20px', 
           display: 'flex', 
           justifyContent: 'space-between', 
           alignItems: 'center', 
           flexWrap: 'wrap', 
-          gap: '16px',
-          paddingBottom: '24px',
+          gap: '14px',
+          paddingBottom: '18px',
           borderBottom: '1px solid #E2E8F0'
         }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#0F172A', backgroundColor: '#F1F5F9', padding: '3px 10px', borderRadius: '6px', letterSpacing: '0.3px' }}>
-                Sales Dashboard
-              </span>
-            </div>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.5px' }}>
-              Selamat Datang, {profile?.full_name || 'Sales Zentry'} 👋
+            <h1 style={{ fontSize: 'clamp(1.25rem, 3vw, 1.55rem)', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.4px' }}>
+              Ringkasan Penjualan
             </h1>
-            <p style={{ fontSize: '0.925rem', color: '#64748B', margin: 0, marginTop: '4px' }}>
-              Ringkasan performa penjualan dan pemantauan aktivitas pendaftaran pelanggan Anda.
+            <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0, marginTop: '3px', fontWeight: 500 }}>
+              {profile?.full_name || 'Sales Zentry'}
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <Link
+              href="/timestamp"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '9px 14px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#0F172A',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                textDecoration: 'none',
+                boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+              }}
+            >
+              <Camera size={15} color="#475569" />
+              <span>Timestamp Foto</span>
+            </Link>
+            <Link
+              href="/sales/form"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '9px 16px',
+                borderRadius: '8px',
+                border: '1px solid #0F172A',
+                backgroundColor: '#0F172A',
+                color: '#FFFFFF',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+                boxShadow: '0 1px 3px rgba(15, 23, 42, 0.16)',
+              }}
+            >
+              <Plus size={15} />
+              <span>Pendaftaran Baru</span>
+            </Link>
             <div className="hidden-mobile">
               <ProfileDropdown profile={profile} />
             </div>
