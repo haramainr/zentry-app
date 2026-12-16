@@ -149,28 +149,51 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   
   // State untuk ID draft agar auto-save tidak membuat draft baru berkali-kali
   const [draftId, setDraftId] = useState(initialData?.id || null);
+  const currentStepRef = useRef(currentStep);
+  currentStepRef.current = currentStep;
+  const skipNextPopRef = useRef(false);
+
+  const buildStepUrl = (step: number) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('step', step.toString());
+    return url;
+  };
 
   useEffect(() => {
-    // Sinkronisasi step dari URL saat mount dan saat popstate
+    const url = new URL(window.location.href);
+    const parsed = parseInt(url.searchParams.get('step') || '1', 10);
+    const initialUrlStep = Number.isFinite(parsed) ? Math.min(totalSteps, Math.max(1, parsed)) : 1;
+
+    // Pastikan history punya 1 base entry (step 1) dan maksimal 1 active entry (step > 1),
+    // sehingga tombol Back di HP maupun form selalu mundur berurutan (2 -> 1), tidak lompat ke step lama.
+    url.searchParams.set('step', '1');
+    window.history.replaceState({ zentryFormBase: true }, '', url);
+
+    if (initialUrlStep > 1) {
+      setCurrentStep(initialUrlStep);
+      currentStepRef.current = initialUrlStep;
+      window.history.pushState({ zentryFormActive: true }, '', buildStepUrl(initialUrlStep));
+    }
+
     const handlePopState = () => {
-      const url = new URL(window.location.href);
-      const step = parseInt(url.searchParams.get('step') || '1', 10);
-      if (step >= 1 && step <= totalSteps) {
-        setCurrentStep(step);
+      if (skipNextPopRef.current) {
+        skipNextPopRef.current = false;
+        return;
+      }
+      const prevStep = currentStepRef.current - 1;
+      if (prevStep >= 1) {
+        setStepError(null);
+        setCurrentStep(prevStep);
+        currentStepRef.current = prevStep;
+        if (prevStep > 1) {
+          window.history.pushState({ zentryFormActive: true }, '', buildStepUrl(prevStep));
+        } else {
+          window.history.replaceState({ zentryFormBase: true }, '', buildStepUrl(1));
+        }
       }
     };
+
     window.addEventListener('popstate', handlePopState);
-    
-    // Inisialisasi awal
-    const url = new URL(window.location.href);
-    const initialUrlStep = parseInt(url.searchParams.get('step') || '1', 10);
-    if (initialUrlStep >= 1 && initialUrlStep <= totalSteps && initialUrlStep !== currentStep) {
-      setCurrentStep(initialUrlStep);
-    } else if (!url.searchParams.get('step')) {
-      url.searchParams.set('step', '1');
-      window.history.replaceState({}, '', url);
-    }
-    
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
@@ -181,12 +204,26 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   }, [currentStep]);
 
   const goToStep = (step: number) => {
-    if (step < 1 || step > totalSteps) return;
+    if (step < 1 || step > totalSteps || step === currentStepRef.current) return;
     setStepError(null);
     setCurrentStep(step);
-    const url = new URL(window.location.href);
-    url.searchParams.set('step', step.toString());
-    window.history.pushState({}, '', url);
+    currentStepRef.current = step;
+
+    if (step === 1) {
+      if (window.history.state?.zentryFormActive) {
+        skipNextPopRef.current = true;
+        window.history.back();
+      } else {
+        window.history.replaceState({ zentryFormBase: true }, '', buildStepUrl(1));
+      }
+      return;
+    }
+
+    if (window.history.state?.zentryFormActive) {
+      window.history.replaceState({ zentryFormActive: true }, '', buildStepUrl(step));
+    } else {
+      window.history.pushState({ zentryFormActive: true }, '', buildStepUrl(step));
+    }
   };
 
   const LOYALTY_PROMO = 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months';
@@ -1148,16 +1185,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         handleSaveDraft(true);
       }
       
-      setCurrentStep(nextStep);
-      const url = new URL(window.location.href);
-      url.searchParams.set('step', nextStep.toString());
-      window.history.pushState({}, '', url);
+      goToStep(nextStep);
     }
   };
 
   const handlePrev = () => {
     if (currentStep > 1) {
-      window.history.back();
+      goToStep(currentStep - 1);
     }
   };
 
@@ -1298,7 +1332,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         setDraftId(result.draftId);
         const url = new URL(window.location.href);
         url.searchParams.set('draft_id', result.draftId);
-        window.history.replaceState({}, '', url);
+        window.history.replaceState(window.history.state || {}, '', url);
       }
     } catch (e: any) {
       if (!silent) alert("Error: " + e.message);
