@@ -91,8 +91,21 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // Redirect logged in users away from public routes
+  // Redirect logged in users away from public routes (except inactive users visiting /login to switch accounts)
   if (user && isPublicRoute) {
+    if (profile && profile.role !== 'Admin' && profile.role !== 'Developer') {
+      const endDate = profile.subscription_end_date ? new Date(profile.subscription_end_date) : null;
+      const isInactive = profile.subscription_status !== 'Active' || Boolean(endDate && endDate < new Date());
+      if (isInactive) {
+        if (request.nextUrl.pathname.startsWith('/login')) {
+          return supabaseResponse;
+        }
+        const url = request.nextUrl.clone();
+        url.pathname = '/suspended';
+        return NextResponse.redirect(url);
+      }
+    }
+
     const url = request.nextUrl.clone()
     if (profile) {
       if (profile.role === 'Admin' || profile.role === 'Manager') url.pathname = '/manager';
