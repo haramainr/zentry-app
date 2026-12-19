@@ -125,7 +125,7 @@ export default function SuspendedPage() {
         title: 'Perpanjang Akses Akun',
         subtitle:
           'Masa aktif akun ini telah habis atau belum dimulai. Hubungi Admin ZentryX dengan menyebutkan email di bawah untuk aktivasi ulang.',
-        statusText: status === 'Pending Payment' ? 'Menunggu Pembayaran' : 'Kadaluarsa',
+        statusText: status === 'Pending Payment' ? 'Menunggu Pembayaran' : 'Lisensi Berakhir',
       }
     : isPendingApproval
       ? {
