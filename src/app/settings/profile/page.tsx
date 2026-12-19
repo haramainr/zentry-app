@@ -26,45 +26,40 @@ export default async function SettingsProfilePage() {
       {/* We use Sidebar here but pass the role and profile so it knows what menu and user details to show */}
       <Sidebar role={profile?.role || 'Sales'} profile={profile} subscriptionEndDate={profile?.subscription_end_date} />
 
-      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-        <div className="animate-fade-in" style={{ maxWidth: '640px', width: '100%', margin: '0 auto', padding: 'var(--spacing-xl)', flex: 1 }}>
-          <header style={{ marginBottom: 'var(--spacing-xl)' }}>
-            <h1 className="h2" style={{ color: 'var(--text-primary)' }}>Pengaturan Profil</h1>
-            <p className="text-body">Kelola informasi akun Anda dan ganti kata sandi.</p>
+      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', backgroundColor: '#F8FAFC' }}>
+        <div className="animate-fade-in" style={{ maxWidth: '640px', width: '100%', margin: '0 auto', padding: 'clamp(14px, 3vw, 28px)', flex: 1 }}>
+          <header style={{ marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #E2E8F0' }}>
+            <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', margin: 0 }}>Pengaturan Profil</h1>
+            <p style={{ fontSize: '0.86rem', color: '#64748B', margin: '4px 0 0 0' }}>Kelola informasi akun Anda dan perbarui kata sandi.</p>
           </header>
 
-          <div className="card" style={{ marginBottom: 'var(--spacing-lg)' }}>
-            <h3 className="h3" style={{ marginBottom: 'var(--spacing-md)' }}>Informasi Akun</h3>
-            <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 'var(--spacing-sm)', fontSize: '0.95rem' }}>
-              <div style={{ color: 'var(--text-secondary)' }}>Nama Lengkap</div>
-              <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{profile?.full_name}</div>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(16px, 3vw, 22px)', marginBottom: '16px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
+            <h3 style={{ fontSize: '0.96rem', fontWeight: 700, color: '#0F172A', margin: '0 0 14px 0' }}>Informasi Akun</h3>
+            <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '10px', fontSize: '0.9rem' }}>
+              <div style={{ color: '#64748B' }}>Nama Lengkap</div>
+              <div style={{ fontWeight: 600, color: '#0F172A' }}>{profile?.full_name}</div>
               
-              <div style={{ color: 'var(--text-secondary)' }}>Email Terdaftar</div>
-              <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{user.email}</div>
+              <div style={{ color: '#64748B' }}>Email Terdaftar</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', wordBreak: 'break-all' }}>{user.email}</div>
               
-              <div style={{ color: 'var(--text-secondary)' }}>Jabatan (Role)</div>
-              <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{profile?.role}</div>
+              <div style={{ color: '#64748B' }}>Jabatan (Role)</div>
+              <div style={{ fontWeight: 600, color: '#0F172A' }}>{profile?.role}</div>
               
-              <div style={{ color: 'var(--text-secondary)' }}>Status Akun</div>
-              <div style={{ fontWeight: 500, color: 'var(--success)' }}>Aktif</div>
+              <div style={{ color: '#64748B' }}>Status Akun</div>
+              <div style={{ fontWeight: 600, color: '#059669' }}>Aktif</div>
 
               {profile?.role === 'Sales' && (
                 <>
-                  <div style={{ color: 'var(--text-secondary)' }}>Leader (Supervisor)</div>
-                  <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{supervisorName}</div>
+                  <div style={{ color: '#64748B' }}>Leader (Supervisor)</div>
+                  <div style={{ fontWeight: 600, color: '#0F172A' }}>{supervisorName}</div>
                 </>
               )}
             </div>
           </div>
 
-          <div className="card" style={{ marginBottom: 'var(--spacing-lg)' }}>
-            <h3 className="h3" style={{ marginBottom: 'var(--spacing-md)' }}>Keamanan</h3>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(16px, 3vw, 22px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)' }}>
+            <h3 style={{ fontSize: '0.96rem', fontWeight: 700, color: '#0F172A', margin: '0 0 14px 0' }}>Keamanan</h3>
             <ProfileForm />
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: 'var(--spacing-xl)', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            <p>ZentryX Web Platform v1.0.0 (Release 3)</p>
-            <p>Dibangun dan dikelola oleh Administrator</p>
           </div>
         </div>
         <Footer />

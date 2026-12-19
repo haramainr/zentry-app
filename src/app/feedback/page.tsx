@@ -2,37 +2,25 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { 
-  Send, MessageSquare, Info, Clock, CheckCircle2, Shield, 
-  Hash, ChevronRight, Check, Sparkles, AlertCircle, 
-  RefreshCw, MessageCircle, ArrowRight, HelpCircle
+import {
+  Send, MessageSquare, Clock, CheckCircle2, Shield,
+  Hash, ChevronRight, Check, AlertCircle,
+  RefreshCw, HelpCircle
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 export default function SubmitFeedbackPage() {
   const supabase = createClient();
-  const router = useRouter();
-  
+
   const [type, setType] = useState('Saran');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
-  
+
   const [user, setUser] = useState<any>(null);
   const [myFeedbacks, setMyFeedbacks] = useState<any[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
-  const getCookie = (name: string) => {
-    if (typeof document === 'undefined') return null;
-    const value = "; " + document.cookie;
-    const parts = value.split("; " + name + "=");
-    if (parts.length === 2) return parts.pop()?.split(";").shift();
-    return null;
-  };
 
-  // Status Filter State
   const [statusFilter, setStatusFilter] = useState('Semua Status');
-
-  // Expanded details state for cards
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,9 +45,9 @@ export default function SubmitFeedbackPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || isSubmitting) return;
-    
+
     setIsSubmitting(true);
-    
+
     if (!user) {
       alert("Anda harus login untuk mengirim masukan.");
       setIsSubmitting(false);
@@ -82,7 +70,7 @@ export default function SubmitFeedbackPage() {
     } else {
       setSuccess(true);
       setMessage('');
-      fetchUserAndHistory(); // Refresh history
+      fetchUserAndHistory();
       setTimeout(() => setSuccess(false), 5000);
     }
   };
@@ -97,7 +85,6 @@ export default function SubmitFeedbackPage() {
     });
   }, [myFeedbacks, statusFilter]);
 
-  // Format Ticket Number
   const getTicketNumber = (item: any, index: number) => {
     const datePart = new Date(item.created_at).toISOString().slice(2, 10).replace(/-/g, '');
     const idPart = String(item.id || index + 1).slice(-3).padStart(3, '0');
@@ -105,502 +92,427 @@ export default function SubmitFeedbackPage() {
   };
 
   return (
-    <div className="animate-fade-in flex stack-mobile" style={{ 
-      padding: 'clamp(16px, 4vw, 36px) clamp(12px, 4vw, 32px)', 
-      backgroundColor: '#F8FAFC', 
-      minHeight: '100vh', 
-      flexDirection: 'column', 
-      gap: '36px',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
-      
-      {/* Decorative Background Elements (Pointer Events None) */}
-      <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '450px', height: '450px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, rgba(255, 255, 255, 0) 70%)', pointerEvents: 'none', zIndex: 0 }} />
-      <div style={{ position: 'absolute', bottom: '10%', left: '-5%', width: '380px', height: '380px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, rgba(255, 255, 255, 0) 70%)', pointerEvents: 'none', zIndex: 0 }} />
-
-      {/* Header Section */}
-      <header style={{ position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '8px' }}>
-          <div style={{ 
-            width: '46px', height: '46px', borderRadius: '14px', 
-            background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF',
-            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)'
-          }}>
-            <MessageSquare size={24} />
-          </div>
-          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.5px' }}>
-            Kritik & Saran
-          </h1>
-        </div>
-        <p style={{ fontSize: '0.98rem', color: '#64748B', margin: 0, fontWeight: 500, maxWidth: '650px', lineHeight: 1.5 }}>
-          Masukan Anda sangat berarti bagi pengembangan sistem dan peningkatan layanan kami ke depannya.
+    <div
+      className="animate-fade-in"
+      style={{
+        padding: 'clamp(14px, 3vw, 28px)',
+        backgroundColor: '#F8FAFC',
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '18px',
+        maxWidth: '960px',
+        width: '100%',
+        margin: '0 auto',
+      }}
+    >
+      {/* Clean Header */}
+      <header style={{ paddingBottom: '14px', borderBottom: '1px solid #E2E8F0' }}>
+        <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.4px' }}>
+          Kritik &amp; Saran
+        </h1>
+        <p style={{ fontSize: '0.86rem', color: '#64748B', margin: '4px 0 0 0', fontWeight: 500 }}>
+          Kirimkan usulan fitur atau laporan kendala teknis agar sistem dapat segera diperbaiki.
         </p>
       </header>
 
       {/* Success Notification Alert */}
       {success && (
-        <div className="animate-fade-in" style={{ 
-          backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', 
-          padding: '18px 22px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '14px',
-          boxShadow: '0 10px 25px -5px rgba(16, 185, 129, 0.15)', position: 'relative', zIndex: 1
-        }}>
-          <div style={{ width: '32px', height: '32px', borderRadius: '10px', backgroundColor: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0 }}>
-            <Check size={18} strokeWidth={3} />
+        <div
+          className="animate-fade-in"
+          style={{
+            backgroundColor: '#ECFDF5',
+            border: '1px solid #A7F3D0',
+            color: '#065F46',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <div style={{ width: '28px', height: '28px', borderRadius: '7px', backgroundColor: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0 }}>
+            <Check size={16} strokeWidth={3} />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#047857' }}>Laporan Berhasil Dikirim!</div>
-            <div style={{ fontSize: '0.88rem', color: '#065F46', marginTop: '2px' }}>Terima kasih atas kontribusi Anda. Tim developer akan segera meninjau masukan atau laporan kendala Anda.</div>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#047857' }}>Laporan Berhasil Dikirim</div>
+            <div style={{ fontSize: '0.8rem', color: '#065F46', marginTop: '2px' }}>Masukan Anda sudah tercatat dan akan ditinjau tim pengembang.</div>
           </div>
         </div>
       )}
 
-      {/* Main Focus: Card Form Kritik & Saran */}
-      <div style={{ 
-        background: '#FFFFFF', 
-        borderRadius: '24px', 
-        border: '1px solid #E2E8F0', 
-        padding: 'clamp(20px, 5vw, 32px) clamp(16px, 5vw, 36px)', 
-        boxShadow: '0 12px 35px -5px rgba(0, 0, 0, 0.04), 0 5px 15px -5px rgba(0, 0, 0, 0.02)',
-        position: 'relative', zIndex: 1,
-        display: 'flex', flexDirection: 'column', gap: '28px'
-      }}>
-        
-        {/* Card Header & SaaS Illustration */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px', borderBottom: '1px solid #F1F5F9', paddingBottom: '22px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
-              Sampaikan Kritik & Saran Anda
-            </h2>
-            <p style={{ fontSize: '0.88rem', color: '#64748B', margin: 0, marginTop: '4px', fontWeight: 500 }}>
-              Pilih kategori yang sesuai lalu ketikkan detail ide atau kendala yang Anda alami.
-            </p>
-          </div>
-
-          {/* Microsoft Fluent Style SaaS Illustration */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 16px', background: '#F8FAFC', borderRadius: '18px', border: '1px solid #E2E8F0' }}>
-            <div style={{ position: 'relative', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ 
-                width: '36px', height: '32px', borderRadius: '10px', 
-                background: 'linear-gradient(135deg, #1E293B 0%, #60A5FA 100%)',
-                boxShadow: '0 4px 10px rgba(59, 130, 246, 0.3)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF',
-                position: 'absolute', top: '2px', left: '2px'
-              }}>
-                <MessageCircle size={18} />
-              </div>
-              <Sparkles size={16} color="#F59E0B" style={{ position: 'absolute', top: '-4px', right: '-4px' }} />
-            </div>
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E293B' }}>ZEntry Help Center</div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>We listen to build better</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Form Section */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          
+      {/* Main Card: Form Kritik & Saran */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          borderRadius: '10px',
+          border: '1px solid #E2E8F0',
+          padding: 'clamp(14px, 3vw, 24px)',
+          boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+        }}
+      >
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* 1. Pilih Kategori */}
           <div>
-            <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Pilih Kategori
+            <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Kategori Laporan
             </label>
-            <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              
-              {/* Option 1: Saran & Masukan */}
-              <button
-                type="button"
-                onClick={() => setType('Saran')}
-                style={{ 
-                  padding: '20px 22px', 
-                  borderRadius: '16px', 
-                  border: `2px solid ${type === 'Saran' ? '#0F172A' : '#E2E8F0'}`,
-                  backgroundColor: type === 'Saran' ? '#F1F5F9' : '#FFFFFF',
-                  textAlign: 'left', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', gap: '16px',
-                  transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                  boxShadow: type === 'Saran' ? '0 8px 20px -4px rgba(37, 99, 235, 0.15)' : '0 2px 4px rgba(0,0,0,0.02)'
-                }}
-                onMouseEnter={(e) => { if (type !== 'Saran') e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                onMouseLeave={(e) => { if (type !== 'Saran') e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
-              >
-                <div style={{ 
-                  width: '26px', height: '26px', borderRadius: '50%', 
-                  border: `2px solid ${type === 'Saran' ? '#0F172A' : '#CBD5E1'}`,
-                  backgroundColor: type === 'Saran' ? '#0F172A' : '#FFFFFF',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#FFFFFF', flexShrink: 0, transition: 'all 0.2s'
-                }}>
-                  {type === 'Saran' && <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FFFFFF' }} />}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.02rem', color: type === 'Saran' ? '#1E293B' : '#0F172A' }}>Saran & Masukan</div>
-                  <div style={{ fontSize: '0.85rem', color: type === 'Saran' ? '#1E293B' : '#64748B', marginTop: '2px', fontWeight: 500 }}>Ide baru atau usulan fitur untuk pengembangan</div>
-                </div>
-              </button>
-
-              {/* Option 2: Kritik / Laporan Kendala */}
-              <button
-                type="button"
-                onClick={() => setType('Kritik')}
-                style={{ 
-                  padding: '20px 22px', 
-                  borderRadius: '16px', 
-                  border: `2px solid ${type === 'Kritik' ? '#0F172A' : '#E2E8F0'}`,
-                  backgroundColor: type === 'Kritik' ? '#F1F5F9' : '#FFFFFF',
-                  textAlign: 'left', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', gap: '16px',
-                  transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                  boxShadow: type === 'Kritik' ? '0 8px 20px -4px rgba(37, 99, 235, 0.15)' : '0 2px 4px rgba(0,0,0,0.02)'
-                }}
-                onMouseEnter={(e) => { if (type !== 'Kritik') e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
-                onMouseLeave={(e) => { if (type !== 'Kritik') e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
-              >
-                <div style={{ 
-                  width: '26px', height: '26px', borderRadius: '50%', 
-                  border: `2px solid ${type === 'Kritik' ? '#0F172A' : '#CBD5E1'}`,
-                  backgroundColor: type === 'Kritik' ? '#0F172A' : '#FFFFFF',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#FFFFFF', flexShrink: 0, transition: 'all 0.2s'
-                }}>
-                  {type === 'Kritik' && <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FFFFFF' }} />}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.02rem', color: type === 'Kritik' ? '#1E293B' : '#0F172A' }}>Kritik / Laporan Kendala</div>
-                  <div style={{ fontSize: '0.85rem', color: type === 'Kritik' ? '#1E293B' : '#64748B', marginTop: '2px', fontWeight: 500 }}>Keluhan atau fungsi error pada sistem</div>
-                </div>
-              </button>
-
+            <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              {[
+                {
+                  id: 'Saran',
+                  title: 'Saran & Usulan Fitur',
+                  desc: 'Ide perbaikan alur kerja atau fitur baru',
+                },
+                {
+                  id: 'Kritik',
+                  title: 'Kendala / Bug Sistem',
+                  desc: 'Laporan error, tampilan rusak, atau data tidak sesuai',
+                },
+              ].map((opt) => {
+                const active = type === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setType(opt.id)}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '8px',
+                      border: `1.5px solid ${active ? '#0F172A' : '#E2E8F0'}`,
+                      backgroundColor: active ? '#F8FAFC' : '#FFFFFF',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '18px',
+                        height: '18px',
+                        borderRadius: '50%',
+                        border: `2px solid ${active ? '#0F172A' : '#CBD5E1'}`,
+                        backgroundColor: active ? '#0F172A' : '#FFFFFF',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {active && <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#FFFFFF' }} />}
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#0F172A' }}>{opt.title}</div>
+                      <div style={{ fontSize: '0.76rem', color: '#64748B', marginTop: '2px' }}>{opt.desc}</div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* 2. Text Area */}
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Tulis Pesan Anda
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Detail Pesan
               </label>
-            </div>
-            <textarea 
-              rows={6}
-              placeholder={type === 'Saran' ? "Tuliskan saran, ide brilian, atau usulan fitur yang ingin Anda lihat di ZEntryX..." : "Ceritakan secara detail kendala, error, atau kesulitan yang Anda alami agar dapat kami perbaiki..."}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              style={{ 
-                width: '100%', minHeight: '150px', padding: '18px 20px',
-                borderRadius: '16px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF',
-                fontSize: '0.98rem', color: '#0F172A', outline: 'none', 
-                transition: 'all 0.2s ease', resize: 'vertical', lineHeight: 1.6,
-                fontFamily: 'inherit'
-              }}
-              onFocus={(e) => { e.currentTarget.style.borderColor = '#0F172A'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.12)'; }}
-              onBlur={(e) => { e.currentTarget.style.borderColor = '#CBD5E1'; e.currentTarget.style.boxShadow = 'none'; }}
-              required
-            />
-            
-            {/* Character Counter */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
-              <span style={{ 
-                fontSize: '0.82rem', fontWeight: 600, 
-                color: message.length > 900 ? '#EA580C' : '#64748B' 
-              }}>
-                {message.length} <span style={{ color: '#94A3B8', fontWeight: 400 }}>/ 1000 karakter</span>
+              <span style={{ fontSize: '0.76rem', fontWeight: 600, color: message.length > 900 ? '#D97706' : '#64748B' }}>
+                {message.length} / 1000
               </span>
             </div>
+            <textarea
+              rows={5}
+              maxLength={1000}
+              placeholder={
+                type === 'Saran'
+                  ? "Tuliskan saran atau fitur yang Anda butuhkan di ZentryX..."
+                  : "Jelaskan kendala atau error yang terjadi (halaman mana & langkah kejadiannya)..."
+              }
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              style={{
+                width: '100%',
+                minHeight: '120px',
+                padding: '12px 14px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                fontSize: '0.9rem',
+                color: '#0F172A',
+                outline: 'none',
+                resize: 'vertical',
+                lineHeight: 1.5,
+                fontFamily: 'inherit',
+              }}
+              required
+            />
           </div>
 
-          {/* 3. Privacy Notice & Submit Button */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px', paddingTop: '8px' }}>
-            
-            {/* Privacy Information Card */}
-            <div style={{ 
-              display: 'flex', alignItems: 'center', gap: '12px',
-              padding: '14px 20px', borderRadius: '14px',
-              backgroundColor: '#F1F5F9', border: '1px solid #BFDBFE',
-              color: '#1E40AF', fontSize: '0.88rem', fontWeight: 600,
-              boxShadow: '0 2px 6px rgba(59, 130, 246, 0.05)'
-            }}>
-              <Shield size={18} color="#0F172A" style={{ flexShrink: 0 }} />
-              <span>Data Anda aman dan akan kami jaga kerahasiaannya.</span>
+          {/* 3. Submit Row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '0.78rem', color: '#64748B', fontWeight: 500 }}>
+              <Shield size={15} color="#475569" style={{ flexShrink: 0 }} />
+              <span>Laporan dikirim langsung ke panel Developer ZentryX.</span>
             </div>
 
-            {/* Premium Submit Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
+              className="mobile-full-width"
               disabled={isSubmitting || !message.trim()}
-              style={{ 
-                height: '50px', padding: '0 32px', borderRadius: '14px',
-                background: isSubmitting || !message.trim() ? '#CBD5E1' : 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
-                color: '#FFFFFF', fontWeight: 700, fontSize: '0.96rem',
-                border: 'none', cursor: isSubmitting || !message.trim() ? 'not-allowed' : 'pointer',
-                display: 'flex', alignItems: 'center', gap: '10px',
-                transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: isSubmitting || !message.trim() ? 'none' : '0 6px 16px rgba(37, 99, 235, 0.35)'
-              }}
-              onMouseEnter={(e) => { 
-                if (!isSubmitting && message.trim()) {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 8px 22px rgba(37, 99, 235, 0.45)';
-                }
-              }}
-              onMouseLeave={(e) => { 
-                if (!isSubmitting && message.trim()) {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(37, 99, 235, 0.35)';
-                }
+              style={{
+                height: '42px',
+                padding: '0 22px',
+                borderRadius: '8px',
+                backgroundColor: isSubmitting || !message.trim() ? '#CBD5E1' : '#0F172A',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.86rem',
+                border: 'none',
+                cursor: isSubmitting || !message.trim() ? 'not-allowed' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
               }}
             >
-              <Send size={18} />
-              <span>{isSubmitting ? "Mengirim Masukan..." : "Kirim Pesan"}</span>
+              <Send size={15} />
+              <span>{isSubmitting ? "Mengirim..." : "Kirim Laporan"}</span>
             </button>
-
           </div>
-
         </form>
       </div>
 
-      {/* Focus 2: Status Laporan Anda */}
-      <div style={{ 
-        background: '#FFFFFF', 
-        borderRadius: '24px', 
-        border: '1px solid #E2E8F0', 
-        padding: 'clamp(20px, 5vw, 32px) clamp(16px, 5vw, 36px)', 
-        boxShadow: '0 12px 35px -5px rgba(0, 0, 0, 0.04), 0 5px 15px -5px rgba(0, 0, 0, 0.02)',
-        position: 'relative', zIndex: 1,
-        display: 'flex', flexDirection: 'column', gap: '24px'
-      }}>
-        
-        {/* Header Row & Status Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '38px', height: '38px', borderRadius: '12px', backgroundColor: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0F172A' }}>
-              <Clock size={20} />
-            </div>
+      {/* Status Laporan Anda */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          borderRadius: '10px',
+          border: '1px solid #E2E8F0',
+          padding: 'clamp(14px, 3vw, 24px)',
+          boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', paddingBottom: '12px', borderBottom: '1px solid #E2E8F0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Clock size={18} color="#0F172A" />
             <div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
-                Status Laporan Anda
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#0F172A', margin: 0 }}>
+                Riwayat Laporan Anda
               </h3>
-              <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0, marginTop: '2px', fontWeight: 500 }}>
-                Pantau progres dan tindak lanjut dari seluruh saran atau kritik yang pernah Anda kirimkan.
+              <p style={{ fontSize: '0.78rem', color: '#64748B', margin: '2px 0 0 0' }}>
+                Pantau status tindak lanjut masukan yang telah dikirim.
               </p>
             </div>
           </div>
 
-          {/* Modern Dropdown Filter Status */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
               onClick={fetchUserAndHistory}
-              style={{ 
-                width: '42px', height: '42px', borderRadius: '12px', border: '1px solid #CBD5E1',
-                backgroundColor: '#FFFFFF', color: '#475569', cursor: 'pointer', display: 'flex', 
-                alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s ease'
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#475569',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F1F5F9'; e.currentTarget.style.color = '#0F172A'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.color = '#475569'; }}
-              title="Refresh Data"
+              title="Muat Ulang"
             >
-              <RefreshCw size={18} className={loadingHistory ? "animate-spin" : ""} />
+              <RefreshCw size={15} className={loadingHistory ? "animate-spin" : ""} />
             </button>
 
-            <div style={{ position: 'relative' }}>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                style={{ 
-                  height: '42px', paddingLeft: '16px', paddingRight: '36px',
-                  borderRadius: '12px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF',
-                  fontSize: '0.88rem', fontWeight: 600, color: '#334155', outline: 'none',
-                  cursor: 'pointer', appearance: 'none', transition: 'all 0.2s ease', minWidth: '170px'
-                }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#0F172A'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = '#CBD5E1'; }}
-              >
-                <option value="Semua Status">Semua Status</option>
-                <option value="Menunggu Review">Menunggu Review</option>
-                <option value="Ditindaklanjuti">Ditindaklanjuti</option>
-                <option value="Selesai">Selesai</option>
-              </select>
-              <span style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', color: '#64748B', pointerEvents: 'none', fontSize: '0.8rem' }}>⌄</span>
-            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              style={{
+                height: '36px',
+                padding: '0 12px',
+                borderRadius: '8px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                color: '#334155',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="Semua Status">Semua Status</option>
+              <option value="Menunggu Review">Menunggu Review</option>
+              <option value="Ditindaklanjuti">Ditindaklanjuti</option>
+              <option value="Selesai">Selesai</option>
+            </select>
           </div>
         </div>
 
-        {/* Daftar Laporan List */}
         {loadingHistory ? (
-          <div style={{ padding: '60px 20px', textAlign: 'center', color: '#64748B', fontWeight: 500, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-            <RefreshCw size={28} className="animate-spin text-blue-600" />
-            <span>Memuat riwayat masukan Anda...</span>
+          <div style={{ padding: '32px 16px', textAlign: 'center', color: '#64748B', fontSize: '0.85rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+            <RefreshCw size={20} className="animate-spin" color="#0F172A" />
+            <span>Memuat riwayat masukan...</span>
           </div>
         ) : filteredFeedbacks.length === 0 ? (
-          <div style={{ padding: '64px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', backgroundColor: '#F8FAFC', borderRadius: '18px', border: '1px dashed #CBD5E1' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', boxShadow: '0 4px 10px rgba(0,0,0,0.04)' }}>
-              <HelpCircle size={32} />
-            </div>
+          <div style={{ padding: '36px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', backgroundColor: '#F8FAFC', borderRadius: '8px', border: '1px dashed #CBD5E1' }}>
+            <HelpCircle size={26} color="#94A3B8" />
             <div>
-              <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', margin: 0, marginBottom: '4px' }}>Belum Ada Laporan</h4>
-              <p style={{ fontSize: '0.9rem', color: '#64748B', margin: 0, maxWidth: '380px' }}>
-                {statusFilter === 'Semua Status' 
-                  ? "Anda belum pernah mengirimkan kritik ataupun saran sebelumnya." 
-                  : `Tidak ada laporan dengan status "${statusFilter}" saat ini.`}
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0F172A', margin: '0 0 3px 0' }}>Belum Ada Laporan</h4>
+              <p style={{ fontSize: '0.82rem', color: '#64748B', margin: 0 }}>
+                {statusFilter === 'Semua Status'
+                  ? "Anda belum pernah mengirimkan kritik ataupun saran."
+                  : `Tidak ada laporan dengan status "${statusFilter}".`}
               </p>
             </div>
             {statusFilter !== 'Semua Status' && (
               <button
                 type="button"
                 onClick={() => setStatusFilter('Semua Status')}
-                style={{ padding: '8px 18px', borderRadius: '10px', backgroundColor: '#F1F5F9', color: '#0F172A', fontWeight: 700, fontSize: '0.85rem', border: 'none', cursor: 'pointer', marginTop: '4px' }}
+                style={{ padding: '6px 14px', borderRadius: '7px', backgroundColor: '#FFFFFF', color: '#0F172A', fontWeight: 600, fontSize: '0.8rem', border: '1px solid #CBD5E1', cursor: 'pointer', marginTop: '4px' }}
               >
                 Lihat Semua Status
               </button>
             )}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {filteredFeedbacks.map((item, idx) => {
               const isKritik = item.type === 'Kritik';
               const isExpanded = expandedId === item.id;
-              const formattedDate = new Date(item.created_at).toLocaleString('id-ID', { 
-                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+              const formattedDate = new Date(item.created_at).toLocaleString('id-ID', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
               });
               const ticketNo = getTicketNumber(item, idx);
 
               return (
-                <div 
+                <div
                   key={item.id}
                   onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                  style={{ 
-                    borderRadius: '16px', 
-                    border: isExpanded ? '1px solid #1E293B' : '1px solid #E2E8F0',
-                    backgroundColor: isExpanded ? '#F1F5F9' : '#FFFFFF',
-                    padding: '20px 24px',
-                    transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                  style={{
+                    borderRadius: '8px',
+                    border: `1px solid ${isExpanded ? '#0F172A' : '#E2E8F0'}`,
+                    backgroundColor: isExpanded ? '#F8FAFC' : '#FFFFFF',
+                    padding: '14px 16px',
                     cursor: 'pointer',
-                    boxShadow: isExpanded ? '0 8px 25px -5px rgba(59, 130, 246, 0.12)' : '0 2px 8px rgba(0, 0, 0, 0.02)',
-                    display: 'flex', flexDirection: 'column', gap: '14px'
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
                   }}
-                  onMouseEnter={(e) => { if (!isExpanded) { e.currentTarget.style.backgroundColor = '#F8FAFC'; e.currentTarget.style.borderColor = '#CBD5E1'; } }}
-                  onMouseLeave={(e) => { if (!isExpanded) { e.currentTarget.style.backgroundColor = '#FFFFFF'; e.currentTarget.style.borderColor = '#E2E8F0'; } }}
                 >
-                  
-                  {/* Top Bar: Badges & Timestamp */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                    
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      {/* Badge Jenis */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       {isKritik ? (
-                        <span style={{ 
-                          padding: '5px 14px', borderRadius: '9999px',
+                        <span style={{
+                          padding: '3px 8px', borderRadius: '5px',
                           backgroundColor: '#FFF7ED', color: '#C2410C', border: '1px solid #FED7AA',
-                          fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px'
+                          fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
                         }}>
-                          <AlertCircle size={13} />
+                          <AlertCircle size={12} />
                           <span>Kritik</span>
                         </span>
                       ) : (
-                        <span style={{ 
-                          padding: '5px 14px', borderRadius: '9999px',
-                          backgroundColor: '#F1F5F9', color: '#1E293B', border: '1px solid #BFDBFE',
-                          fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px'
+                        <span style={{
+                          padding: '3px 8px', borderRadius: '5px',
+                          backgroundColor: '#F1F5F9', color: '#0F172A', border: '1px solid #CBD5E1',
+                          fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
                         }}>
-                          <MessageSquare size={13} />
+                          <MessageSquare size={12} />
                           <span>Saran</span>
                         </span>
                       )}
 
-                      <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>
-                        {formattedDate} WIB
+                      <span style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: 500 }}>
+                        {formattedDate}
                       </span>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                      
-                      {/* Badge Status */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       {item.status === 'Resolved' ? (
-                        <span style={{ 
-                          padding: '5px 14px', borderRadius: '9999px',
-                          backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0',
-                          fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px'
+                        <span style={{
+                          padding: '3px 8px', borderRadius: '5px',
+                          backgroundColor: '#DCFCE7', color: '#15803D',
+                          fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
                         }}>
-                          <CheckCircle2 size={13} />
+                          <CheckCircle2 size={12} />
                           <span>Selesai</span>
                         </span>
                       ) : item.status === 'In Progress' ? (
-                        <span style={{ 
-                          padding: '5px 14px', borderRadius: '9999px',
-                          backgroundColor: '#F5F3FF', color: '#7C3AED', border: '1px solid #DDD6FE',
-                          fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px'
+                        <span style={{
+                          padding: '3px 8px', borderRadius: '5px',
+                          backgroundColor: '#E0F2FE', color: '#0369A1',
+                          fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
                         }}>
-                          <Clock size={13} />
+                          <Clock size={12} />
                           <span>Ditindaklanjuti</span>
                         </span>
                       ) : (
-                        <span style={{ 
-                          padding: '5px 14px', borderRadius: '9999px',
-                          backgroundColor: '#F1F5F9', color: '#0F172A', border: '1px solid #BFDBFE',
-                          fontSize: '0.78rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px'
+                        <span style={{
+                          padding: '3px 8px', borderRadius: '5px',
+                          backgroundColor: '#F1F5F9', color: '#334155',
+                          fontSize: '0.72rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px'
                         }}>
-                          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#0F172A' }} />
+                          <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#64748B', display: 'inline-block' }} />
                           <span>Menunggu Review</span>
                         </span>
                       )}
 
-                      {/* Nomor Tiket */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem', fontWeight: 600, color: '#64748B', backgroundColor: '#F1F5F9', padding: '4px 10px', borderRadius: '8px' }}>
-                        <Hash size={13} color="#94A3B8" />
-                        <span style={{ fontFamily: 'monospace' }}>{ticketNo.replace('#', '')}</span>
-                      </div>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.74rem', fontWeight: 600, color: '#64748B', fontFamily: 'monospace' }}>
+                        <Hash size={12} color="#94A3B8" />
+                        <span>{ticketNo.replace('#', '')}</span>
+                      </span>
 
-                      {/* Arrow Detail Button */}
-                      <div style={{ 
-                        width: '34px', height: '34px', borderRadius: '9999px',
-                        backgroundColor: isExpanded ? '#1E293B' : '#F1F5F9',
-                        color: isExpanded ? '#FFFFFF' : '#475569',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        transition: 'all 0.2s ease', flexShrink: 0
-                      }}>
-                        <ChevronRight size={18} style={{ transform: isExpanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s' }} />
-                      </div>
-
+                      <ChevronRight size={16} color="#64748B" style={{ transform: isExpanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }} />
                     </div>
                   </div>
 
-                  {/* Main Message Content */}
-                  <div style={{ fontSize: '0.96rem', color: '#0F172A', fontWeight: 600, lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.88rem', color: '#0F172A', fontWeight: 500, lineHeight: 1.5, wordBreak: 'break-word' }}>
                     {item.message}
                   </div>
 
-                  {/* Expanded Detail Notice */}
                   {isExpanded && (
-                    <div className="animate-fade-in" style={{ 
-                      marginTop: '4px', paddingTop: '12px', borderTop: '1px dashed #CBD5E1', 
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px',
-                      fontSize: '0.84rem', color: '#475569', fontWeight: 500 
+                    <div style={{
+                      paddingTop: '10px',
+                      borderTop: '1px solid #E2E8F0',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                      fontSize: '0.76rem',
+                      color: '#475569',
                     }}>
-                      <span>ID Laporan: <strong>{item.id}</strong></span>
-                      <span>Status: <strong style={{ color: item.status === 'Resolved' ? '#059669' : item.status === 'In Progress' ? '#7C3AED' : '#0F172A' }}>
-                        {item.status === 'New' ? 'Menunggu Review Tim Developer' : item.status === 'In Progress' ? 'Sedang Dalam Proses Tindak Lanjut' : 'Telah Selesai Ditangani'}
-                      </strong></span>
+                      <span>ID: <strong style={{ fontFamily: 'monospace' }}>{item.id}</strong></span>
+                      <span>
+                        Status:{' '}
+                        <strong style={{ color: '#0F172A' }}>
+                          {item.status === 'New' ? 'Menunggu Review Developer' : item.status === 'In Progress' ? 'Sedang Ditindaklanjuti' : 'Selesai Ditangani'}
+                        </strong>
+                      </span>
                     </div>
                   )}
-
                 </div>
               );
             })}
           </div>
         )}
 
-        {/* Footer info */}
         {filteredFeedbacks.length > 0 && (
-          <div style={{ textAlign: 'center', fontSize: '0.85rem', color: '#64748B', fontWeight: 500, paddingTop: '8px' }}>
-            Menampilkan {filteredFeedbacks.length} dari total {myFeedbacks.length} laporan Anda
+          <div style={{ fontSize: '0.78rem', color: '#64748B', textAlign: 'right' }}>
+            Menampilkan {filteredFeedbacks.length} dari {myFeedbacks.length} laporan
           </div>
         )}
-
       </div>
-
     </div>
   );
 }

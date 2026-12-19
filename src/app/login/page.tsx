@@ -104,7 +104,7 @@ export default function LoginPage() {
               </div>
 
               <h3 className="card-title">Portal Internal</h3>
-              <p className="card-subtitle">ZEntry Database System</p>
+              <p className="card-subtitle">ZentryX Database System</p>
 
               {/* Error Banner */}
               {error && (
@@ -199,10 +199,10 @@ export default function LoginPage() {
                     lineHeight: 1.5,
                   }}
                 >
-                  Belum punya akun? Pembuatan akun baru hanya bisa dilakukan melalui persetujuan (<strong style={{ color: '#0F172A' }}>approval</strong>) <strong style={{ color: '#0F172A' }}>Admin ZEntry</strong>.
+                  Belum punya akun? Pembuatan akun baru hanya bisa dilakukan melalui persetujuan (<strong style={{ color: '#0F172A' }}>approval</strong>) <strong style={{ color: '#0F172A' }}>Admin ZentryX</strong>.
                 </div>
                 <div className="copyright-box">
-                  <p>&copy; {new Date().getFullYear()} ZEntryX. All rights reserved.</p>
+                  <p>&copy; {new Date().getFullYear()} ZentryX. All rights reserved.</p>
                   <p>Developed by Zyntaxera</p>
                 </div>
               </div>
