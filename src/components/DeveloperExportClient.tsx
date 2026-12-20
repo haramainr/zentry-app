@@ -10,6 +10,7 @@ import {
   Calendar,
   Filter,
   Trash2,
+  UploadCloud,
 } from "lucide-react";
 
 interface ExportRow {
@@ -50,6 +51,8 @@ export default function DeveloperExportClient() {
   const [rows, setRows] = useState<ExportRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [syncingSheets, setSyncingSheets] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [startDate, setStartDate] = useState("");
@@ -228,6 +231,48 @@ export default function DeveloperExportClient() {
     }
   };
 
+  const handleSyncToSheets = async () => {
+    if (filteredRows.length === 0) {
+      alert("Tidak ada data untuk dikirim.");
+      return;
+    }
+
+    if (
+      !confirm(
+        `Kirim ${filteredRows.length} data yang tampil saat ini ke Google Sheet? Data yang sudah pernah masuk (Submission ID sama) otomatis dilewati agar tidak duplikat.`
+      )
+    ) {
+      return;
+    }
+
+    setSyncingSheets(true);
+    setErrorMsg(null);
+    setSyncNotice(null);
+    try {
+      const res = await fetch("/api/admin/sync-sheets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows: filteredRows }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal mengirim data ke Google Sheet.");
+      }
+
+      const added = Number(data.added) || 0;
+      const skipped = Number(data.skipped) || 0;
+      setSyncNotice(
+        `Sinkronisasi Google Sheet selesai: ${added} data baru ditambahkan${
+          skipped > 0 ? `, ${skipped} data sudah ada & dilewati.` : "."
+        }`
+      );
+    } catch (err: any) {
+      setErrorMsg(err.message || "Gagal mengirim data ke Google Sheet.");
+    } finally {
+      setSyncingSheets(false);
+    }
+  };
+
   return (
     <div className="animate-fade-in" style={{ padding: "clamp(14px, 3vw, 28px)", color: "#FAFAFA" }}>
       {/* Header */}
@@ -241,11 +286,11 @@ export default function DeveloperExportClient() {
           </p>
         </div>
 
-        <div className="mobile-grid-2 mobile-full-width" style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="mobile-full-width" style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
           <button
             type="button"
             onClick={fetchExportRows}
-            disabled={loading}
+            disabled={loading || syncingSheets}
             style={{
               padding: "9px 14px",
               borderRadius: "8px",
@@ -254,7 +299,7 @@ export default function DeveloperExportClient() {
               color: "#E4E4E7",
               fontSize: "0.82rem",
               fontWeight: 600,
-              cursor: loading ? "not-allowed" : "pointer",
+              cursor: loading || syncingSheets ? "not-allowed" : "pointer",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
@@ -267,8 +312,31 @@ export default function DeveloperExportClient() {
 
           <button
             type="button"
+            onClick={handleSyncToSheets}
+            disabled={loading || syncingSheets || filteredRows.length === 0}
+            style={{
+              padding: "9px 14px",
+              borderRadius: "8px",
+              border: "1px solid rgba(59, 130, 246, 0.45)",
+              backgroundColor: filteredRows.length === 0 ? "#18181B" : "rgba(59, 130, 246, 0.16)",
+              color: filteredRows.length === 0 ? "#71717A" : "#93C5FD",
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              cursor: loading || syncingSheets || filteredRows.length === 0 ? "not-allowed" : "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+            }}
+          >
+            <UploadCloud size={15} />
+            <span>{syncingSheets ? "Mengirim..." : `Kirim ke Google Sheet (${filteredRows.length})`}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleDownloadExcel}
-            disabled={loading || filteredRows.length === 0}
+            disabled={loading || syncingSheets || filteredRows.length === 0}
             style={{
               padding: "9px 16px",
               borderRadius: "8px",
@@ -427,6 +495,12 @@ export default function DeveloperExportClient() {
           <span>Menampilkan <strong style={{ color: "#FAFAFA" }}>{filteredRows.length}</strong> data</span>
         </div>
       </div>
+
+      {syncNotice && (
+        <div style={{ padding: "12px 14px", borderRadius: "8px", border: "1px solid rgba(16, 185, 129, 0.35)", backgroundColor: "rgba(16, 185, 129, 0.1)", color: "#6EE7B7", fontSize: "0.85rem", marginBottom: "14px" }}>
+          {syncNotice}
+        </div>
+      )}
 
       {errorMsg && (
         <div style={{ padding: "12px 14px", borderRadius: "8px", border: "1px solid rgba(239, 68, 68, 0.35)", backgroundColor: "rgba(239, 68, 68, 0.1)", color: "#FCA5A5", fontSize: "0.85rem", marginBottom: "14px" }}>

@@ -52,3 +52,13 @@ Setelah disimpan di Vercel, lakukan **Redeploy** agar env var aktif.
    - **`GOL / Aktif`** → otomatis terhitung **Rp 5.000** ke tagihan.
    - **`Batal / Reject`** / **`Duplikat / Revisi`** / **`Pending`** → tidak ditagih.
 4. Buka tab **`Rekap_Tagihan`** untuk melihat **Total Tagihan (Rp)** secara keseluruhan, per **Team Leader**, dan per **Sales** (bisa difilter per bulan lewat sel `B4`, misal `2026-12`, atau `ALL` untuk semua bulan).
+
+---
+
+## Memindahkan Data Lama ke Google Sheet (Sinkronisasi Massal)
+
+Di halaman Developer **Tarikan Data Excel** (`/developer/export`), tersedia tombol biru **Kirim ke Google Sheet**.
+- Data yang tampil sesuai filter saat itu akan dikirim sekaligus ke tab `Log_Generate`.
+- Baris yang `Submission ID`-nya sudah ada di Sheet otomatis dilewati sehingga aman diklik berkali-kali tanpa membuat duplikat.
+- Jika kamu baru memperbarui isi `Code.gs` dari versi sebelumnya, pilih **Deploy → Kelola deployment → ikon Pensil (Edit) → Versi baru → Terapkan** (URL tetap sama, tidak perlu ubah env var Vercel).
+

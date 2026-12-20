@@ -6,9 +6,9 @@
  * 1. Buka Google Sheet baru -> Extensions -> Apps Script.
  * 2. Paste seluruh kode ini ke Code.gs dan Save.
  * 3. Pilih fungsi `setupSheets` di toolbar atas -> klik Run (izinkan akses).
- * 4. Klik Deploy -> New deployment -> Web app:
- *    - Execute as: Me
- *    - Who has access: Anyone
+ * 4. Klik Deploy -> New deployment (atau Kelola deployment -> Edit -> Versi baru) -> Web app:
+ *    - Execute as: Me (Saya)
+ *    - Who has access: Anyone (Siapa saja)
  * 5. Salin Web App URL lalu simpan sebagai env var `GOOGLE_SHEETS_WEBHOOK_URL` di ZentryX / Vercel.
  */
 
@@ -176,10 +176,85 @@ function setupSheets() {
   rekapWidths.forEach((w, idx) => rekapSheet.setColumnWidth(idx + 1, w));
 }
 
+function buildSheetRow_(item) {
+  return [
+    item.waktuGenerate || "-",
+    item.bulan || "-",
+    item.namaLengkap || "-",
+    item.username || "-",
+    item.service || "-",
+    item.nik || "-",
+    item.tanggalLahir || "-",
+    item.alamat || "-",
+    item.noHp || "-",
+    item.namaSales || "-",
+    item.namaTl || "-",
+    item.status || "Pending",
+    item.submissionId || "-",
+    "",
+  ];
+}
+
+function appendRowsWithFormat_(logSheet, rowObjects) {
+  if (!rowObjects || rowObjects.length === 0) {
+    return { added: 0, skipped: 0 };
+  }
+
+  // Ambil daftar Submission ID yang sudah ada di kolom M agar sinkronisasi ulang tidak duplikat
+  const lastRow = logSheet.getLastRow();
+  const existingIds = {};
+  if (lastRow >= 2) {
+    const idValues = logSheet.getRange(2, 13, lastRow - 1, 1).getValues();
+    for (let i = 0; i < idValues.length; i++) {
+      const idStr = String(idValues[i][0] || "").trim();
+      if (idStr && idStr !== "-") {
+        existingIds[idStr] = true;
+      }
+    }
+  }
+
+  const valuesToInsert = [];
+  let skipped = 0;
+  for (let i = 0; i < rowObjects.length; i++) {
+    const item = rowObjects[i];
+    const subId = String(item.submissionId || "").trim();
+    if (subId && subId !== "-" && existingIds[subId]) {
+      skipped++;
+      continue;
+    }
+    if (subId && subId !== "-") {
+      existingIds[subId] = true;
+    }
+    valuesToInsert.push(buildSheetRow_(item));
+  }
+
+  if (valuesToInsert.length === 0) {
+    return { added: 0, skipped: skipped };
+  }
+
+  const startRow = Math.max(lastRow + 1, 2);
+  const numRows = valuesToInsert.length;
+
+  // Set format sel teks sebelum menulis agar angka panjang (NIK / No HP) tetap aman
+  logSheet.getRange(startRow, 1, numRows, 2).setNumberFormat("@");
+  logSheet.getRange(startRow, 6, numRows, 2).setNumberFormat("@");
+  logSheet.getRange(startRow, 9, numRows, 1).setNumberFormat("@");
+
+  logSheet.getRange(startRow, 1, numRows, 14).setValues(valuesToInsert);
+
+  const statusRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(STATUS_OPTIONS, true)
+    .setAllowInvalid(false)
+    .build();
+  logSheet.getRange(startRow, 12, numRows, 1).setDataValidation(statusRule);
+
+  return { added: numRows, skipped: skipped };
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(5000);
+    lock.waitLock(8000);
 
     const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
     const data = JSON.parse(raw);
@@ -198,39 +273,17 @@ function doPost(e) {
       logSheet = ss.getSheetByName(LOG_SHEET_NAME);
     }
 
-    const nextRow = Math.max(logSheet.getLastRow() + 1, 2);
-    const values = [[
-      data.waktuGenerate || "-",
-      data.bulan || "-",
-      data.namaLengkap || "-",
-      data.username || "-",
-      data.service || "-",
-      data.nik || "-",
-      data.tanggalLahir || "-",
-      data.alamat || "-",
-      data.noHp || "-",
-      data.namaSales || "-",
-      data.namaTl || "-",
-      data.status || "Pending",
-      data.submissionId || "-",
-      "",
-    ]];
+    if (data.action === "bulkSync" && Array.isArray(data.rows)) {
+      const result = appendRowsWithFormat_(logSheet, data.rows);
+      return ContentService.createTextOutput(
+        JSON.stringify({ ok: true, added: result.added, skipped: result.skipped })
+      ).setMimeType(ContentService.MimeType.JSON);
+    }
 
-    const targetRange = logSheet.getRange(nextRow, 1, 1, values[0].length);
-    // Pastikan format sel teks sebelum menulis agar angka panjang (NIK / No HP) aman
-    logSheet.getRange(nextRow, 1, 1, 2).setNumberFormat("@");
-    logSheet.getRange(nextRow, 6, 1, 2).setNumberFormat("@");
-    logSheet.getRange(nextRow, 9, 1, 1).setNumberFormat("@");
-    targetRange.setValues(values);
-
-    const statusRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(STATUS_OPTIONS, true)
-      .setAllowInvalid(false)
-      .build();
-    logSheet.getRange(nextRow, 12).setDataValidation(statusRule);
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, row: nextRow }))
-      .setMimeType(ContentService.MimeType.JSON);
+    const singleResult = appendRowsWithFormat_(logSheet, [data]);
+    return ContentService.createTextOutput(
+      JSON.stringify({ ok: true, added: singleResult.added, skipped: singleResult.skipped })
+    ).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -240,6 +293,12 @@ function doPost(e) {
 }
 
 function doGet() {
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: "ZentryX Google Sheets Sync" }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(
+    JSON.stringify({
+      ok: true,
+      service: "ZentryX Google Sheets Sync",
+      supportsBulk: true,
+      version: 2,
+    })
+  ).setMimeType(ContentService.MimeType.JSON);
 }
