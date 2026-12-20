@@ -45,6 +45,20 @@ function formatCleanAddress(raw?: string | null): string {
   return cleaned || "-";
 }
 
+function formatService(paketLayanan?: string | null, paketSpec?: string | null): string {
+  if (!paketLayanan && !paketSpec) return "-";
+  const base =
+    paketLayanan === "Fiber"
+      ? "Fiber"
+      : paketLayanan === "Safe"
+        ? "Safe"
+        : paketLayanan === "Soho"
+          ? "Pro"
+          : (paketLayanan || "").trim();
+  const spec = (paketSpec || "").trim();
+  return [base, spec].filter(Boolean).join(" ") || "-";
+}
+
 function parseVasExtras(vas: unknown): { salesNameManual?: string; leaderNameManual?: string } {
   if (!vas) return {};
   try {
@@ -117,7 +131,7 @@ export async function GET(req: NextRequest) {
     let subQuery = adminAuth
       .from("submissions")
       .select(
-        "id, nama_lengkap, ktp, tanggal_lahir, alamat, telp_selular, username_zentry, sales_id, vas, is_draft, status_pemasangan, created_at"
+        "id, nama_lengkap, ktp, tanggal_lahir, alamat, telp_selular, username_zentry, paket_layanan, paket_spec, sales_id, vas, is_draft, status_pemasangan, created_at"
       )
       .neq("status_pemasangan", "Deleted")
       .order("created_at", { ascending: false });
@@ -185,6 +199,7 @@ export async function GET(req: NextRequest) {
         alamat: formatCleanAddress(sub.alamat),
         no_hp: formatPhoneTo62(sub.telp_selular),
         username: (sub.username_zentry || "").trim() || "-",
+        service: formatService(sub.paket_layanan, sub.paket_spec),
         nama_sales: namaSales,
         nama_tl: namaTl,
       };
