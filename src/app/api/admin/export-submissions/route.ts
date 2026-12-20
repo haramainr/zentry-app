@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
     let subQuery = adminAuth
       .from("submissions")
       .select(
-        "id, nama_lengkap, ktp, tanggal_lahir, alamat, telp_selular, sales_id, vas, is_draft, status_pemasangan, created_at"
+        "id, nama_lengkap, ktp, tanggal_lahir, alamat, telp_selular, username_zentry, sales_id, vas, is_draft, status_pemasangan, created_at"
       )
       .neq("status_pemasangan", "Deleted")
       .order("created_at", { ascending: false });
@@ -184,6 +184,7 @@ export async function GET(req: NextRequest) {
         tanggal_lahir: formatBirthDate(sub.tanggal_lahir),
         alamat: formatCleanAddress(sub.alamat),
         no_hp: formatPhoneTo62(sub.telp_selular),
+        username: (sub.username_zentry || "").trim() || "-",
         nama_sales: namaSales,
         nama_tl: namaTl,
       };
