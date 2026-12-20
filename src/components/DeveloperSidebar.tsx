@@ -24,7 +24,8 @@ import {
   Terminal,
   ChevronRight,
   Sparkles,
-  Cpu
+  Cpu,
+  FileSpreadsheet
 } from 'lucide-react';
 import { createClient } from "@/lib/supabase/client";
 
@@ -69,6 +70,7 @@ export default function DeveloperSidebar() {
       items: [
         { name: "Overview", href: "/developer", icon: LayoutDashboard },
         { name: "User Management", href: "/developer/users", icon: Users },
+        { name: "Tarikan Data Excel", href: "/developer/export", icon: FileSpreadsheet },
         { name: "Subscription", href: "/developer?section=subscriptions", icon: CreditCard },
         { name: "Registration", href: "/developer?section=registrations", icon: FileText },
       ]

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
-import { Users, FileText, CheckCircle2, FileEdit, Database, ShieldCheck, Clock, CheckCircle, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { Users, FileText, CheckCircle2, FileEdit, Database, ShieldCheck, Clock, CheckCircle, AlertTriangle, FileSpreadsheet } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 export default function DeveloperOverviewClient({ stats, recentSubmissions, recentUsers, packagesChartData, activityChartData, expiringUsers }: any) {
@@ -17,13 +18,34 @@ export default function DeveloperOverviewClient({ stats, recentSubmissions, rece
     <div style={{ padding: "24px 32px", fontFamily: "'Inter', sans-serif" }}>
       
       {/* HEADER OVERVIEW */}
-      <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ margin: 0, fontSize: "1.65rem", fontWeight: 700, color: "#FAFAFA", letterSpacing: "-0.4px" }}>
-          System Overview
-        </h1>
-        <p style={{ margin: "6px 0 0 0", fontSize: "0.9rem", color: "#A1A1AA" }}>
-          Live metrics and visual analytics across Zentry Database.
-        </p>
+      <div style={{ marginBottom: "28px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: "1.65rem", fontWeight: 700, color: "#FAFAFA", letterSpacing: "-0.4px" }}>
+            System Overview
+          </h1>
+          <p style={{ margin: "6px 0 0 0", fontSize: "0.9rem", color: "#A1A1AA" }}>
+            Live metrics and visual analytics across ZentryX Database.
+          </p>
+        </div>
+
+        <Link
+          href="/developer/export"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "7px",
+            padding: "9px 14px",
+            borderRadius: "8px",
+            backgroundColor: "#10B981",
+            color: "#052E16",
+            fontSize: "0.84rem",
+            fontWeight: 700,
+            textDecoration: "none",
+          }}
+        >
+          <FileSpreadsheet size={15} />
+          <span>Tarikan Data Excel</span>
+        </Link>
       </div>
 
       {/* TOP STATS ROW */}
