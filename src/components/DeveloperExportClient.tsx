@@ -153,11 +153,11 @@ export default function DeveloperExportClient() {
 
     const excelData = filteredRows.map((r) => ({
       "Nama Lengkap": r.nama_lengkap,
+      Username: r.username,
       NIK: r.nik,
       "Tanggal Lahir": r.tanggal_lahir,
       Alamat: r.alamat,
       "No HP": r.no_hp,
-      Username: r.username,
       "Nama Sales": r.nama_sales,
       "Nama TL": r.nama_tl,
     }));
@@ -166,19 +166,19 @@ export default function DeveloperExportClient() {
 
     // Enforce string type on NIK and No HP cells so Excel never turns them into scientific notation
     for (let rowIdx = 1; rowIdx <= filteredRows.length; rowIdx++) {
-      const nikCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 1 })];
+      const nikCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 2 })];
       if (nikCell) nikCell.t = "s";
-      const phoneCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 4 })];
+      const phoneCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 5 })];
       if (phoneCell) phoneCell.t = "s";
     }
 
     worksheet["!cols"] = [
       { wch: 28 }, // Nama Lengkap
+      { wch: 24 }, // Username
       { wch: 20 }, // NIK
       { wch: 15 }, // Tanggal Lahir
       { wch: 48 }, // Alamat
       { wch: 18 }, // No HP
-      { wch: 24 }, // Username
       { wch: 24 }, // Nama Sales
       { wch: 24 }, // Nama TL
     ];
@@ -381,7 +381,7 @@ export default function DeveloperExportClient() {
         <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           <FileSpreadsheet size={15} color="#34D399" />
           <span>
-            Kolom Excel: <strong style={{ color: "#E4E4E7" }}>Nama Lengkap, NIK, Tanggal Lahir, Alamat, No HP (62...), Username, Nama Sales, Nama TL</strong>
+            Kolom Excel: <strong style={{ color: "#E4E4E7" }}>Nama Lengkap, Username, NIK, Tanggal Lahir, Alamat, No HP (62...), Nama Sales, Nama TL</strong>
           </span>
         </div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
@@ -414,11 +414,11 @@ export default function DeveloperExportClient() {
                 <thead>
                   <tr style={{ backgroundColor: "#0C0C0E", borderBottom: "1px solid #27272A" }}>
                     <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama Lengkap</th>
+                    <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Username</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>NIK</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Tgl Lahir</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Alamat</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>No HP (62)</th>
-                    <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Username</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama Sales</th>
                     <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama TL</th>
                   </tr>
@@ -439,6 +439,9 @@ export default function DeveloperExportClient() {
                           </span>
                         )}
                       </td>
+                      <td style={{ padding: "11px 12px", fontSize: "0.8rem", color: "#93C5FD", fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                        {row.username}
+                      </td>
                       <td style={{ padding: "11px 12px", fontSize: "0.8rem", color: "#D4D4D8", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                         {row.nik}
                       </td>
@@ -450,9 +453,6 @@ export default function DeveloperExportClient() {
                       </td>
                       <td style={{ padding: "11px 12px", fontSize: "0.8rem", color: "#34D399", fontFamily: "monospace", whiteSpace: "nowrap", fontWeight: 600 }}>
                         {row.no_hp}
-                      </td>
-                      <td style={{ padding: "11px 12px", fontSize: "0.8rem", color: "#93C5FD", fontFamily: "monospace", whiteSpace: "nowrap" }}>
-                        {row.username}
                       </td>
                       <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#E4E4E7" }}>
                         {row.nama_sales}
@@ -484,11 +484,11 @@ export default function DeveloperExportClient() {
                     <span style={{ fontWeight: 700, color: "#FAFAFA", fontSize: "0.9rem" }}>{row.nama_lengkap}</span>
                     <span style={{ fontFamily: "monospace", color: "#34D399", fontWeight: 600, fontSize: "0.78rem" }}>{row.no_hp}</span>
                   </div>
-                  <div style={{ color: "#A1A1AA", fontSize: "0.76rem", fontFamily: "monospace" }}>
-                    NIK: {row.nik} &bull; Lahir: {row.tanggal_lahir}
-                  </div>
                   <div style={{ color: "#93C5FD", fontSize: "0.76rem", fontFamily: "monospace" }}>
                     Username: {row.username}
+                  </div>
+                  <div style={{ color: "#A1A1AA", fontSize: "0.76rem", fontFamily: "monospace" }}>
+                    NIK: {row.nik} &bull; Lahir: {row.tanggal_lahir}
                   </div>
                   <div style={{ color: "#D4D4D8", fontSize: "0.78rem", lineHeight: 1.4 }}>
                     {row.alamat}
