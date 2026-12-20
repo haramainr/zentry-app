@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { createClient } from '@/lib/supabase/server';
 import { DEA_SIGNATURE, WINDIH_SIGNATURE, ALFATH_SIGNATURE, IZ_SIGNATURE, BIMA_SIGNATURE, FACHRY_SIGNATURE, RAMADHANI_SIGNATURE, PARULIAN_SIGNATURE, AYI_SIGNATURE } from '@/lib/locked-signatures';
+import { syncGenerateToGoogleSheet } from '@/lib/google-sheets';
 
 export async function POST(req: NextRequest) {
   try {
@@ -1027,6 +1028,20 @@ export async function POST(req: NextRequest) {
     // ----------------------------------
     
     const pdfBytes = await pdfDoc.save();
+
+    await syncGenerateToGoogleSheet({
+      submissionId: data.id || null,
+      namaLengkap: data.namaLengkap,
+      username: data.username,
+      paketLayanan: data.paketLayanan,
+      paketSpec: data.paketSpec,
+      ktp: data.ktp,
+      tanggalLahir: data.tanggalLahir,
+      alamat: data.alamat,
+      telpSelular: data.telpSelular,
+      namaSales: salesFullName || data.salesNameManual,
+      namaTl: leaderFullName || data.leaderNameManual,
+    });
 
     // Workaround for TypeScript error: Cast to 'any' or 'unknown as BodyInit'
     return new NextResponse(pdfBytes as any, {

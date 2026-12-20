@@ -1328,14 +1328,18 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         alert("Draft berhasil disimpan! Anda bisa melanjutkannya nanti di menu Riwayat.");
       }
       
+      let resolvedId: string | null = draftId || null;
       if (!draftId && result.draftId) {
+        resolvedId = result.draftId;
         setDraftId(result.draftId);
         const url = new URL(window.location.href);
         url.searchParams.set('draft_id', result.draftId);
         window.history.replaceState(window.history.state || {}, '', url);
       }
+      return resolvedId;
     } catch (e: any) {
       if (!silent) alert("Error: " + e.message);
+      return draftId || null;
     } finally {
       if (!silent) setIsDrafting(false);
     }
@@ -1374,7 +1378,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     }
     setIsSubmitting(true);
     try {
-      await handleSaveDraft(true, true);
+      const savedDraftId = await handleSaveDraft(true, true);
       
       const { data: { user } } = await supabase.auth.getUser();
       let salesSignatureBase64 = null;
@@ -1393,7 +1397,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
 
       const payload = {
         ...formData,
-        id: draftId,
+        id: savedDraftId || draftId,
         signature: effectiveSignature,
         ccSignature: ccSignatureData,
         hariPemasangan: getHari(formData.tglPemasangan),
