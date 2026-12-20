@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getSupabaseAdmin } from '@/lib/supabase/admin';
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,12 +18,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Attempt to delete
-    const { error } = await supabase
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    if (!profile || profile.role !== 'Developer') {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden. Hanya Developer yang dapat menghapus riwayat.' },
+        { status: 403 }
+      );
+    }
+
+    const adminAuth = getSupabaseAdmin();
+    const { error } = await adminAuth
       .from('submissions')
       .delete()
-      .eq('id', id)
-      .eq('sales_id', user.id);
+      .eq('id', id);
 
     if (error) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });

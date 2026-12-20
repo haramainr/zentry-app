@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Clock, CheckCircle2, Search, Filter,
   RotateCcw, MoreVertical, ChevronLeft, ChevronRight, FolderOpen,
-  Globe, FileText, Check, Copy, ArrowUpRight, Edit, Trash2,
+  Globe, FileText, Check, Copy, ArrowUpRight, Edit,
   SlidersHorizontal, ChevronDown, ChevronUp, Plus
 } from "lucide-react";
 import Select from "react-select";
@@ -173,28 +173,6 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
     (dateFilter ? 1 : 0) +
     (!selectedPackages.Fiber || !selectedPackages.Safe || !selectedPackages.Soho ? 1 : 0) +
     (selectedServices.length > 0 ? 1 : 0);
-
-  const handleDelete = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    if (!confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
-
-    try {
-      const res = await fetch('/api/delete-draft', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSubmissionsData(prev => prev.filter(sub => sub.id !== id));
-        setActiveDropdownId(null);
-      } else {
-        alert('Gagal menghapus data: ' + data.error);
-      }
-    } catch {
-      alert('Terjadi kesalahan saat menghapus data.');
-    }
-  };
 
   const handleCopyId = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -669,20 +647,6 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                                   <span>Revisi / Edit Data</span>
                                 </Link>
 
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleDelete(e, sub.id)}
-                                  style={{
-                                    width: '100%', padding: '8px 12px', borderRadius: '6px',
-                                    backgroundColor: 'transparent', border: 'none', color: '#EF4444',
-                                    fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
-                                    display: 'flex', alignItems: 'center', gap: '8px',
-                                  }}
-                                >
-                                  <Trash2 size={15} />
-                                  <span>Hapus Data</span>
-                                </button>
-
                                 {sub.pdf_url && (
                                   <a
                                     href={sub.pdf_url}
@@ -837,25 +801,6 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                           <FileText size={14} />
                         </a>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={(e) => handleDelete(e, sub.id)}
-                        title="Hapus Data"
-                        style={{
-                          padding: '8px 10px',
-                          borderRadius: '7px',
-                          border: '1px solid #FECACA',
-                          backgroundColor: '#FEF2F2',
-                          color: '#DC2626',
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
                     </div>
                   </div>
                 );

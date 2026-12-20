@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   Calendar,
   Filter,
+  Trash2,
 } from "lucide-react";
 
 interface ExportRow {
@@ -48,6 +49,7 @@ export default function DeveloperExportClient() {
   const [rows, setRows] = useState<ExportRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -192,6 +194,32 @@ export default function DeveloperExportClient() {
 
     const dateSuffix = startDate || endDate ? `${startDate || "awal"}_sd_${endDate || "akhir"}` : todayStr;
     XLSX.writeFile(workbook, `Tarikan_Data_ZentryX_${dateSuffix}.xlsx`);
+  };
+
+  const handleDeleteRow = async (row: ExportRow) => {
+    const label = row.nama_lengkap || "(Tanpa Nama)";
+    if (!confirm(`Hapus permanen riwayat "${label}" (Sales: ${row.nama_sales})? Tindakan ini tidak bisa dibatalkan.`)) {
+      return;
+    }
+
+    setDeletingId(row.id);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/delete-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: row.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Gagal menghapus riwayat.");
+      }
+      setRows((prev) => prev.filter((item) => item.id !== row.id));
+    } catch (err: any) {
+      setErrorMsg(err.message || "Terjadi kesalahan saat menghapus riwayat.");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -426,6 +454,7 @@ export default function DeveloperExportClient() {
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>No HP (62)</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama Sales</th>
                     <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama TL</th>
+                    <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase", textAlign: "right" }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -468,6 +497,31 @@ export default function DeveloperExportClient() {
                       <td style={{ padding: "11px 14px", fontSize: "0.82rem", color: "#D4D4D8" }}>
                         {row.nama_tl}
                       </td>
+                      <td style={{ padding: "11px 14px", textAlign: "right", whiteSpace: "nowrap" }}>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteRow(row)}
+                          disabled={deletingId === row.id}
+                          title="Hapus Riwayat"
+                          style={{
+                            padding: "5px 10px",
+                            borderRadius: "6px",
+                            border: "1px solid rgba(239, 68, 68, 0.35)",
+                            backgroundColor: "rgba(239, 68, 68, 0.12)",
+                            color: "#FCA5A5",
+                            fontSize: "0.74rem",
+                            fontWeight: 600,
+                            cursor: deletingId === row.id ? "not-allowed" : "pointer",
+                            opacity: deletingId === row.id ? 0.5 : 1,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                          }}
+                        >
+                          <Trash2 size={13} />
+                          <span>{deletingId === row.id ? "Menghapus..." : "Hapus"}</span>
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -501,9 +555,33 @@ export default function DeveloperExportClient() {
                   <div style={{ color: "#D4D4D8", fontSize: "0.78rem", lineHeight: 1.4 }}>
                     {row.alamat}
                   </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", paddingTop: "6px", borderTop: "1px solid #18181B", fontSize: "0.75rem", color: "#A1A1AA" }}>
-                    <span>Sales: <strong style={{ color: "#FAFAFA" }}>{row.nama_sales}</strong></span>
-                    <span>TL: <strong style={{ color: "#FAFAFA" }}>{row.nama_tl}</strong></span>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", paddingTop: "6px", borderTop: "1px solid #18181B", fontSize: "0.75rem", color: "#A1A1AA" }}>
+                    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                      <span>Sales: <strong style={{ color: "#FAFAFA" }}>{row.nama_sales}</strong></span>
+                      <span>TL: <strong style={{ color: "#FAFAFA" }}>{row.nama_tl}</strong></span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteRow(row)}
+                      disabled={deletingId === row.id}
+                      style={{
+                        padding: "5px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid rgba(239, 68, 68, 0.35)",
+                        backgroundColor: "rgba(239, 68, 68, 0.12)",
+                        color: "#FCA5A5",
+                        fontSize: "0.74rem",
+                        fontWeight: 600,
+                        cursor: deletingId === row.id ? "not-allowed" : "pointer",
+                        opacity: deletingId === row.id ? 0.5 : 1,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                    >
+                      <Trash2 size={12} />
+                      <span>{deletingId === row.id ? "Menghapus..." : "Hapus"}</span>
+                    </button>
                   </div>
                 </div>
               ))}
