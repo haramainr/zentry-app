@@ -35,6 +35,19 @@ function formatBirthDate(raw?: string | null): string {
   return `${dd}-${mm}-${yyyy}`;
 }
 
+function formatGenerateDateTime(raw?: string | null): string {
+  if (!raw) return "-";
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return "-";
+  const wib = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+  const dd = String(wib.getUTCDate()).padStart(2, "0");
+  const mm = String(wib.getUTCMonth() + 1).padStart(2, "0");
+  const yyyy = wib.getUTCFullYear();
+  const hh = String(wib.getUTCHours()).padStart(2, "0");
+  const min = String(wib.getUTCMinutes()).padStart(2, "0");
+  return `${dd}-${mm}-${yyyy} ${hh}:${min}`;
+}
+
 function formatCleanAddress(raw?: string | null): string {
   if (!raw) return "-";
   const cleaned = String(raw)
@@ -192,6 +205,7 @@ export async function GET(req: NextRequest) {
       return {
         id: sub.id,
         created_at: sub.created_at,
+        waktu_generate: formatGenerateDateTime(sub.created_at),
         is_draft: Boolean(sub.is_draft),
         nama_lengkap: (sub.nama_lengkap || "").trim() || "-",
         nik: (sub.ktp || "").trim() || "-",

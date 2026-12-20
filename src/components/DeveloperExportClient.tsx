@@ -15,6 +15,7 @@ import {
 interface ExportRow {
   id: string;
   created_at: string;
+  waktu_generate: string;
   is_draft: boolean;
   nama_lengkap: string;
   nik: string;
@@ -117,7 +118,8 @@ export default function DeveloperExportClient() {
         r.service.toLowerCase().includes(q) ||
         r.alamat.toLowerCase().includes(q) ||
         r.nama_sales.toLowerCase().includes(q) ||
-        r.nama_tl.toLowerCase().includes(q)
+        r.nama_tl.toLowerCase().includes(q) ||
+        (r.waktu_generate || "").toLowerCase().includes(q)
       );
     });
   }, [rows, searchTerm, selectedTl, selectedSales]);
@@ -165,16 +167,19 @@ export default function DeveloperExportClient() {
       "No HP": r.no_hp,
       "Nama Sales": r.nama_sales,
       "Nama TL": r.nama_tl,
+      "Waktu Generate": r.waktu_generate,
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(excelData);
 
-    // Enforce string type on NIK and No HP cells so Excel never turns them into scientific notation
+    // Enforce string type on NIK, No HP, and Waktu Generate cells
     for (let rowIdx = 1; rowIdx <= filteredRows.length; rowIdx++) {
       const nikCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 3 })];
       if (nikCell) nikCell.t = "s";
       const phoneCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 6 })];
       if (phoneCell) phoneCell.t = "s";
+      const genTimeCell = worksheet[XLSX.utils.encode_cell({ r: rowIdx, c: 9 })];
+      if (genTimeCell) genTimeCell.t = "s";
     }
 
     worksheet["!cols"] = [
@@ -187,6 +192,7 @@ export default function DeveloperExportClient() {
       { wch: 18 }, // No HP
       { wch: 24 }, // Nama Sales
       { wch: 24 }, // Nama TL
+      { wch: 19 }, // Waktu Generate
     ];
 
     const workbook = XLSX.utils.book_new();
@@ -413,7 +419,7 @@ export default function DeveloperExportClient() {
         <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           <FileSpreadsheet size={15} color="#34D399" />
           <span>
-            Kolom Excel: <strong style={{ color: "#E4E4E7" }}>Nama Lengkap, Username, Service, NIK, Tanggal Lahir, Alamat, No HP (62...), Nama Sales, Nama TL</strong>
+            Kolom Excel: <strong style={{ color: "#E4E4E7" }}>Nama Lengkap, Username, Service, NIK, Tanggal Lahir, Alamat, No HP (62...), Nama Sales, Nama TL, Waktu Generate</strong>
           </span>
         </div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
@@ -454,6 +460,7 @@ export default function DeveloperExportClient() {
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>No HP (62)</th>
                     <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama Sales</th>
                     <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase" }}>Nama TL</th>
+                    <th style={{ padding: "12px 12px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase", whiteSpace: "nowrap" }}>Waktu Generate</th>
                     <th style={{ padding: "12px 14px", fontSize: "0.74rem", fontWeight: 700, color: "#71717A", textTransform: "uppercase", textAlign: "right" }}>Aksi</th>
                   </tr>
                 </thead>
@@ -496,6 +503,9 @@ export default function DeveloperExportClient() {
                       </td>
                       <td style={{ padding: "11px 14px", fontSize: "0.82rem", color: "#D4D4D8" }}>
                         {row.nama_tl}
+                      </td>
+                      <td style={{ padding: "11px 12px", fontSize: "0.78rem", color: "#A1A1AA", fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                        {row.waktu_generate}
                       </td>
                       <td style={{ padding: "11px 14px", textAlign: "right", whiteSpace: "nowrap" }}>
                         <button
@@ -551,6 +561,9 @@ export default function DeveloperExportClient() {
                   </div>
                   <div style={{ color: "#A1A1AA", fontSize: "0.76rem", fontFamily: "monospace" }}>
                     NIK: {row.nik} &bull; Lahir: {row.tanggal_lahir}
+                  </div>
+                  <div style={{ color: "#71717A", fontSize: "0.74rem", fontFamily: "monospace" }}>
+                    Generate: {row.waktu_generate} WIB
                   </div>
                   <div style={{ color: "#D4D4D8", fontSize: "0.78rem", lineHeight: 1.4 }}>
                     {row.alamat}
