@@ -1,11 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LogOut } from "lucide-react";
 
 export default function LogoutButton({ isIconOnly = false }: { isIconOnly?: boolean }) {
-  const router = useRouter();
   const supabase = createClient();
 
   const handleLogout = async () => {
@@ -16,41 +14,37 @@ export default function LogoutButton({ isIconOnly = false }: { isIconOnly?: bool
   };
 
   return (
-    <button 
+    <button
       onClick={handleLogout}
-      title="Logout"
+      title="Keluar"
       style={{
-        width: isIconOnly ? '44px' : '100%',
-        height: '44px',
+        width: '100%',
+        height: '40px',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: '10px',
-        padding: isIconOnly ? '0' : '0 16px',
-        borderRadius: '12px',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        borderTop: '1px solid rgba(255, 255, 255, 0.2)',
-        background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
-        color: '#FFFFFF',
-        fontWeight: 600,
-        fontSize: '0.95rem',
+        justifyContent: isIconOnly ? 'center' : 'flex-start',
+        gap: '12px',
+        padding: isIconOnly ? '0' : '10px 14px',
+        borderRadius: '8px',
+        border: '1px solid transparent',
+        backgroundColor: 'transparent',
+        color: '#94A3B8',
+        fontWeight: 500,
+        fontSize: '0.925rem',
         cursor: 'pointer',
-        boxShadow: '0 4px 14px 0 rgba(239, 68, 68, 0.39)',
-        transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+        transition: 'all 0.15s ease',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = '0 6px 20px rgba(239, 68, 68, 0.55)';
-        e.currentTarget.style.filter = 'brightness(1.1)';
+        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+        e.currentTarget.style.color = '#FCA5A5';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = '0 4px 14px 0 rgba(239, 68, 68, 0.39)';
-        e.currentTarget.style.filter = 'brightness(1)';
+        e.currentTarget.style.backgroundColor = 'transparent';
+        e.currentTarget.style.color = '#94A3B8';
       }}
     >
-      <LogOut size={20} style={{ minWidth: '20px' }} />
-      {!isIconOnly && <span>Logout</span>}
+      <LogOut size={19} style={{ minWidth: '19px' }} />
+      {!isIconOnly && <span>Keluar</span>}
     </button>
   );
 }

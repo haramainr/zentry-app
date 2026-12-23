@@ -127,8 +127,8 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
             {!isCollapsed && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                 <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '132px', height: 'auto', objectFit: 'contain', display: 'block', filter: 'brightness(0) invert(1)' }} />
-                <span style={{ fontSize: '0.62rem', fontWeight: 600, letterSpacing: '0.12em', color: '#64748B', textTransform: 'uppercase' }}>
-                  Smart Registration
+                <span style={{ fontSize: '0.64rem', fontWeight: 600, letterSpacing: '0.08em', color: '#64748B', textTransform: 'uppercase' }}>
+                  {role === 'Leader' ? 'Portal Team Leader' : role === 'Manager' ? 'Portal Manager' : 'Portal Sales'}
                 </span>
               </div>
             )}
@@ -280,8 +280,8 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
 
                     if (diffMs <= 0) {
                       return (
-                        <div style={{ fontSize: '0.8rem', color: '#DC2626', fontWeight: 600 }}>
-                          Lisensi Telah Berakhir
+                        <div style={{ fontSize: '0.8rem', color: '#F87171', fontWeight: 600 }}>
+                          Masa Aktif Berakhir
                         </div>
                       );
                     }
@@ -293,10 +293,10 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10B981', display: 'inline-block' }}></span>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#F8FAFC' }}>Lisensi Enterprise</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#F8FAFC' }}>Masa Aktif</span>
                         </div>
                         <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '3px', fontWeight: 500 }}>
-                          {days > 0 ? `${days} hari tersisa` : `${hours} jam tersisa`}
+                          {days > 0 ? `${days} hari lagi` : `${hours} jam lagi`}
                         </div>
                       </div>
                     );
