@@ -16,6 +16,15 @@ const LOG_SHEET_NAME = "Log_Generate";
 const REKAP_SHEET_NAME = "Rekap_Tagihan";
 const STATUS_OPTIONS = ["Pending", "GOL / Aktif", "Batal / Reject", "Duplikat / Revisi"];
 
+function detectFormulaSeparator_(sheet) {
+  const testCell = sheet.getRange("Z1");
+  testCell.setFormula("=IF(1=1,1,0)");
+  SpreadsheetApp.flush();
+  const val = testCell.getDisplayValue();
+  testCell.clearContent();
+  return val === "1" ? "," : ";";
+}
+
 function setupSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -24,6 +33,8 @@ function setupSheets() {
   if (!logSheet) {
     logSheet = ss.insertSheet(LOG_SHEET_NAME);
   }
+
+  const sep = detectFormulaSeparator_(logSheet);
 
   const headers = [
     "Waktu Generate",
@@ -89,7 +100,7 @@ function setupSheets() {
       .setRanges([logSheet.getRange("L2:L")])
       .build(),
     SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=AND(F2<>"", F2<>"-", COUNTIF($F$2:$F, F2)>1)')
+      .whenFormulaSatisfied(`=AND(F2<>""${sep} F2<>"-"${sep} COUNTIF($F$2:$F${sep} F2)>1)`)
       .setBackground("#FEF3C7")
       .setFontColor("#92400E")
       .setRanges([logSheet.getRange("F2:F")])
@@ -128,11 +139,11 @@ function setupSheets() {
     .setBackground("#1E293B").setFontColor("#FFFFFF").setFontWeight("bold");
 
   const summaryRows = [
-    ["Total Form Ter-generate", '=IF($B$4="ALL", COUNTA(Log_Generate!C2:C), COUNTIF(Log_Generate!B2:B, $B$4))'],
-    ["Total GOL / Aktif (Wajib Bayar)", '=IF($B$4="ALL", COUNTIF(Log_Generate!L2:L, "GOL / Aktif"), COUNTIFS(Log_Generate!B2:B, $B$4, Log_Generate!L2:L, "GOL / Aktif"))'],
-    ["Total Pending", '=IF($B$4="ALL", COUNTIF(Log_Generate!L2:L, "Pending"), COUNTIFS(Log_Generate!B2:B, $B$4, Log_Generate!L2:L, "Pending"))'],
-    ["Total Batal / Reject", '=IF($B$4="ALL", COUNTIF(Log_Generate!L2:L, "Batal / Reject"), COUNTIFS(Log_Generate!B2:B, $B$4, Log_Generate!L2:L, "Batal / Reject"))'],
-    ["Total Duplikat / Revisi", '=IF($B$4="ALL", COUNTIF(Log_Generate!L2:L, "Duplikat / Revisi"), COUNTIFS(Log_Generate!B2:B, $B$4, Log_Generate!L2:L, "Duplikat / Revisi"))'],
+    ["Total Form Ter-generate", `=IF($B$4="ALL"${sep} COUNTA(Log_Generate!C2:C)${sep} COUNTIF(Log_Generate!B2:B${sep} $B$4))`],
+    ["Total GOL / Aktif (Wajib Bayar)", `=IF($B$4="ALL"${sep} COUNTIF(Log_Generate!L2:L${sep} "GOL / Aktif")${sep} COUNTIFS(Log_Generate!B2:B${sep} $B$4${sep} Log_Generate!L2:L${sep} "GOL / Aktif"))`],
+    ["Total Pending", `=IF($B$4="ALL"${sep} COUNTIF(Log_Generate!L2:L${sep} "Pending")${sep} COUNTIFS(Log_Generate!B2:B${sep} $B$4${sep} Log_Generate!L2:L${sep} "Pending"))`],
+    ["Total Batal / Reject", `=IF($B$4="ALL"${sep} COUNTIF(Log_Generate!L2:L${sep} "Batal / Reject")${sep} COUNTIFS(Log_Generate!B2:B${sep} $B$4${sep} Log_Generate!L2:L${sep} "Batal / Reject"))`],
+    ["Total Duplikat / Revisi", `=IF($B$4="ALL"${sep} COUNTIF(Log_Generate!L2:L${sep} "Duplikat / Revisi")${sep} COUNTIFS(Log_Generate!B2:B${sep} $B$4${sep} Log_Generate!L2:L${sep} "Duplikat / Revisi"))`],
     ["TOTAL TAGIHAN (Rp)", "=B8*B3"],
   ];
 
@@ -149,26 +160,34 @@ function setupSheets() {
   // Rekap per Team Leader (Kolom A-D, baris 15+)
   rekapSheet.getRange("A15:D15").setValues([["Nama Team Leader (TL)", "Total Generate", "GOL / Aktif", "Tagihan (Rp)"]])
     .setBackground("#1E293B").setFontColor("#FFFFFF").setFontWeight("bold");
-  rekapSheet.getRange("A16").setFormula('=IFERROR(SORT(UNIQUE(FILTER(Log_Generate!K2:K, Log_Generate!K2:K<>"", Log_Generate!K2:K<>"-"))), "")');
+  rekapSheet.getRange("A16").setFormula(`=IFERROR(SORT(UNIQUE(FILTER(Log_Generate!K2:K${sep} Log_Generate!K2:K<>""${sep} Log_Generate!K2:K<>"-")))${sep} "")`);
 
+  const tlFormulas = [];
   for (let r = 16; r <= 115; r++) {
-    rekapSheet.getRange(r, 2).setFormula(`=IF(A${r}="","",IF($B$4="ALL",COUNTIF(Log_Generate!$K$2:$K,A${r}),COUNTIFS(Log_Generate!$B$2:$B,$B$4,Log_Generate!$K$2:$K,A${r})))`);
-    rekapSheet.getRange(r, 3).setFormula(`=IF(A${r}="","",IF($B$4="ALL",COUNTIFS(Log_Generate!$K$2:$K,A${r},Log_Generate!$L$2:$L,"GOL / Aktif"),COUNTIFS(Log_Generate!$B$2:$B,$B$4,Log_Generate!$K$2:$K,A${r},Log_Generate!$L$2:$L,"GOL / Aktif")))`);
-    rekapSheet.getRange(r, 4).setFormula(`=IF(A${r}="","",C${r}*$B$3)`);
+    tlFormulas.push([
+      `=IF(A${r}=""${sep}""${sep}IF($B$4="ALL"${sep}COUNTIF(Log_Generate!$K$2:$K${sep}A${r})${sep}COUNTIFS(Log_Generate!$B$2:$B${sep}$B$4${sep}Log_Generate!$K$2:$K${sep}A${r})))`,
+      `=IF(A${r}=""${sep}""${sep}IF($B$4="ALL"${sep}COUNTIFS(Log_Generate!$K$2:$K${sep}A${r}${sep}Log_Generate!$L$2:$L${sep}"GOL / Aktif")${sep}COUNTIFS(Log_Generate!$B$2:$B${sep}$B$4${sep}Log_Generate!$K$2:$K${sep}A${r}${sep}Log_Generate!$L$2:$L${sep}"GOL / Aktif")))`,
+      `=IF(A${r}=""${sep}""${sep}C${r}*$B$3)`,
+    ]);
   }
+  rekapSheet.getRange(16, 2, tlFormulas.length, 3).setFormulas(tlFormulas);
   rekapSheet.getRange("B16:C115").setNumberFormat("#,##0");
   rekapSheet.getRange("D16:D115").setNumberFormat('"Rp "#,##0');
 
   // Rekap per Sales (Kolom F-I, baris 15+)
   rekapSheet.getRange("F15:I15").setValues([["Nama Sales", "Total Generate", "GOL / Aktif", "Tagihan (Rp)"]])
     .setBackground("#1E293B").setFontColor("#FFFFFF").setFontWeight("bold");
-  rekapSheet.getRange("F16").setFormula('=IFERROR(SORT(UNIQUE(FILTER(Log_Generate!J2:J, Log_Generate!J2:J<>"", Log_Generate!J2:J<>"-"))), "")');
+  rekapSheet.getRange("F16").setFormula(`=IFERROR(SORT(UNIQUE(FILTER(Log_Generate!J2:J${sep} Log_Generate!J2:J<>""${sep} Log_Generate!J2:J<>"-")))${sep} "")`);
 
+  const salesFormulas = [];
   for (let r = 16; r <= 215; r++) {
-    rekapSheet.getRange(r, 7).setFormula(`=IF(F${r}="","",IF($B$4="ALL",COUNTIF(Log_Generate!$J$2:$J,F${r}),COUNTIFS(Log_Generate!$B$2:$B,$B$4,Log_Generate!$J$2:$J,F${r})))`);
-    rekapSheet.getRange(r, 8).setFormula(`=IF(F${r}="","",IF($B$4="ALL",COUNTIFS(Log_Generate!$J$2:$J,F${r},Log_Generate!$L$2:$L,"GOL / Aktif"),COUNTIFS(Log_Generate!$B$2:$B,$B$4,Log_Generate!$J$2:$J,F${r},Log_Generate!$L$2:$L,"GOL / Aktif")))`);
-    rekapSheet.getRange(r, 9).setFormula(`=IF(F${r}="","",H${r}*$B$3)`);
+    salesFormulas.push([
+      `=IF(F${r}=""${sep}""${sep}IF($B$4="ALL"${sep}COUNTIF(Log_Generate!$J$2:$J${sep}F${r})${sep}COUNTIFS(Log_Generate!$B$2:$B${sep}$B$4${sep}Log_Generate!$J$2:$J${sep}F${r})))`,
+      `=IF(F${r}=""${sep}""${sep}IF($B$4="ALL"${sep}COUNTIFS(Log_Generate!$J$2:$J${sep}F${r}${sep}Log_Generate!$L$2:$L${sep}"GOL / Aktif")${sep}COUNTIFS(Log_Generate!$B$2:$B${sep}$B$4${sep}Log_Generate!$J$2:$J${sep}F${r}${sep}Log_Generate!$L$2:$L${sep}"GOL / Aktif")))`,
+      `=IF(F${r}=""${sep}""${sep}H${r}*$B$3)`,
+    ]);
   }
+  rekapSheet.getRange(16, 7, salesFormulas.length, 3).setFormulas(salesFormulas);
   rekapSheet.getRange("G16:H215").setNumberFormat("#,##0");
   rekapSheet.getRange("I16:I215").setNumberFormat('"Rp "#,##0');
 

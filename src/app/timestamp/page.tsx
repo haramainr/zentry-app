@@ -103,6 +103,105 @@ function wrapTextLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: nu
   return result;
 }
 
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+const MAX_PHOTO_EDGE = 1440;
+
+function scaleToMaxEdge(width: number, height: number, maxEdge: number = MAX_PHOTO_EDGE) {
+  if (Math.max(width, height) <= maxEdge) {
+    return { width, height };
+  }
+  const ratio = maxEdge / Math.max(width, height);
+  return {
+    width: Math.max(1, Math.round(width * ratio)),
+    height: Math.max(1, Math.round(height * ratio)),
+  };
+}
+
+function drawSourceToCanvas(source: CanvasImageSource, rawW: number, rawH: number): HTMLCanvasElement {
+  const { width, height } = scaleToMaxEdge(rawW, rawH);
+  const offscreen = document.createElement('canvas');
+  offscreen.width = width;
+  offscreen.height = height;
+  const ctx = offscreen.getContext('2d');
+  if (!ctx) throw new Error('Browser gagal menyiapkan kanvas foto.');
+  ctx.drawImage(source, 0, 0, width, height);
+  return offscreen;
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    img.src = src;
+  });
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Gagal membaca data foto.'));
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca data foto dari perangkat.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function decodePhotoToLightweightCanvas(file: File): Promise<HTMLCanvasElement> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bmp =
+        file.size > 1_200_000
+          ? await createImageBitmap(file, { resizeWidth: MAX_PHOTO_EDGE, resizeQuality: 'high' }).catch(() =>
+              createImageBitmap(file)
+            )
+          : await createImageBitmap(file);
+      try {
+        return drawSourceToCanvas(bmp, bmp.width, bmp.height);
+      } finally {
+        bmp.close?.();
+      }
+    } catch {
+      // Lanjut ke fallback Image / FileReader
+    }
+  }
+
+  const blobUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImageElement(blobUrl);
+    return drawSourceToCanvas(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+  } catch {
+    const dataUrl = await readFileAsDataUrl(file);
+    const img = await loadImageElement(dataUrl);
+    return drawSourceToCanvas(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+  } finally {
+    URL.revokeObjectURL(blobUrl);
+  }
+}
+
 async function buildMiniMapCanvas(lat: number, lng: number, zoom: number = 16): Promise<HTMLCanvasElement | null> {
   const n = Math.pow(2, zoom);
   const xt = ((lng + 180) / 360) * n;
@@ -137,14 +236,22 @@ async function buildMiniMapCanvas(lat: number, lng: number, zoom: number = 16): 
         new Promise((resolve) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(done, 5000);
           img.onload = () => {
             const dx = tx * 256 - (px - half);
             const dy = ty * 256 - (py - half);
             ctx.drawImage(img, dx, dy);
             loadedCount++;
-            resolve();
+            done();
           };
-          img.onerror = () => resolve();
+          img.onerror = done;
           img.src = `/api/map-tile?z=${zoom}&x=${tx}&y=${ty}`;
         })
       );
@@ -194,12 +301,11 @@ async function buildMiniMapCanvas(lat: number, lng: number, zoom: number = 16): 
 }
 
 export default function TimestampPage() {
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
+  const [sourceCanvas, setSourceCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [imageLoading, setImageLoading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [miniMapCanvas, setMiniMapCanvas] = useState<HTMLCanvasElement | null>(null);
 
   const [nowInit] = useState(() => new Date());
@@ -225,24 +331,29 @@ export default function TimestampPage() {
   const [shareHint, setShareHint] = useState<string | null>(null);
   const [isMapPickerOpen, setIsMapPickerOpen] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    if (imageSrc) URL.revokeObjectURL(imageSrc);
-    setImageSrc(url);
-    e.target.value = '';
-  };
 
-  useEffect(() => {
-    if (!imageSrc) {
-      setLoadedImage(null);
-      return;
+    setImageLoading(true);
+    setImageError(null);
+    try {
+      const resizedCanvas = await decodePhotoToLightweightCanvas(file);
+      setSourceCanvas(resizedCanvas);
+    } catch (err: any) {
+      setSourceCanvas(null);
+      const isHeic = /heic|heif/i.test(file.type || file.name || '');
+      setImageError(
+        isHeic
+          ? 'Format foto kamera HP (HEIC) tidak didukung browser ini. Ubah pengaturan kamera ke JPEG/Kompatibel atau pilih foto lain.'
+          : err?.message || 'Foto dari kamera gagal diproses. Coba ulangi atau pilih dari Galeri.'
+      );
+    } finally {
+      setImageLoading(false);
+      inputEl.value = '';
     }
-    const img = new Image();
-    img.onload = () => setLoadedImage(img);
-    img.src = imageSrc;
-  }, [imageSrc]);
+  };
 
   // Fetch mini-map tile whenever valid coordinates exist and mini-map toggle is enabled
   useEffect(() => {
@@ -335,23 +446,17 @@ export default function TimestampPage() {
 
   const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !loadedImage) return;
+    if (!canvas || !sourceCanvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const maxEdge = 2200;
-    let targetW = loadedImage.naturalWidth || loadedImage.width;
-    let targetH = loadedImage.naturalHeight || loadedImage.height;
-    if (Math.max(targetW, targetH) > maxEdge) {
-      const ratio = maxEdge / Math.max(targetW, targetH);
-      targetW = Math.round(targetW * ratio);
-      targetH = Math.round(targetH * ratio);
-    }
+    const targetW = sourceCanvas.width;
+    const targetH = sourceCanvas.height;
 
     canvas.width = targetW;
     canvas.height = targetH;
     ctx.clearRect(0, 0, targetW, targetH);
-    ctx.drawImage(loadedImage, 0, 0, targetW, targetH);
+    ctx.drawImage(sourceCanvas, 0, 0, targetW, targetH);
 
     const minDim = Math.min(targetW, targetH);
     const margin = Math.max(18, Math.round(minDim * 0.032));
@@ -365,23 +470,20 @@ export default function TimestampPage() {
       ctx.shadowBlur = Math.max(6, Math.round(mapSize * 0.06));
       ctx.shadowOffsetY = 3;
 
-      ctx.beginPath();
-      ctx.roundRect(margin, margin, mapSize, mapSize, mapRadius);
+      drawRoundedRectPath(ctx, margin, margin, mapSize, mapSize, mapRadius);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
 
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(margin, margin, mapSize, mapSize, mapRadius);
+      drawRoundedRectPath(ctx, margin, margin, mapSize, mapSize, mapRadius);
       ctx.clip();
       ctx.drawImage(miniMapCanvas, margin, margin, mapSize, mapSize);
       ctx.restore();
 
       // Subtle white border around mini-map
-      ctx.beginPath();
-      ctx.roundRect(margin, margin, mapSize, mapSize, mapRadius);
+      drawRoundedRectPath(ctx, margin, margin, mapSize, mapSize, mapRadius);
       ctx.lineWidth = Math.max(2, Math.round(mapSize * 0.015));
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.stroke();
@@ -503,7 +605,7 @@ export default function TimestampPage() {
       });
       ctx.restore();
     }
-  }, [loadedImage, miniMapCanvas, showMiniMap, dateValue, timeValue, showSeconds, addressText, coordText, showCoords, customNote, textSize, stampStyle]);
+  }, [sourceCanvas, miniMapCanvas, showMiniMap, dateValue, timeValue, showSeconds, addressText, coordText, showCoords, customNote, textSize, stampStyle]);
 
   useEffect(() => {
     renderCanvas();
@@ -523,7 +625,10 @@ export default function TimestampPage() {
     canvas.toBlob(
       (blob) => {
         setIsExporting(false);
-        if (!blob) return;
+        if (!blob) {
+          setImageError('Gagal membuat file JPG dari preview. Coba muat ulang foto.');
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -534,7 +639,7 @@ export default function TimestampPage() {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
       'image/jpeg',
-      0.94
+      0.9
     );
   };
 
@@ -546,7 +651,10 @@ export default function TimestampPage() {
     canvas.toBlob(
       async (blob) => {
         setIsExporting(false);
-        if (!blob) return;
+        if (!blob) {
+          setImageError('Gagal menyiapkan foto untuk dibagikan.');
+          return;
+        }
         const file = new File([blob], getFileName(), { type: 'image/jpeg' });
         if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
           try {
@@ -570,7 +678,7 @@ export default function TimestampPage() {
         setShareHint('Browser desktop tidak mendukung share langsung—foto sudah otomatis diunduh agar siap dikirim ke WhatsApp.');
       },
       'image/jpeg',
-      0.94
+      0.9
     );
   };
 
@@ -602,9 +710,8 @@ export default function TimestampPage() {
               <span>1. Pilih Foto Pelanggan / Lapangan</span>
             </div>
             <div className="mobile-grid-2" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => galleryInputRef.current?.click()}
+              <label
+                htmlFor="timestamp-gallery-input"
                 style={{
                   flex: 1,
                   minWidth: '150px',
@@ -615,7 +722,8 @@ export default function TimestampPage() {
                   padding: '11px 14px',
                   fontWeight: 700,
                   fontSize: '0.85rem',
-                  cursor: 'pointer',
+                  cursor: imageLoading ? 'not-allowed' : 'pointer',
+                  opacity: imageLoading ? 0.7 : 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -624,10 +732,9 @@ export default function TimestampPage() {
               >
                 <Upload size={16} />
                 <span>Pilih dari Galeri</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
+              </label>
+              <label
+                htmlFor="timestamp-camera-input"
                 style={{
                   flex: 1,
                   minWidth: '140px',
@@ -638,7 +745,8 @@ export default function TimestampPage() {
                   padding: '11px 14px',
                   fontWeight: 600,
                   fontSize: '0.85rem',
-                  cursor: 'pointer',
+                  cursor: imageLoading ? 'not-allowed' : 'pointer',
+                  opacity: imageLoading ? 0.7 : 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -647,10 +755,23 @@ export default function TimestampPage() {
               >
                 <Camera size={16} />
                 <span>Ambil Kamera</span>
-              </button>
+              </label>
             </div>
-            <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} />
-            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFileChange} style={{ display: 'none' }} />
+            <input
+              id="timestamp-gallery-input"
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              style={{ position: 'fixed', top: '-9999px', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+            />
+            <input
+              id="timestamp-camera-input"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFileChange}
+              style={{ position: 'fixed', top: '-9999px', left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+            />
           </div>
 
           {/* Step 2: Lokasi Otomatis dari ShareLoc */}
@@ -936,7 +1057,34 @@ export default function TimestampPage() {
             </span>
           </div>
 
-          {loadedImage ? (
+          {imageError && (
+            <div style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '8px', background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C', fontSize: '0.8rem', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '1px' }} />
+              <span>{imageError}</span>
+            </div>
+          )}
+
+          {imageLoading ? (
+            <div
+              style={{
+                border: '2px dashed #CBD5E1',
+                borderRadius: '10px',
+                background: '#F8FAFC',
+                padding: '48px 20px',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <Loader2 size={28} color="#0284C7" className="animate-spin" />
+              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0F172A' }}>Memproses foto kamera...</div>
+              <div style={{ fontSize: '0.78rem', color: '#64748B', maxWidth: '260px', lineHeight: 1.45 }}>
+                Menyesuaikan resolusi foto agar ringan &amp; cepat tampil di HP Anda.
+              </div>
+            </div>
+          ) : sourceCanvas ? (
             <>
               <div style={{ background: '#0F172A', borderRadius: '10px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', maxHeight: '540px' }}>
                 <canvas
@@ -1002,8 +1150,8 @@ export default function TimestampPage() {
               </div>
             </>
           ) : (
-            <div
-              onClick={() => galleryInputRef.current?.click()}
+            <label
+              htmlFor="timestamp-gallery-input"
               style={{
                 border: '2px dashed #CBD5E1',
                 borderRadius: '10px',
@@ -1024,7 +1172,7 @@ export default function TimestampPage() {
               <div style={{ fontSize: '0.78rem', color: '#64748B', maxWidth: '260px', lineHeight: 1.45 }}>
                 Klik di sini untuk memilih foto dari galeri HP Anda atau gunakan tombol di bawah.
               </div>
-            </div>
+            </label>
           )}
         </div>
       </div>
