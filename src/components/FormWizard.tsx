@@ -1891,6 +1891,25 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleOcrUpload} disabled={isOcring} style={{ display: 'none' }} />
                     <input ref={fileInputRef} type="file" accept="image/*" onChange={handleOcrUpload} disabled={isOcring} style={{ display: 'none' }} />
                   </div>
+
+                  <div
+                    style={{
+                      width: '100%',
+                      paddingTop: '10px',
+                      borderTop: '1px solid #E2E8F0',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '7px',
+                      fontSize: '0.76rem',
+                      color: '#B45309',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+                    <span>
+                      <strong>Perhatian:</strong> Pastikan bagian <strong>NIK</strong>, <strong>Nama</strong>, dan <strong>Tanggal Lahir</strong> pada KTP terlihat jelas dan tidak rusak/terkelupas agar tidak terjadi kesalahan data.
+                    </span>
+                  </div>
                 </div>
 
             <div className="input-group">
