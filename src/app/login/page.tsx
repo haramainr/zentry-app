@@ -48,11 +48,11 @@ export default function LoginPage() {
           else if (formData.email.toLowerCase().trim() === 'leader') { role = 'Leader'; target = '/leader'; }
           else if (formData.email.toLowerCase().trim() === 'dev') { role = 'Developer'; target = '/developer'; }
           
-          document.cookie = `dummy_auth=true; path=/; max-age=86400`;
-          document.cookie = `dummy_role=${role}; path=/; max-age=86400`;
-          document.cookie = `dummy_user_id=dummy-admin-id; path=/; max-age=86400`;
-          document.cookie = `dummy_name=${encodeURIComponent(`Akun ${role} (Preview)`)}; path=/; max-age=86400`;
-          document.cookie = `dummy_email=${encodeURIComponent(`${role.toLowerCase()}@zentry.com`)}; path=/; max-age=86400`;
+          document.cookie = `dummy_auth=true; path=/`;
+          document.cookie = `dummy_role=${role}; path=/`;
+          document.cookie = `dummy_user_id=dummy-admin-id; path=/`;
+          document.cookie = `dummy_name=${encodeURIComponent(`Akun ${role} (Preview)`)}; path=/`;
+          document.cookie = `dummy_email=${encodeURIComponent(`${role.toLowerCase()}@zentry.com`)}; path=/`;
           window.location.href = target;
           return;
       }
