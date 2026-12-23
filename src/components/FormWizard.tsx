@@ -2398,6 +2398,22 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               <div className="flex items-center">
                 <input type="text" name="username" className="input-field" style={{ flex: 1 }} value={formData.username} onChange={handleChange} />
               </div>
+              <div
+                style={{
+                  marginTop: '6px',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '6px',
+                  fontSize: '0.76rem',
+                  color: '#B45309',
+                  lineHeight: 1.4,
+                }}
+              >
+                <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>
+                  Buat username yang <strong>unik</strong> (misal kombinasi nama &amp; angka acak) agar tidak terjadi revisi karena <em>username already exist</em>.
+                </span>
+              </div>
             </div>
 
             <div className="flex stack-mobile gap-md">
