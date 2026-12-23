@@ -125,7 +125,7 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
-const MAX_PHOTO_EDGE = 1440;
+const MAX_PHOTO_EDGE = 1080;
 
 function scaleToMaxEdge(width: number, height: number, maxEdge: number = MAX_PHOTO_EDGE) {
   if (Math.max(width, height) <= maxEdge) {
