@@ -692,11 +692,11 @@ export default function TimestampPage() {
   return (
     <div className="animate-fade-in" style={{ padding: 'clamp(12px, 3vw, 32px)', backgroundColor: '#F8FAFC', minHeight: '100%' }}>
       <header style={{ marginBottom: 'clamp(16px, 3vw, 24px)' }}>
-        <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.75rem)', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+        <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.65rem)', fontWeight: 700, color: '#0F172A', margin: 0 }}>
           Timestamp Foto
         </h1>
-        <p style={{ fontSize: 'clamp(0.825rem, 2.5vw, 0.95rem)', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
-          Tambahkan waktu, peta lokasi, &amp; alamat otomatis pada foto kiriman pelanggan (dari ShareLoc WA) maupun foto lapangan.
+        <p style={{ fontSize: 'clamp(0.825rem, 2.5vw, 0.9rem)', color: '#64748B', margin: '4px 0 0 0', lineHeight: 1.45 }}>
+          Tambahkan cap waktu, peta lokasi, dan alamat pada foto pelanggan atau foto lapangan.
         </p>
       </header>
 
@@ -704,10 +704,10 @@ export default function TimestampPage() {
         {/* Left Column: Controls */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
           {/* Step 1: Pilih Foto */}
-          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
             <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <ImageIcon size={16} color="#0F172A" />
-              <span>1. Pilih Foto Pelanggan / Lapangan</span>
+              <span>1. Foto</span>
             </div>
             <div className="mobile-grid-2" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <label
@@ -775,11 +775,11 @@ export default function TimestampPage() {
           </div>
 
           {/* Step 2: Lokasi Otomatis dari ShareLoc */}
-          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px', flexWrap: 'wrap' }}>
               <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MapPin size={16} color="#0284C7" />
-                <span>2. Lokasi &amp; Alamat Otomatis</span>
+                <MapPin size={16} color="#0F172A" />
+                <span>2. Lokasi &amp; Alamat</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <button
@@ -789,16 +789,15 @@ export default function TimestampPage() {
                   style={{
                     background: '#FFFFFF',
                     border: '1px solid #CBD5E1',
-                    color: '#0F172A',
+                    color: '#334155',
                     padding: '7px 12px',
                     borderRadius: '8px',
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: lookupLoading ? 'not-allowed' : 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08)',
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
@@ -808,7 +807,7 @@ export default function TimestampPage() {
                     if (!lookupLoading) e.currentTarget.style.background = '#FFFFFF';
                   }}
                 >
-                  <MapIcon size={14} color="#0284C7" />
+                  <MapIcon size={14} color="#475569" />
                   <span>Pilih di Peta</span>
                 </button>
                 <button
@@ -816,25 +815,25 @@ export default function TimestampPage() {
                   onClick={handleUseMyGps}
                   disabled={lookupLoading}
                   style={{
-                    background: lookupLoading ? '#38BDF8' : '#0284C7',
-                    border: '1px solid #0369A1',
+                    background: '#0F172A',
+                    border: '1px solid #0F172A',
                     color: '#FFFFFF',
                     padding: '7px 12px',
                     borderRadius: '8px',
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: lookupLoading ? 'not-allowed' : 'pointer',
+                    opacity: lookupLoading ? 0.7 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 2px 4px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    if (!lookupLoading) e.currentTarget.style.background = '#0369A1';
+                    if (!lookupLoading) e.currentTarget.style.background = '#1E293B';
                   }}
                   onMouseLeave={(e) => {
-                    if (!lookupLoading) e.currentTarget.style.background = '#0284C7';
+                    if (!lookupLoading) e.currentTarget.style.background = '#0F172A';
                   }}
                 >
                   <LocateFixed size={14} />
@@ -904,15 +903,15 @@ export default function TimestampPage() {
 
             <div className="input-group" style={{ marginBottom: '12px' }}>
               <label className="input-label" style={{ fontSize: '0.78rem' }}>
-                Alamat di Foto <span style={{ color: '#64748B', fontWeight: 400 }}>(otomatis terisi &amp; bisa diedit)</span>
+                Alamat di Foto <span style={{ color: '#64748B', fontWeight: 400 }}>(bisa diedit)</span>
               </label>
               <textarea
                 className="input-field"
                 rows={3}
                 value={addressText}
                 onChange={(e) => setAddressText(e.target.value)}
-                placeholder={'Contoh:\nJl. Kakatua 2 No.24, RT.004/RW.013,\nJatibening, Kec. Pd. Gede, Kota Bks,\nJawa Barat 17412'}
-                style={{ fontSize: '0.85rem', lineHeight: 1.45, resize: 'vertical' }}
+                placeholder="Contoh: Jl. Kakatua 2 No. 24, Jatibening, Kec. Pd. Gede, Kota Bekasi"
+                style={{ fontSize: '0.85rem', fontFamily: 'inherit', lineHeight: 1.45, resize: 'vertical' }}
               />
             </div>
 
@@ -970,11 +969,11 @@ export default function TimestampPage() {
           </div>
 
           {/* Step 3: Waktu & Tampilan */}
-          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Clock size={16} color="#0F172A" />
-                <span>3. Tanggal, Jam &amp; Gaya Cap</span>
+                <span>3. Waktu &amp; Gaya Cap</span>
               </div>
               <button
                 type="button"
@@ -1017,29 +1016,29 @@ export default function TimestampPage() {
             </div>
 
             <div className="input-group" style={{ marginBottom: '12px' }}>
-              <label className="input-label" style={{ fontSize: '0.76rem' }}>Catatan Tambahan / Label <span style={{ color: '#64748B', fontWeight: 400 }}>(Opsional)</span></label>
+              <label className="input-label" style={{ fontSize: '0.76rem' }}>Catatan Tambahan <span style={{ color: '#64748B', fontWeight: 400 }}>(Opsional)</span></label>
               <input
                 type="text"
                 className="input-field"
                 value={customNote}
                 onChange={(e) => setCustomNote(e.target.value)}
-                placeholder="Kosongkan agar terlihat natural"
-                style={{ fontSize: '0.84rem' }}
+                placeholder="Contoh: Depan rumah pelanggan"
+                style={{ fontSize: '0.85rem' }}
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label className="input-label" style={{ fontSize: '0.73rem' }}>Ukuran Teks</label>
-                <select className="input-field" value={textSize} onChange={(e) => setTextSize(e.target.value as StampSize)} style={{ width: '100%', fontSize: '0.8rem', padding: '7px 8px' }}>
+                <label className="input-label" style={{ fontSize: '0.76rem' }}>Ukuran Teks</label>
+                <select className="input-field" value={textSize} onChange={(e) => setTextSize(e.target.value as StampSize)} style={{ width: '100%', fontSize: '0.85rem' }}>
                   <option value="small">Kecil</option>
                   <option value="medium">Sedang</option>
                   <option value="large">Besar</option>
                 </select>
               </div>
               <div>
-                <label className="input-label" style={{ fontSize: '0.73rem' }}>Gaya Cap</label>
-                <select className="input-field" value={stampStyle} onChange={(e) => setStampStyle(e.target.value as StampStyle)} style={{ width: '100%', fontSize: '0.8rem', padding: '7px 8px' }}>
+                <label className="input-label" style={{ fontSize: '0.76rem' }}>Gaya Cap</label>
+                <select className="input-field" value={stampStyle} onChange={(e) => setStampStyle(e.target.value as StampStyle)} style={{ width: '100%', fontSize: '0.85rem' }}>
                   <option value="timemark">Lengkap (Jam Besar + Peta)</option>
                   <option value="compact">Ringkas (1 Blok)</option>
                 </select>
@@ -1048,13 +1047,10 @@ export default function TimestampPage() {
           </div>
         </div>
 
-        {/* Right Column (Top on Mobile): Live Preview & Export */}
-        <div className="timestamp-preview-card" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)', position: 'sticky', top: '20px' }}>
+        {/* Right Column (Top on Mobile): Preview & Export */}
+        <div className="timestamp-preview-card" style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '16px 18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)', position: 'sticky', top: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A' }}>Preview Hasil</span>
-            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#059669', background: '#ECFDF5', padding: '2px 8px', borderRadius: '9999px' }}>
-              Real-Time
-            </span>
           </div>
 
           {imageError && (
@@ -1169,8 +1165,8 @@ export default function TimestampPage() {
                 <ImageIcon size={24} />
               </div>
               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0F172A' }}>Belum ada foto dipilih</div>
-              <div style={{ fontSize: '0.78rem', color: '#64748B', maxWidth: '260px', lineHeight: 1.45 }}>
-                Klik di sini untuk memilih foto dari galeri HP Anda atau gunakan tombol di bawah.
+              <div style={{ fontSize: '0.78rem', color: '#64748B', maxWidth: '250px', lineHeight: 1.45 }}>
+                Klik area ini untuk memilih foto dari galeri atau gunakan tombol Ambil Kamera.
               </div>
             </label>
           )}
