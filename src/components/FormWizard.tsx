@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 import React, { useState, useRef, useEffect } from "react";
 import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, Copy, Check, Info, Loader2, AlertCircle, ChevronDown, ChevronUp, User, MapPin, Package, CheckSquare, FileCheck2 } from "lucide-react";
-import SignatureCanvas from 'react-signature-canvas';
+import SignaturePadCanvas, { normalizeSignatureSrc, readSignatureFileAsDataUrl } from '@/components/SignaturePadCanvas';
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
 import { generateWaTemplate } from "@/lib/waGenerator";
@@ -23,61 +23,34 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const [showMobileDevicesAddons, setShowMobileDevicesAddons] = useState(false);
   const [showNotesSection, setShowNotesSection] = useState(false);
   
-  const sigCanvas = useRef<SignatureCanvas>(null);
-  const ccSigCanvas = useRef<SignatureCanvas>(null);
-  const leaderSigCanvas = useRef<SignatureCanvas>(null);
-
   const sigFileInputRef = useRef<HTMLInputElement>(null);
   const leaderSigFileInputRef = useRef<HTMLInputElement>(null);
 
-  const drawUploadedSignatureToCanvas = (
-    file: File,
-    targetCanvasRef: React.RefObject<SignatureCanvas | null>,
-    onComplete: (dataUrl: string) => void
-  ) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result?.toString();
-      if (!dataUrl || !targetCanvasRef.current) return;
-      const canvas = targetCanvasRef.current.getCanvas();
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        if (!targetCanvasRef.current || !ctx) return;
-        targetCanvasRef.current.clear();
-        const pad = 8;
-        const availW = Math.max(10, canvas.width - pad * 2);
-        const availH = Math.max(10, canvas.height - pad * 2);
-        const scale = Math.min(availW / img.width, availH / img.height);
-        const drawW = img.width * scale;
-        const drawH = img.height * scale;
-        const dx = (canvas.width - drawW) / 2;
-        const dy = (canvas.height - drawH) / 2;
-        ctx.drawImage(img, dx, dy, drawW, drawH);
-        onComplete(canvas.toDataURL('image/png'));
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
-  };
-  
-  const handleSigImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSigImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      drawUploadedSignatureToCanvas(file, sigCanvas, (pngUrl) => setSignatureData(pngUrl));
+    if (!file) return;
+    try {
+      const pngUrl = await readSignatureFileAsDataUrl(file);
+      setSignatureData(pngUrl);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memuat gambar tanda tangan.');
+    } finally {
       e.target.value = '';
     }
   };
 
-  const handleLeaderSigImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLeaderSigImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      drawUploadedSignatureToCanvas(file, leaderSigCanvas, (pngUrl) => setLeaderSignatureData(pngUrl));
+    if (!file) return;
+    try {
+      const pngUrl = await readSignatureFileAsDataUrl(file);
+      setLeaderSignatureData(pngUrl);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memuat gambar tanda tangan TL.');
+    } finally {
       e.target.value = '';
     }
   };
-
-  const salesSigCanvas = useRef<SignatureCanvas>(null);
   
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
   const [isConvertingToJpg, setIsConvertingToJpg] = useState(false);
@@ -137,8 +110,9 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           const { data: sig } = await supabase.from('signatures').select('signature_url').eq('user_id', user.id).maybeSingle();
-          if (sig && sig.signature_url) {
-            setSignatureData(sig.signature_url);
+          const normalizedSig = normalizeSignatureSrc(sig?.signature_url);
+          if (normalizedSig) {
+            setSignatureData(normalizedSig);
           }
         }
       }
@@ -390,29 +364,6 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       return changed ? updated : prev;
     });
   }, []);
-
-  useEffect(() => {
-    // Restore signatures to canvas if they exist
-    if (initialData?.signature_base64 && sigCanvas.current && sigCanvas.current.isEmpty()) {
-      sigCanvas.current.fromDataURL(initialData.signature_base64);
-    }
-    if (initialData?.cc_signature_base64 && ccSigCanvas.current && ccSigCanvas.current.isEmpty()) {
-      ccSigCanvas.current.fromDataURL(initialData.cc_signature_base64);
-    }
-  }, [initialData]);
-
-  // Restore dari state saat step berpindah (mencegah ttd hilang)
-  useEffect(() => {
-    if (currentStep === 6 && signatureData && sigCanvas.current && sigCanvas.current.isEmpty()) {
-      sigCanvas.current.fromDataURL(signatureData);
-    }
-    if (currentStep === 6 && isManualTl && leaderSignatureData && leaderSigCanvas.current && leaderSigCanvas.current.isEmpty()) {
-      leaderSigCanvas.current.fromDataURL(leaderSignatureData);
-    }
-    if (currentStep === 5 && ccSignatureData && ccSigCanvas.current && ccSigCanvas.current.isEmpty()) {
-      ccSigCanvas.current.fromDataURL(ccSignatureData);
-    }
-  }, [currentStep, signatureData, leaderSignatureData, ccSignatureData, salesSignatureData, isManualTl]);
 
   const [isDrafting, setIsDrafting] = useState(false);
   const [isOcring, setIsOcring] = useState(false);
@@ -1196,38 +1147,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   };
 
   const clearSignature = () => {
-    sigCanvas.current?.clear();
     setSignatureData(null);
   };
 
   const clearCCSignature = () => {
-    ccSigCanvas.current?.clear();
     setCcSignatureData(null);
   };
 
-  // Callback setiap kali coretan CC selesai
-  const onCCSigEnd = () => {
-    if (ccSigCanvas.current && !ccSigCanvas.current.isEmpty()) {
-      setCcSignatureData(ccSigCanvas.current.toDataURL());
-    }
-  };
-
-  // Callback setiap kali coretan TTD Utama selesai
-  const onSigEnd = () => {
-    if (sigCanvas.current && !sigCanvas.current.isEmpty()) {
-      setSignatureData(sigCanvas.current.toDataURL());
-    }
-  };
-
   const clearLeaderSignature = () => {
-    leaderSigCanvas.current?.clear();
     setLeaderSignatureData(null);
-  };
-
-  const onLeaderSigEnd = () => {
-    if (leaderSigCanvas.current && !leaderSigCanvas.current.isEmpty()) {
-      setLeaderSignatureData(leaderSigCanvas.current.toDataURL());
-    }
   };
 
   const handleSaveDraft = async (isSilent: boolean | React.MouseEvent = false, isFinal: boolean = false) => {
@@ -2581,17 +2509,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   {/* TANDA TANGAN KARTU KREDIT */}
                   <div style={{ marginTop: 'var(--spacing-lg)' }}>
                     <label className="input-label">Tanda Tangan Pemegang Kartu</label>
-                    <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
-                      <SignatureCanvas 
-                        ref={ccSigCanvas}
-                        onEnd={onCCSigEnd}
-                        clearOnResize={false}
-                        minWidth={2}
-                        maxWidth={3.5}
-                        canvasProps={{
-                          className: 'signature-canvas',
-                          style: { width: '100%', height: '120px', cursor: 'crosshair', touchAction: 'none' }
-                        }} 
+                    <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+                      <SignaturePadCanvas
+                        value={ccSignatureData}
+                        onChange={setCcSignatureData}
+                        height={120}
+                        strokeWidth={2.5}
                       />
                     </div>
                     <div className="flex justify-end" style={{ marginTop: '8px' }}>
@@ -2736,20 +2659,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               </div>
 
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>Atau gambar manual di bawah ini:</div>
-              <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
-
-              <SignatureCanvas 
-                ref={sigCanvas}
-                onEnd={onSigEnd}
-                clearOnResize={false}
-                minWidth={2.5}
-                maxWidth={4}
-                canvasProps={{
-                  className: 'signature-canvas',
-                  style: { width: '100%', height: '200px', cursor: 'crosshair', touchAction: 'none' }
-                }} 
-              />
-            </div>
+              <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+                <SignaturePadCanvas
+                  value={signatureData}
+                  onChange={setSignatureData}
+                  height={200}
+                  strokeWidth={2.8}
+                />
+              </div>
             <div className="flex justify-end" style={{ marginTop: 'var(--spacing-sm)' }}>
               <button type="button" className="btn btn-secondary" onClick={clearSignature}>Hapus &amp; Ulangi</button>
             </div>
@@ -2795,17 +2712,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                 </div>
 
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: 500 }}>Atau gambar manual di bawah ini:</div>
-                <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-color)', overflow: 'hidden' }}>
-                  <SignatureCanvas
-                    ref={leaderSigCanvas}
-                    onEnd={onLeaderSigEnd}
-                    clearOnResize={false}
-                    minWidth={2.5}
-                    maxWidth={4}
-                    canvasProps={{
-                      className: 'signature-canvas',
-                      style: { width: '100%', height: '200px', cursor: 'crosshair', touchAction: 'none' }
-                    }}
+                <div style={{ border: '2px dashed var(--border-color)', borderRadius: 'var(--radius-lg)', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+                  <SignaturePadCanvas
+                    value={leaderSignatureData}
+                    onChange={setLeaderSignatureData}
+                    height={200}
+                    strokeWidth={2.8}
                   />
                 </div>
                 <div className="flex justify-end" style={{ marginTop: 'var(--spacing-sm)' }}>
