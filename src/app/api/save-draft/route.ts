@@ -63,11 +63,28 @@ export async function POST(req: Request) {
 
     let result;
     if (id) {
-      // Update existing draft
+      const { data: existing } = await supabase
+        .from('submissions')
+        .select('id, is_draft')
+        .eq('id', id)
+        .eq('sales_id', user.id)
+        .maybeSingle();
+
+      if (!existing) {
+        return NextResponse.json({ error: "Data tidak ditemukan atau tidak memiliki akses." }, { status: 404 });
+      }
+
+      // Jangan kembalikan status Terkirim (is_draft = false) menjadi Draft saat revisi
+      if (existing.is_draft === false) {
+        payload.is_draft = false;
+      }
+
+      // Update existing draft / submission owned by current sales
       result = await supabase
         .from('submissions')
         .update(payload)
         .eq('id', id)
+        .eq('sales_id', user.id)
         .select('id')
         .single();
     } else {

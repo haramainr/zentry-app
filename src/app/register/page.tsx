@@ -1,18 +1,18 @@
 "use client";
 import './register.css';
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import SignatureCanvas from 'react-signature-canvas';
+import SignaturePadCanvas from '@/components/SignaturePadCanvas';
 import { createClient } from "@/lib/supabase/client";
 import { Mail, Lock, Eye, EyeOff, UserPlus, Zap, ShieldCheck, BarChart3, Cloud, User, Users, Briefcase, ChevronDown, Check } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
-  const sigCanvas = useRef<SignatureCanvas>(null);
+  const [signatureData, setSignatureData] = useState<string | null>(null);
   
   const [formData, setFormData] = useState({
     email: '',
@@ -49,7 +49,7 @@ export default function RegisterPage() {
 
     try {
       // 1. Validasi Tanda Tangan
-      if (needsSignature && sigCanvas.current?.isEmpty()) {
+      if (needsSignature && !signatureData) {
         throw new Error("Tanda Tangan wajib diisi untuk role Sales dan Leader.");
       }
 
@@ -74,8 +74,8 @@ export default function RegisterPage() {
       }
 
       // 3. Simpan Tanda Tangan jika ada (Simpan langsung Base64 ke database agar lebih aman dan cepat)
-      if (authData.user && needsSignature && sigCanvas.current) {
-        const signatureBase64 = sigCanvas.current.toDataURL(); // Ini berupa "data:image/png;base64,..."
+      if (authData.user && needsSignature && signatureData) {
+        const signatureBase64 = signatureData; // Ini berupa "data:image/png;base64,..."
         
         const { error: dbError } = await supabase.from('signatures').insert({
           user_id: authData.user.id,
@@ -290,17 +290,17 @@ export default function RegisterPage() {
                   <div className="form-group" style={{ marginTop: '8px' }}>
                     <label className="form-label">Tanda Tangan Digital (Wajib)</label>
                     <p style={{ fontSize: '11px', color: '#64748B', marginBottom: '8px' }}>Digunakan untuk generate form otomatis</p>
-                    <div style={{ border: '1.5px dashed #CBD5E1', borderRadius: '12px', backgroundColor: '#F8FAFC', overflow: 'hidden' }}>
-                      <SignatureCanvas 
-                        ref={sigCanvas}
-                        canvasProps={{
-                          className: 'signature-canvas',
-                          style: { width: '100%', height: '120px', cursor: 'crosshair', touchAction: 'none' }
-                        }} 
-                      />
+                    <div style={{ border: '1.5px dashed #CBD5E1', borderRadius: '12px', backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
+                      <SignaturePadCanvas value={signatureData} onChange={setSignatureData} height={120} strokeWidth={2.5} />
+
+
+
+
+
+
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
-                      <button type="button" onClick={() => sigCanvas.current?.clear()} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}>
+                      <button type="button" onClick={() => setSignatureData(null)} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}>
                         Bersihkan Tanda Tangan
                       </button>
                     </div>

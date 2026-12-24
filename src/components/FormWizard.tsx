@@ -123,6 +123,9 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   
   // State untuk ID draft agar auto-save tidak membuat draft baru berkali-kali
   const [draftId, setDraftId] = useState(initialData?.id || null);
+  const [isCurrentlyDraft, setIsCurrentlyDraft] = useState<boolean>(
+    initialData ? Boolean(initialData.is_draft) : true
+  );
   const currentStepRef = useRef(currentStep);
   currentStepRef.current = currentStep;
   const skipNextPopRef = useRef(false);
@@ -372,43 +375,60 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-    const compressImage = (file: File): Promise<Blob> => {
+  const compressImage = async (file: File): Promise<Blob> => {
+    const MAX_EDGE = 1200;
+
+    const toCompressedJpegBlob = (source: CanvasImageSource, rawW: number, rawH: number): Promise<Blob> => {
+      const ratio = Math.max(rawW, rawH) > MAX_EDGE ? MAX_EDGE / Math.max(rawW, rawH) : 1;
+      const width = Math.max(1, Math.round(rawW * ratio));
+      const height = Math.max(1, Math.round(rawH * ratio));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(source, 0, 0, width, height);
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Gagal mengompresi foto KTP.'));
+        }, 'image/jpeg', 0.78);
+      });
+    };
+
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp =
+          file.size > 1_200_000
+            ? await createImageBitmap(file, { resizeWidth: MAX_EDGE, resizeQuality: 'high' }).catch(() =>
+                createImageBitmap(file)
+              )
+            : await createImageBitmap(file);
+        try {
+          return await toCompressedJpegBlob(bmp, bmp.width, bmp.height);
+        } finally {
+          bmp.close?.();
+        }
+      } catch {
+        // Fallback ke Image / FileReader
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
-      img.src = objectUrl;
-      img.onload = () => {
+      img.onload = async () => {
         URL.revokeObjectURL(objectUrl);
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 1200;
-        const MAX_HEIGHT = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width = Math.round((width * MAX_HEIGHT) / height);
-            height = MAX_HEIGHT;
-          }
+        try {
+          resolve(await toCompressedJpegBlob(img, img.naturalWidth || img.width, img.naturalHeight || img.height));
+        } catch (err) {
+          reject(err);
         }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('Canvas toBlob failed'));
-        }, 'image/jpeg', 0.7);
       };
       img.onerror = (error) => {
         URL.revokeObjectURL(objectUrl);
         reject(error);
       };
+      img.src = objectUrl;
     });
   };
 
@@ -1163,9 +1183,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     
     if (!silent) setIsDrafting(true);
     try {
+      const nextIsDraft = isFinal ? false : isCurrentlyDraft;
       const payload = {
         id: draftId,
-        is_draft: !isFinal,
+        is_draft: nextIsDraft,
         nama_lengkap: formData.namaLengkap,
         tempat_lahir: formData.tempatLahir,
         tanggal_lahir: formData.tanggalLahir,
@@ -1263,6 +1284,9 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         const url = new URL(window.location.href);
         url.searchParams.set('draft_id', result.draftId);
         window.history.replaceState(window.history.state || {}, '', url);
+      }
+      if (isFinal) {
+        setIsCurrentlyDraft(false);
       }
       return resolvedId;
     } catch (e: any) {

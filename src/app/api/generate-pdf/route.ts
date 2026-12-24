@@ -620,8 +620,9 @@ export async function POST(req: NextRequest) {
     checkBox('Button29', data.paketLayanan === 'Safe');
     if (data.paketLayanan === 'Safe') fillPaketText('Text4', formatPaketText(data.paketSpec, data.area, data.promoTerm));
     
-    checkBox('Button30', data.paketLayanan === 'Pro');
-    if (data.paketLayanan === 'Pro') fillPaketText('Text5', formatPaketText(data.paketSpec, data.area, data.promoTerm));
+    const isProPackage = data.paketLayanan === 'Pro' || data.paketLayanan === 'Soho';
+    checkBox('Button30', isProPackage);
+    if (isProPackage) fillPaketText('Text5', formatPaketText(data.paketSpec, data.area, data.promoTerm));
 
     const getDynamicFontSize = (text: string) => {
       if (!text) return 7;
