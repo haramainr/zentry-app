@@ -2294,7 +2294,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   <input type="checkbox" name="addon1Check" checked={formData.addon1Check} onChange={handleChange} style={{ flexShrink: 0 }} /> 
                   <span style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>Lainnya (Custom)</span>
                 </label>
-                <input type="text" name="addon1Text" className="input-field" placeholder="Contoh: Dramaflix +50Mbps..." value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, width: '100%', fontSize: '0.85rem' }} />
+                <input type="text" name="addon1Text" className="input-field" placeholder="Add-on lain di luar paket (tidak perlu isi DramaFlix jika sudah di paket)" value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, width: '100%', fontSize: '0.85rem' }} />
               </div>
             </div>
                   </div>

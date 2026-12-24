@@ -653,18 +653,21 @@ export async function POST(req: NextRequest) {
     if (data.densTvCheck) checkBox('Button37', true);
     if (data.visionTvCheck) checkBox('Button38', true);
 
-    // Custom Add-On TV (Lainnya) -> Left Side (Button51 & Text53)
-    if (data.addon1Check || data.addon1Text) {
-      if (data.addon1Check) checkBox('Button51', true, true);
-      if (data.addon1Text) drawCustomFieldText('Text53', data.addon1Text, 3, 9, true, 0, 112);
-    }
-
     // VAS Mapping -> Right Side (3 Slots; borrow empty slot below for long text)
     let vasArray: string[] = [];
     if (data.vas && Array.isArray(data.vas)) {
       vasArray = data.vas.filter((v: string) => v && v.trim() !== '');
     } else if (typeof data.vas === 'string' && data.vas.trim() !== '') {
       vasArray = [data.vas];
+    }
+
+    // Custom Add-On TV (Lainnya) -> Left Side (Button51 & Text53)
+    // Cegah duplikasi DramaFlix jika sudah otomatis masuk dari paket ke daftar VAS
+    const hasDramaFlixInVas = vasArray.some((v) => /dramaflix/i.test(v));
+    const isDuplicateDramaFlixAddon = hasDramaFlixInVas && /dramaflix/i.test(data.addon1Text || '');
+    if (!isDuplicateDramaFlixAddon && (data.addon1Check || data.addon1Text)) {
+      if (data.addon1Check) checkBox('Button51', true, true);
+      if (data.addon1Text) drawCustomFieldText('Text53', data.addon1Text, 3, 9, true, 0, 112);
     }
 
     const splitVasLine = (text: string, maxWidth: number, fontSize: number): [string, string] | null => {
