@@ -34,20 +34,21 @@ const drawCombDigits = (
 
 const drawCheckmarkInBox = (
   page: PDFPage,
-  zapfFont: PDFFont,
   box: { x0: number; y0: number; x1: number; y1: number }
 ) => {
-  // ZapfDingbats '\u2714' matches bold filled typography cleanly when all text uses HelveticaBold
-  const glyph = '\u2714';
-  const size = 8.4;
-  const glyphW = zapfFont.widthOfTextAtSize(glyph, size);
+  // Pure vector checkmark (no OS/PDFJS font substitution differences across devices).
+  // Coordinates are in a normalized 16x16 top-left SVG space, centered cleanly in the box.
+  const svgCheckPath =
+    'M 2.4 8.6 C 2.0 8.2 2.0 7.6 2.5 7.2 C 2.9 6.8 3.6 6.9 4.0 7.3 L 6.3 10.1 L 12.1 3.3 C 12.5 2.8 13.2 2.8 13.6 3.2 C 14.0 3.6 14.0 4.2 13.6 4.7 L 7.1 12.7 C 6.7 13.2 5.9 13.2 5.5 12.7 Z';
+  const targetSize = Math.min(box.x1 - box.x0, box.y1 - box.y0) * 0.78;
+  const scale = targetSize / 16;
   const cx = (box.x0 + box.x1) / 2;
   const cy = (box.y0 + box.y1) / 2;
-  page.drawText(glyph, {
-    x: cx - glyphW / 2,
-    y: cy - size * 0.34,
-    size,
-    font: zapfFont,
+
+  page.drawSvgPath(svgCheckPath, {
+    x: cx - targetSize / 2,
+    y: cy + targetSize / 2,
+    scale,
     color: rgb(0, 0, 0),
   });
 };
@@ -119,7 +120,6 @@ export async function renderJmsPdf(
   const templateBytes = fs.readFileSync(jmsPath);
   const pdfDoc = await PDFDocument.load(templateBytes);
   const helvetica = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const zapfDingbats = await pdfDoc.embedFont(StandardFonts.ZapfDingbats);
 
   const page = pdfDoc.getPages()[0];
   const black = rgb(0, 0, 0);
@@ -187,7 +187,7 @@ export async function renderJmsPdf(
   drawCombDigits(page, '29964900', 138.02, 461.6, combStep, helvetica, 7);
 
   // --- 5. INFORMASI LAYANAN / SERVICE INFORMATION ---
-  drawCheckmarkInBox(page, zapfDingbats, { x0: 138.02, y0: 421.27, x1: 151.46, y1: 433.99 });
+  drawCheckmarkInBox(page, { x0: 138.02, y0: 421.27, x1: 151.46, y1: 433.99 });
 
   const paketLayanan = typeof data.paketLayanan === 'string' ? data.paketLayanan : '';
   const paketSpec = typeof data.paketSpec === 'string' ? data.paketSpec : '';
@@ -200,7 +200,7 @@ export async function renderJmsPdf(
   const rowTextY = isBusiness ? 387.4 : 399.4;
   const strikeY = isBusiness ? 389.6 : 401.6;
 
-  drawCheckmarkInBox(page, zapfDingbats, serviceBox);
+  drawCheckmarkInBox(page, serviceBox);
 
   if (speed.value) {
     let speedSize = 7.4;
@@ -227,7 +227,7 @@ export async function renderJmsPdf(
   }
 
   // Right side "Lainnya": ALWAYS checked + "(Router) Dari jms" in uniform clean typography
-  drawCheckmarkInBox(page, zapfDingbats, { x0: 337.99, y0: 384.43, x1: 351.43, y1: 396.19 });
+  drawCheckmarkInBox(page, { x0: 337.99, y0: 384.43, x1: 351.43, y1: 396.19 });
   page.drawText('(Router) Dari jms', {
     x: 374.5,
     y: 387.3,
