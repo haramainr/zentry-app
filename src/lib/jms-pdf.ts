@@ -164,7 +164,7 @@ export async function renderJmsPdf(
 
   // --- 2. PENANGGUNG JAWAB PERUSAHAAN (FIXED) ---
   page.drawText('DEDY ISKANDAR HANDOKO', { x: 139, y: 615.2, size: 6.7, font: helvetica, color: black });
-  page.drawText('V', { x: 213.7, y: 596.2, size: 7.2, font: helvetica, color: black });
+  drawCheckmarkInBox(page, { x0: 209.42, y0: 593.14, x1: 222.89, y1: 604.42 });
   page.drawText('CHIEF BROADBAND OFFICER', { x: 139, y: 582.3, size: 6.7, font: helvetica, color: black });
   drawCombDigits(page, '29964900', 138.02, 569.2, combStep, helvetica, 7);
 
