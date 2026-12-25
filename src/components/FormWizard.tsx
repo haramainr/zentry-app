@@ -1847,7 +1847,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const formatFreeVasLabel = (name: string) => (/\bfree\b/i.test(name) ? name : `${name} (Free)`);
 
   return (
-    <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '28px', alignItems: 'start' }}>
+    <div className="grid-mobile-1 wizard-layout-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '28px', alignItems: 'start' }}>
       
       {/* Left Column: Progress Bar + Form Card */}
       <div ref={formTopRef} style={{ minWidth: 0, scrollMarginTop: '72px' }}>
@@ -1896,7 +1896,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         </div>
 
         {/* Desktop Progress Indicator */}
-        <div className="hidden-mobile" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', overflowX: 'auto', paddingBottom: '12px', gap: '8px' }}>
+        <div className="hidden-mobile wizard-stepper-desktop" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', overflowX: 'auto', paddingBottom: '12px', gap: '8px' }}>
           {[1, 2, 3, 4, 5, 6].map((step, idx) => {
             const isActive = step === currentStep;
             const isDone = step < currentStep;
@@ -1933,7 +1933,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   </span>
                 </div>
                 {step < 6 && (
-                  <div style={{ flex: 1, minWidth: '15px', height: '2px', backgroundColor: isDone ? '#10B981' : '#E2E8F0', margin: '0 6px' }} />
+                  <div className="wizard-stepper-line" style={{ flex: 1, minWidth: '15px', height: '2px', backgroundColor: isDone ? '#10B981' : '#E2E8F0', margin: '0 6px' }} />
                 )}
               </React.Fragment>
             );
@@ -3277,7 +3277,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       </div>
 
       {/* Right Column: Live Order Summary */}
-      <div className="hidden-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'sticky', top: '24px' }}>
+      <div className="hidden-mobile wizard-summary-col" style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'sticky', top: '24px' }}>
         
         {/* RINGKASAN TAGIHAN */}
         <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '18px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}>

@@ -98,6 +98,7 @@ button {
   flex-direction: column;
   gap: var(--spacing-xs);
   margin-bottom: var(--spacing-md);
+  min-width: 0;
 }
 
 .input-label {
@@ -114,6 +115,9 @@ button {
   transition: all 0.2s ease;
   background-color: var(--surface-color);
   color: var(--text-primary);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .input-field:focus {
@@ -643,6 +647,47 @@ button {
 .zentry-ticker-wrap:hover .zentry-ticker-track,
 .zentry-ticker-wrap:active .zentry-ticker-track {
   animation-play-state: paused;
+}
+
+@media (max-width: 1180px) {
+  .wizard-layout-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+  }
+
+  .wizard-summary-col {
+    position: static !important;
+  }
+
+  .wizard-stepper-desktop {
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    row-gap: 10px !important;
+    column-gap: 16px !important;
+    overflow-x: visible !important;
+    padding-bottom: 4px !important;
+  }
+
+  .wizard-stepper-line {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .grid-mobile-1 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .form-compact-mobile .flex.stack-mobile {
+    flex-wrap: wrap !important;
+  }
+
+  .form-compact-mobile .flex.stack-mobile > * {
+    flex: 1 1 200px !important;
+    min-width: 0 !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
