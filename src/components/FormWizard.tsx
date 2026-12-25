@@ -510,6 +510,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     addon2Check: false,
     addon2Text: '',
     username: initialData?.username_zentry || '',
+    rfsDate: parsedExtras.rfsDate || '',
+    jmsPassword: parsedExtras.jmsPassword || '',
     tglPemasangan: initialData?.waktu_pemasangan === 'Secepatnya' ? 'Secepatnya' : (initialData?.tgl_pemasangan || 'Secepatnya'),
     waktuPemasangan: initialData?.waktu_pemasangan === 'Secepatnya' ? '' : (initialData?.waktu_pemasangan || ''),
     catatan: initialData?.catatan || '',
@@ -1224,6 +1226,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           salesNameManual: salesNameInput,
           waAccountNote: formData.waAccountNote,
           waAccountNoteCustom: formData.waAccountNoteCustom,
+          rfsDate: formData.rfsDate,
+          jmsPassword: formData.jmsPassword,
           ...(isManualTl ? {
             leaderNameManual: leaderNameInput,
             leader_signature_base64: leaderSignatureData,
@@ -1418,86 +1422,119 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     }
   };
 
+  const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island'];
+  const isJmsArea = JMS_AREAS.includes(formData.area);
+
   const [isGeneratingSppb, setIsGeneratingSppb] = useState(false);
   const [showSppbDropdown, setShowSppbDropdown] = useState(false);
   const sppbDropdownRef = useRef<HTMLDivElement>(null);
+
+  const [isGeneratingJms, setIsGeneratingJms] = useState(false);
+  const [showJmsDropdown, setShowJmsDropdown] = useState(false);
+  const jmsDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (sppbDropdownRef.current && !sppbDropdownRef.current.contains(e.target as Node)) {
         setShowSppbDropdown(false);
       }
+      if (jmsDropdownRef.current && !jmsDropdownRef.current.contains(e.target as Node)) {
+        setShowJmsDropdown(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleDownloadSppb = async (format: 'pdf' | 'jpg') => {
+  const downloadSupplementaryForm = async (
+    endpoint: string,
+    filePrefix: string,
+    errorLabel: string,
+    format: 'pdf' | 'jpg',
+    setBusy: (busy: boolean) => void
+  ) => {
     try {
-      setIsGeneratingSppb(true);
+      setBusy(true);
       const payload = {
         ...formData,
         signature: signatureData,
+        ...(isManualTl
+          ? {
+              leaderNameManual: leaderNameInput,
+              leaderSignatureManual: leaderSignatureData,
+            }
+          : {}),
       };
 
-      const response = await fetch('/api/generate-sppb', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) throw new Error('Gagal generate SPPB');
+      if (!response.ok) throw new Error(`Gagal generate ${errorLabel}`);
 
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
+      const customerName = formData.namaLengkap || 'Pelanggan';
 
       if (format === 'pdf') {
+        const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Form_SPPB_${formData.namaLengkap || 'Pelanggan'}.pdf`;
+        a.download = `${filePrefix}_${customerName}.pdf`;
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
       } else {
         const pdfjsLib = await import('pdfjs-dist');
         pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
-        
+
         const arrayBuffer = await blob.arrayBuffer();
         const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
-        
+
         const scale = 2;
         const viewport = page.getViewport({ scale });
-        
+
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Canvas context null');
-        
+
         canvas.height = viewport.height;
         canvas.width = viewport.width;
-        
+
         await page.render({ canvasContext: context, viewport: viewport } as any).promise;
-        
-        canvas.toBlob((blob) => {
-          if (blob) {
-            const urlJpg = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = urlJpg;
-            a.download = `Form_SPPB_${formData.namaLengkap || 'Pelanggan'}.jpg`;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(urlJpg);
-          }
-        }, 'image/jpeg', 0.9);
+
+        canvas.toBlob(
+          (jpgBlob) => {
+            if (jpgBlob) {
+              const urlJpg = window.URL.createObjectURL(jpgBlob);
+              const a = document.createElement('a');
+              a.href = urlJpg;
+              a.download = `${filePrefix}_${customerName}.jpg`;
+              document.body.appendChild(a);
+              a.click();
+              window.URL.revokeObjectURL(urlJpg);
+            }
+          },
+          'image/jpeg',
+          0.9
+        );
       }
     } catch (error: any) {
       console.error(error);
-      alert('Terjadi kesalahan saat generate SPPB.');
+      alert(`Terjadi kesalahan saat generate ${errorLabel}.`);
     } finally {
-      setIsGeneratingSppb(false);
+      setBusy(false);
     }
   };
+
+  const handleDownloadSppb = (format: 'pdf' | 'jpg') =>
+    downloadSupplementaryForm('/api/generate-sppb', 'Form_SPPB', 'SPPB', format, setIsGeneratingSppb);
+
+  const handleDownloadJms = (format: 'pdf' | 'jpg') =>
+    downloadSupplementaryForm('/api/generate-jms', 'Form_JMS', 'Form JMS', format, setIsGeneratingJms);
 
   const handleDownloadJpg = async (directUrl?: string) => {
     const urlToUse = directUrl || pdfBlobUrl;
@@ -1629,6 +1666,20 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               </button>
             </div>
           </div>
+
+          {isJmsArea && (
+            <div style={{ padding: '15px', backgroundColor: '#F0F9FF', borderRadius: '8px', border: '1px solid #BAE6FD', marginTop: '10px' }}>
+              <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#0369A1', textAlign: 'left' }}>Form JMS ({formData.area})</h4>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => handleDownloadJms('jpg')} disabled={isGeneratingJms} style={{ width: '100%', fontSize: '13px', padding: '6px' }}>
+                  {isGeneratingJms ? 'Loading...' : 'Unduh Form JMS (JPG)'}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => handleDownloadJms('pdf')} disabled={isGeneratingJms} style={{ width: '100%', fontSize: '13px', padding: '6px' }}>
+                  {isGeneratingJms ? 'Loading...' : 'Unduh Form JMS (PDF)'}
+                </button>
+              </div>
+            </div>
+          )}
 
           <a href="/sales/history" className="btn btn-outline" style={{ width: '100%', marginTop: 'var(--spacing-md)' }}>
             Kembali ke Riwayat
@@ -2379,6 +2430,45 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               </div>
             </div>
 
+            {isJmsArea && (
+              <div
+                style={{
+                  marginTop: 'var(--spacing-md)',
+                  padding: '14px 16px',
+                  borderRadius: '10px',
+                  backgroundColor: '#F0F9FF',
+                  border: '1px solid #BAE6FD',
+                }}
+              >
+                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0369A1', marginBottom: '10px' }}>
+                  Data Tambahan Form JMS ({formData.area})
+                </div>
+                <div className="flex stack-mobile gap-md">
+                  <div className="input-group" style={{ flex: 1, marginBottom: 0 }}>
+                    <label className="input-label">Tanggal RFS / Date of RFS</label>
+                    <input
+                      type="date"
+                      name="rfsDate"
+                      className="input-field"
+                      value={formData.rfsDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="input-group" style={{ flex: 1, marginBottom: 0 }}>
+                    <label className="input-label">Password (Opsional - Khusus Form JMS)</label>
+                    <input
+                      type="text"
+                      name="jmsPassword"
+                      className="input-field"
+                      value={formData.jmsPassword}
+                      onChange={handleChange}
+                      placeholder="Kosongkan jika tidak diisi"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div style={{ marginTop: 'var(--spacing-lg)' }}>
               <label className="flex items-center gap-sm cursor-pointer" style={{ marginBottom: 'var(--spacing-md)' }}>
                 <input 
@@ -2991,6 +3081,118 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     </div>
                   )}
                 </div>
+
+                {/* Form JMS Options Dropdown (Otomatis hanya untuk area PIK 1 JMS, PIK 2 JMS, Golf Island) */}
+                {isJmsArea && (
+                  <div ref={jmsDropdownRef} className="mobile-full-width" style={{ position: 'relative' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowJmsDropdown(!showJmsDropdown)}
+                      disabled={isGeneratingJms || isSubmitting || isDrafting}
+                      style={{
+                        width: '100%',
+                        background: '#F0F9FF',
+                        border: '1px solid #7DD3FC',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        fontWeight: 600,
+                        fontSize: '0.85rem',
+                        color: '#0369A1',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        transition: 'all 0.15s ease',
+                      }}
+                      title="Cetak Formulir Berlangganan PT. Jaringan Mega Sedayu (JMS)"
+                    >
+                      <FileText size={15} color="#0284C7" />
+                      <span>{isGeneratingJms ? 'Memproses...' : 'Form JMS'}</span>
+                      <span style={{ fontSize: '0.7rem', color: '#38BDF8' }}>▾</span>
+                    </button>
+
+                    {showJmsDropdown && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          bottom: 'calc(100% + 8px)',
+                          right: 0,
+                          background: '#FFFFFF',
+                          border: '1px solid #E2E8F0',
+                          borderRadius: '8px',
+                          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
+                          padding: '6px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                          minWidth: '195px',
+                          zIndex: 50,
+                        }}
+                      >
+                        <div style={{ padding: '6px 10px', fontSize: '0.7rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                          Format Form JMS
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowJmsDropdown(false);
+                            handleDownloadJms('jpg');
+                          }}
+                          disabled={isGeneratingJms}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                            borderRadius: '6px',
+                            fontSize: '0.825rem',
+                            color: '#0F172A',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            fontWeight: 500,
+                            transition: 'background-color 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                        >
+                          <FileText size={14} color="#0284C7" />
+                          <span>Unduh Form JMS (JPG)</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowJmsDropdown(false);
+                            handleDownloadJms('pdf');
+                          }}
+                          disabled={isGeneratingJms}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                            borderRadius: '6px',
+                            fontSize: '0.825rem',
+                            color: '#0F172A',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            fontWeight: 500,
+                            transition: 'background-color 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                        >
+                          <FileText size={14} color="#0284C7" />
+                          <span>Unduh Form JMS (PDF)</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Primary Action: Simpan & Generate JPG */}
                 <button 
