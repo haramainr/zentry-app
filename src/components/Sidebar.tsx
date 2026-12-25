@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, ClipboardList, MessageSquare, Crown, ChevronsLeft, ChevronsRight, Camera } from 'lucide-react';
+import { Home, FileText, History, Menu, X, Users, Download, Calendar, LayoutDashboard, BarChart3, Settings, MessageSquare, Crown, ChevronsLeft, ChevronsRight, ChevronDown, ChevronRight, Camera } from 'lucide-react';
 import LogoutButton from "@/components/LogoutButton";
 import DeveloperSidebar from "@/components/DeveloperSidebar";
 import ProfileDropdown from "@/components/ProfileDropdown";
@@ -15,7 +15,14 @@ interface Profile {
 
 type Role = 'Sales' | 'Leader' | 'Manager' | 'Developer' | 'Admin';
 
-const getMenuForRole = (role: Role) => {
+type MenuItem = {
+  name: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  children?: { name: string; href: string }[];
+};
+
+const getMenuForRole = (role: Role): MenuItem[] => {
   switch (role) {
     case 'Leader':
       return [
@@ -44,7 +51,15 @@ const getMenuForRole = (role: Role) => {
     default:
       return [
         { name: 'Dashboard', href: '/sales', icon: LayoutDashboard },
-        { name: 'Form Pendaftaran', href: '/sales/form', icon: FileText },
+        {
+          name: 'Form Pendaftaran',
+          href: '/sales/form',
+          icon: FileText,
+          children: [
+            { name: 'Regular', href: '/sales/form' },
+            { name: 'Khusus Area PIK', href: '/sales/jms' },
+          ],
+        },
         { name: 'Riwayat & Draft', href: '/sales/history', icon: History },
         { name: 'Timestamp Foto', href: '/timestamp', icon: Camera },
         { name: 'Kritik & Saran', href: '/feedback', icon: MessageSquare },
@@ -59,6 +74,7 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [formMenuOpen, setFormMenuOpen] = useState(true);
   const pathname = usePathname() || '';
   
   const menuItems = getMenuForRole(role);
@@ -202,6 +218,79 @@ export default function Sidebar({ role = 'Sales', subscriptionEndDate, profile }
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 {menuItems.map((item, index) => {
                   const IconComponent = item.icon;
+                  if (item.children && item.children.length > 0) {
+                    const hasActiveChild = item.children.some((c) => isItemActive(c.href));
+                    return (
+                      <li key={index}>
+                        <button
+                          type="button"
+                          className={`sidebar-nav-item ${isCollapsed && hasActiveChild ? 'active' : ''}`}
+                          onClick={() => {
+                            if (isCollapsed) {
+                              setCollapsed(false);
+                              setFormMenuOpen(true);
+                            } else {
+                              setFormMenuOpen((prev) => !prev);
+                            }
+                          }}
+                          style={{
+                            width: '100%',
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            justifyContent: isCollapsed ? 'center' : 'space-between',
+                            padding: isCollapsed ? '12px 0' : '10px 14px',
+                            color: hasActiveChild ? '#F8FAFC' : undefined,
+                          }}
+                          title={item.name}
+                        >
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <IconComponent size={20} style={{ minWidth: '20px' }} />
+                            {!isCollapsed && <span>{item.name}</span>}
+                          </span>
+                          {!isCollapsed && (
+                            formMenuOpen
+                              ? <ChevronDown size={16} color="#94A3B8" />
+                              : <ChevronRight size={16} color="#94A3B8" />
+                          )}
+                        </button>
+
+                        {!isCollapsed && formMenuOpen && (
+                          <ul
+                            style={{
+                              listStyle: 'none',
+                              padding: '4px 0 2px 12px',
+                              margin: '2px 0 2px 22px',
+                              borderLeft: '1px solid #1E293B',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '2px',
+                            }}
+                          >
+                            {item.children.map((sub) => {
+                              const subActive = isItemActive(sub.href);
+                              return (
+                                <li key={sub.href}>
+                                  <Link
+                                    href={sub.href}
+                                    className={`sidebar-nav-item ${subActive ? 'active' : ''}`}
+                                    onClick={() => setMobileOpen(false)}
+                                    style={{
+                                      padding: '8px 12px',
+                                      fontSize: '0.84rem',
+                                    }}
+                                  >
+                                    <span>{sub.name}</span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  }
+
                   const active = isItemActive(item.href);
                   return (
                     <li key={index}>

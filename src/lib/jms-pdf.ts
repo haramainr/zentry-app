@@ -37,9 +37,9 @@ const drawCheckmarkInBox = (
   zapfFont: PDFFont,
   box: { x0: number; y0: number; x1: number; y1: number }
 ) => {
-  // ZapfDingbats '\u2713' renders a sleek, balanced checkmark (✓) matching the form border weight
-  const glyph = '\u2713';
-  const size = 9.5;
+  // ZapfDingbats '\u2714' matches bold filled typography cleanly when all text uses HelveticaBold
+  const glyph = '\u2714';
+  const size = 8.4;
   const glyphW = zapfFont.widthOfTextAtSize(glyph, size);
   const cx = (box.x0 + box.x1) / 2;
   const cy = (box.y0 + box.y1) / 2;
@@ -48,7 +48,7 @@ const drawCheckmarkInBox = (
     y: cy - size * 0.34,
     size,
     font: zapfFont,
-    color: rgb(0.06, 0.08, 0.12),
+    color: rgb(0, 0, 0),
   });
 };
 
@@ -118,11 +118,11 @@ export async function renderJmsPdf(
 
   const templateBytes = fs.readFileSync(jmsPath);
   const pdfDoc = await PDFDocument.load(templateBytes);
-  const helvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const helvetica = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const zapfDingbats = await pdfDoc.embedFont(StandardFonts.ZapfDingbats);
 
   const page = pdfDoc.getPages()[0];
-  const black = rgb(0.05, 0.05, 0.05);
+  const black = rgb(0, 0, 0);
 
   // --- 1. INFORMASI PERUSAHAAN (FIXED - PT. CYBERINDO ADITAMA) ---
   page.drawText('PT. CYBERINDO ADITAMA', { x: 139, y: 705.2, size: 6.7, font: helvetica, color: black });
@@ -221,7 +221,7 @@ export async function renderJmsPdf(
     page.drawLine({
       start: { x: strikeRange.x0, y: strikeY },
       end: { x: strikeRange.x1, y: strikeY },
-      thickness: 0.7,
+      thickness: 0.9,
       color: black,
     });
   }
@@ -351,7 +351,7 @@ export async function renderJmsPdf(
   }
 
   const cleanLeaderName = sanitizePdfText(leaderFullName.trim());
-  const footerTextSize = 5.8;
+  const footerTextSize = 6.2;
   const footerValueX = 323.5;
 
   if (cleanLeaderName) {

@@ -23,16 +23,15 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
-  ArrowUpRight,
   Calendar,
   Users,
   FileEdit,
   Wallet,
-  Layers,
   FilePlus2,
   Camera,
   History,
-  BookOpen,
+  MapPin,
+  CheckCircle2,
 } from "lucide-react";
 import GlobalFilter from './GlobalFilter';
 
@@ -201,6 +200,32 @@ export default function SalesDashboardClient({
   const sentSubmissions = filteredSubmissions.filter(s => !s.is_draft);
   const draftSubmissions = filteredSubmissions.filter(s => s.is_draft);
 
+  const getStatusMeta = (sub: any) => {
+    if (sub.is_draft) {
+      return { label: 'Draft', bg: '#FEF3C7', color: '#B45309' };
+    }
+    const raw = (sub.status_pemasangan || 'Pending').toLowerCase();
+    if (raw === 'terlaksana' || raw === 'aktif' || raw === 'gol') {
+      return { label: sub.status_pemasangan || 'Terlaksana', bg: '#DCFCE7', color: '#15803D' };
+    }
+    if (raw === 'batal' || raw === 'cancel' || raw === 'reject') {
+      return { label: sub.status_pemasangan || 'Batal', bg: '#FEE2E2', color: '#B91C1C' };
+    }
+    return { label: 'Pending', bg: '#F1F5F9', color: '#334155' };
+  };
+
+  const completedCount = useMemo(
+    () => sentSubmissions.filter(s => ['terlaksana', 'aktif', 'gol'].includes((s.status_pemasangan || '').toLowerCase())).length,
+    [sentSubmissions]
+  );
+  const pendingCount = useMemo(
+    () => sentSubmissions.filter(s => {
+      const st = (s.status_pemasangan || 'pending').toLowerCase();
+      return st !== 'terlaksana' && st !== 'aktif' && st !== 'gol' && st !== 'batal' && st !== 'cancel' && st !== 'reject';
+    }).length,
+    [sentSubmissions]
+  );
+
   const allTimeSentCount = useMemo(
     () => submissions.filter(s => !s.is_draft).length,
     [submissions]
@@ -209,6 +234,14 @@ export default function SalesDashboardClient({
     () => submissions.filter(s => !s.is_draft && toLocalDateStr(new Date(s.created_at)) === todayStr).length,
     [submissions, todayStr]
   );
+
+  const tickerItems = useMemo(() => [
+    `Hari ini: ${todaySentCount} terkirim · Periode ini: ${sentSubmissions.length} terkirim (${completedCount} terlaksana, ${pendingCount} pending), ${draftSubmissions.length} draft`,
+    `Area PIK 1 JMS, PIK 2 JMS, dan Golf Island menggunakan menu Khusus Area PIK`,
+    `Pastikan NIK 16 digit, nama lengkap, dan tanggal lahir sesuai e-KTP`,
+    `Gunakan username unik agar tidak terkendala revisi`,
+    `Sertakan Timestamp Foto untuk kelengkapan bukti lokasi pemasangan`,
+  ], [todaySentCount, sentSubmissions.length, completedCount, pendingCount, draftSubmissions.length]);
 
   const totalRevenue = sentSubmissions.reduce((sum, current) => sum + Number(current.biaya_total || 0), 0);
   const avgRevenue = sentSubmissions.length > 0 ? Math.round(totalRevenue / sentSubmissions.length) : 0;
@@ -324,6 +357,136 @@ export default function SalesDashboardClient({
 
   return (
     <>
+      {/* Running Text Ticker */}
+      <div
+        className="zentry-ticker-wrap"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          height: '34px',
+          backgroundColor: '#F8FAFC',
+          borderRadius: '8px',
+          overflow: 'hidden',
+          marginBottom: '14px',
+          border: '1px solid #E2E8F0',
+        }}
+        title="Arahkan kursor atau tahan untuk menjeda"
+      >
+        <div
+          style={{
+            flexShrink: 0,
+            height: '100%',
+            padding: '0 12px',
+            backgroundColor: '#F1F5F9',
+            borderRight: '1px solid #E2E8F0',
+            display: 'flex',
+            alignItems: 'center',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            color: '#334155',
+          }}
+        >
+          Info
+        </div>
+        <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+          <div className="zentry-ticker-track">
+            {[...tickerItems, ...tickerItems].map((text, idx) => (
+              <span
+                key={idx}
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: 500,
+                  color: '#475569',
+                  paddingRight: '28px',
+                }}
+              >
+                {text}
+                <span style={{ color: '#CBD5E1', marginLeft: '28px' }}>|</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile-First 2x2 Quick Actions (Memudahkan Sales di HP tanpa scroll jauh) */}
+      <div className="hidden-desktop mobile-grid-2" style={{ gap: '8px', marginBottom: '14px' }}>
+        <Link
+          href="/sales/form"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '11px 12px',
+            borderRadius: '9px',
+            backgroundColor: '#0F172A',
+            color: '#FFFFFF',
+            textDecoration: 'none',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+          }}
+        >
+          <FilePlus2 size={16} color="#FFFFFF" style={{ flexShrink: 0 }} />
+          <span style={{ lineHeight: 1.2 }}>Form Regular</span>
+        </Link>
+        <Link
+          href="/sales/jms"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '11px 12px',
+            borderRadius: '9px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #CBD5E1',
+            color: '#0F172A',
+            textDecoration: 'none',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+          }}
+        >
+          <MapPin size={16} color="#0F172A" style={{ flexShrink: 0 }} />
+          <span style={{ lineHeight: 1.2 }}>Khusus Area PIK</span>
+        </Link>
+        <Link
+          href="/timestamp"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '10px 12px',
+            borderRadius: '9px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            color: '#334155',
+            textDecoration: 'none',
+            fontWeight: 600,
+            fontSize: '0.78rem',
+          }}
+        >
+          <Camera size={15} color="#475569" style={{ flexShrink: 0 }} />
+          <span>Timestamp Foto</span>
+        </Link>
+        <Link
+          href="/sales/history"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '10px 12px',
+            borderRadius: '9px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            color: '#334155',
+            textDecoration: 'none',
+            fontWeight: 600,
+            fontSize: '0.78rem',
+          }}
+        >
+          <History size={15} color="#475569" style={{ flexShrink: 0 }} />
+          <span>Riwayat &amp; Draft</span>
+        </Link>
+      </div>
+
       {/* Toolbar: Quick Date Presets + Expandable Advanced Filter + Export */}
       <div style={{
         display: 'flex',
@@ -412,73 +575,74 @@ export default function SalesDashboardClient({
 
       {/* 4-Card KPI Summary Strip (2x2 on mobile, 4-col on desktop) */}
       <div className="mobile-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '18px' }}>
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0F172A', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
               Terkirim
             </span>
-            <Users size={14} color="#475569" />
+            <Users size={14} color="#94A3B8" />
           </div>
-          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.55rem)', fontWeight: 700, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
             {sentSubmissions.length}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px', display: 'flex', justifyContent: 'space-between', gap: '4px', flexWrap: 'wrap' }}>
+          <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '6px', display: 'flex', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
             <span>Hari ini: <strong style={{ color: '#0F172A' }}>{todaySentCount}</strong></span>
-            <Link href="/sales/history" style={{ color: '#0284C7', fontWeight: 600, textDecoration: 'none' }}>Riwayat →</Link>
+            <Link href="/sales/history" style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}>Lihat riwayat</Link>
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #D97706', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
               Draft
             </span>
-            <FileEdit size={14} color="#D97706" />
+            <FileEdit size={14} color="#94A3B8" />
           </div>
-          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: draftSubmissions.length > 0 ? '#B45309' : '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.55rem)', fontWeight: 700, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
             {draftSubmissions.length}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '6px' }}>
             {draftSubmissions.length > 0 ? (
               <Link
                 href={draftSubmissions[0]?.id ? `/sales/form?draft_id=${draftSubmissions[0].id}` : '/sales/history'}
-                style={{ color: '#D97706', fontWeight: 600, textDecoration: 'none' }}
+                style={{ color: '#334155', fontWeight: 600, textDecoration: 'none' }}
               >
-                Lanjutkan →
+                Lanjutkan draft
               </Link>
             ) : (
-              <span>Semua final</span>
+              <span>Tidak ada draft</span>
             )}
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #059669', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
               Nilai Transaksi
             </span>
-            <Wallet size={14} color="#059669" />
+            <Wallet size={14} color="#94A3B8" />
           </div>
-          <div style={{ fontSize: 'clamp(1.05rem, 3.6vw, 1.45rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', wordBreak: 'break-word' }}>
+          <div style={{ fontSize: 'clamp(1.05rem, 3.6vw, 1.45rem)', fontWeight: 700, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', wordBreak: 'break-word' }}>
             {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(totalRevenue)}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px', wordBreak: 'break-word' }}>
-            Rata2: <strong style={{ color: '#0F172A' }}>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(avgRevenue)}</strong>
+          <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '6px', wordBreak: 'break-word' }}>
+            Rata-rata: <strong style={{ color: '#0F172A' }}>{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(avgRevenue)}</strong>
           </div>
         </div>
 
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '3px solid #0284C7', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', minWidth: 0 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', padding: 'clamp(12px, 2.5vw, 16px)', minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '4px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-              Total Semua
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B' }}>
+              Status Pemasangan
             </span>
-            <Layers size={14} color="#0284C7" />
+            <CheckCircle2 size={14} color="#94A3B8" />
           </div>
-          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 800, color: '#0F172A', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
-            {allTimeSentCount}
+          <div style={{ fontSize: 'clamp(1.25rem, 4vw, 1.55rem)', fontWeight: 700, color: '#0F172A', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+            {completedCount}
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '6px' }}>
-            Tercatat di akun
+          <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '6px', display: 'flex', justifyContent: 'space-between', gap: '6px', flexWrap: 'wrap' }}>
+            <span>Terlaksana</span>
+            <span>Pending: <strong style={{ color: '#0F172A' }}>{pendingCount}</strong></span>
           </div>
         </div>
       </div>
@@ -526,8 +690,8 @@ export default function SalesDashboardClient({
 
           <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {filteredSubmissions.length === 0 ? (
-              <div style={{ height: '190px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', fontSize: '0.84rem' }}>
-                Belum ada data paket pada periode ini.
+              <div style={{ height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', fontSize: '0.82rem' }}>
+                Belum ada data pada periode ini
               </div>
             ) : isLineChart ? (
               <div style={{ height: '210px', width: '100%', minWidth: 0 }}>
@@ -621,10 +785,8 @@ export default function SalesDashboardClient({
         </div>
       </div>
 
-      {/* Row 3: Operational Table of Recent Submissions + Sales Tool Shortcuts */}
-      <div className="grid-mobile-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.55fr) minmax(0, 0.85fr)', gap: '16px', alignItems: 'start' }}>
-        {/* Recent Submissions Table */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', overflow: 'hidden' }}>
+      {/* Row 3: Recent Submissions Table (Full-width cleanly without duplicate shortcut list) */}
+      <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#0F172A' }}>
               Daftar Pendaftaran Terbaru
@@ -632,17 +794,13 @@ export default function SalesDashboardClient({
             <Link
               href="/sales/history"
               style={{
-                color: '#0284C7',
+                color: '#334155',
                 fontSize: '0.78rem',
                 fontWeight: 600,
                 textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '3px',
               }}
             >
-              <span>Kelola Semua</span>
-              <ArrowUpRight size={14} />
+              Lihat semua
             </Link>
           </div>
 
@@ -680,19 +838,24 @@ export default function SalesDashboardClient({
                           {formatRowDateTime(sub.created_at)}
                         </td>
                         <td style={{ padding: '11px 12px' }}>
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: '4px',
-                              backgroundColor: sub.is_draft ? '#FEF3C7' : '#DCFCE7',
-                              color: sub.is_draft ? '#B45309' : '#15803D',
-                            }}
-                          >
-                            {sub.is_draft ? 'Draft' : 'Terkirim'}
-                          </span>
+                          {(() => {
+                            const badge = getStatusMeta(sub);
+                            return (
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  backgroundColor: badge.bg,
+                                  color: badge.color,
+                                }}
+                              >
+                                {badge.label}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td style={{ padding: '11px 16px', fontSize: '0.82rem', fontWeight: 700, color: '#0F172A', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                           {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(sub.biaya_total || 0))}
@@ -721,19 +884,24 @@ export default function SalesDashboardClient({
                       <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#0F172A', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {sub.nama_lengkap || 'Tanpa Nama'}
                       </span>
-                      <span
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '2px 7px',
-                          borderRadius: '4px',
-                          flexShrink: 0,
-                          backgroundColor: sub.is_draft ? '#FEF3C7' : '#DCFCE7',
-                          color: sub.is_draft ? '#B45309' : '#15803D',
-                        }}
-                      >
-                        {sub.is_draft ? 'Draft' : 'Terkirim'}
-                      </span>
+                      {(() => {
+                        const badge = getStatusMeta(sub);
+                        return (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              padding: '2px 7px',
+                              borderRadius: '4px',
+                              flexShrink: 0,
+                              backgroundColor: badge.bg,
+                              color: badge.color,
+                            }}
+                          >
+                            {badge.label}
+                          </span>
+                        );
+                      })()}
                     </div>
                     <div style={{ fontSize: '0.76rem', color: '#475569', lineHeight: 1.35, marginBottom: '6px' }}>
                       {getFullPackageName(sub)}
@@ -749,86 +917,10 @@ export default function SalesDashboardClient({
               </div>
             </>
           ) : (
-            <div style={{ textAlign: 'center', padding: '36px 16px', color: '#94A3B8', fontSize: '0.84rem' }}>
-              Belum ada pendaftaran pada periode ini. Klik <strong>+ Pendaftaran Baru</strong> untuk memulai.
+            <div style={{ textAlign: 'center', padding: '32px 16px', color: '#94A3B8', fontSize: '0.84rem' }}>
+              Belum ada pendaftaran pada periode ini.
             </div>
           )}
-        </div>
-
-        {/* Right: Menu Akses Cepat Sales */}
-        <div style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '10px', boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-            <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#0F172A' }}>
-              Menu Kerja Sales
-            </h3>
-          </div>
-          <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {[
-              {
-                href: '/sales/form',
-                icon: FilePlus2,
-                title: 'Form Pendaftaran Baru',
-                desc: 'Input KTP, pilih paket promo, PDF & WA',
-              },
-              {
-                href: '/timestamp',
-                icon: Camera,
-                title: 'Timestamp Foto & Peta',
-                desc: 'Stamp foto rumah, GPS, dan peta mini',
-              },
-              {
-                href: '/sales/history',
-                icon: History,
-                title: 'Riwayat & Draft',
-                desc: 'Cari data pelanggan atau lanjutkan draft',
-              },
-              {
-                href: '/sales/panduan',
-                icon: BookOpen,
-                title: 'Panduan Pengisian',
-                desc: 'Alur registrasi, paket & aturan promo',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #E2E8F0',
-                    backgroundColor: '#FFFFFF',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                  }}
-                >
-                  <div style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '7px',
-                    backgroundColor: '#F1F5F9',
-                    color: '#0F172A',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}>
-                    <Icon size={17} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '0.83rem', fontWeight: 700, color: '#0F172A' }}>{item.title}</div>
-                    <div style={{ fontSize: '0.73rem', color: '#64748B', marginTop: '1px' }}>{item.desc}</div>
-                  </div>
-                  <ArrowUpRight size={15} color="#94A3B8" />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
       </div>
     </>
   );

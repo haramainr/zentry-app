@@ -626,3 +626,27 @@ button {
   animation: skeletonShimmer 1.4s ease-in-out infinite;
   border-radius: 8px;
 }
+
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.zentry-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  width: max-content;
+  animation: tickerScroll 34s linear infinite;
+}
+
+.zentry-ticker-wrap:hover .zentry-ticker-track,
+.zentry-ticker-wrap:active .zentry-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zentry-ticker-track {
+    animation: none;
+  }
+}
