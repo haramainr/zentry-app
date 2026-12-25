@@ -438,10 +438,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const handleOcrUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setIsOcring(true);
+      const allowPassport = isJmsMode || isJmsArea;
       try {
         const compressedBlob = await compressImage(e.target.files[0]);
         const apiFormData = new FormData();
         apiFormData.append('ktp', compressedBlob, 'ktp-compressed.jpg');
+        if (allowPassport) {
+          apiFormData.append('allowPassport', 'true');
+        }
 
         const response = await fetch('/api/extract-ktp', {
           method: 'POST',
@@ -451,20 +455,31 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         const ocrData = await response.json();
         
         if (response.ok && ocrData) {
+          const detectedType: 'KTP' | 'Paspor' =
+            allowPassport &&
+            (ocrData.docType === 'Paspor' || (typeof ocrData.nik === 'string' && ocrData.nik !== '' && !/^\d{16}$/.test(ocrData.nik)))
+              ? 'Paspor'
+              : 'KTP';
+
           setFormData(prev => ({
             ...prev,
+            idType: allowPassport ? detectedType : 'KTP',
             ktp: ocrData.nik || prev.ktp,
             namaLengkap: ocrData.nama || prev.namaLengkap,
             tempatLahir: ocrData.tempatLahir || prev.tempatLahir,
             tanggalLahir: ocrData.tglLahir || prev.tanggalLahir,
             jenisKelamin: ocrData.jenisKelamin || prev.jenisKelamin,
           }));
-          alert("Beberapa data berhasil diisi dari KTP. Silakan periksa kembali ketepatannya.");
+          alert(
+            detectedType === 'Paspor'
+              ? "Beberapa data berhasil diisi dari Paspor. Silakan periksa kembali ketepatannya."
+              : "Beberapa data berhasil diisi dari KTP. Silakan periksa kembali ketepatannya."
+          );
         } else {
-          alert(ocrData.error || "Gagal membaca KTP. Silakan isi manual.");
+          alert(ocrData.error || (allowPassport ? "Gagal membaca identitas. Silakan isi manual." : "Gagal membaca KTP. Silakan isi manual."));
         }
       } catch (err) {
-        alert("Error memindai KTP.");
+        alert(allowPassport ? "Error memindai dokumen identitas." : "Error memindai KTP.");
       } finally {
         setIsOcring(false);
         // Reset file input so user can select the same file again if needed
@@ -483,10 +498,17 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     ? parsedVas
     : (JMS_AREAS.includes(initialArea) ? ['Dens Go Premium (Free)', 'Drama Hits (Free)'] : []);
 
+  const initialIdType: 'KTP' | 'Paspor' =
+    parsedExtras.idType === 'Paspor' ||
+    ((isJmsMode || JMS_AREAS.includes(initialArea)) && initialData?.ktp && !/^\d{16}$/.test(initialData.ktp))
+      ? 'Paspor'
+      : 'KTP';
+
   const [formData, setFormData] = useState({
     namaLengkap: initialData?.nama_lengkap || '',
     tempatLahir: initialData?.tempat_lahir || '',
     tanggalLahir: initialData?.tanggal_lahir || '',
+    idType: initialIdType,
     ktp: initialData?.ktp || '',
     jenisKelamin: initialData?.jenis_kelamin || '',
     telpSelular: initialData?.telp_selular || '',
@@ -983,6 +1005,18 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     setFormData(prev => ({ ...prev, [name]: numericValue }));
   };
 
+  const handleIdNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setFormData(prev => {
+      if (prev.idType === 'Paspor') {
+        const cleanPassport = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+        return { ...prev, ktp: cleanPassport };
+      }
+      const cleanKtp = value.replace(/[^0-9]/g, '').slice(0, 16);
+      return { ...prev, ktp: cleanKtp };
+    });
+  };
+
   useEffect(() => {
     const hargaPaket = Number(formData.biayaPaket) || 0;
     const hargaVas = Number(formData.biayaServices) || 0;
@@ -1109,7 +1143,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           failValidation("Jenis Kelamin wajib dipilih.", "jenisKelamin");
           return;
         }
-        if (!formData.ktp || formData.ktp.length !== 16) {
+        if ((isJmsMode || isJmsArea) && formData.idType === 'Paspor') {
+          if (!formData.ktp || formData.ktp.trim().length < 5) {
+            failValidation("Nomor Paspor wajib diisi (minimal 5 karakter).", "ktp");
+            return;
+          }
+        } else if (!formData.ktp || formData.ktp.length !== 16) {
           failValidation("Nomor Identitas (KTP) harus diisi dan berjumlah tepat 16 digit angka.", "ktp");
           return;
         }
@@ -1239,6 +1278,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           salesNameManual: salesNameInput,
           waAccountNote: formData.waAccountNote,
           waAccountNoteCustom: formData.waAccountNoteCustom,
+          idType: formData.idType,
           rfsDate: formData.rfsDate,
           jmsPassword: formData.jmsPassword,
           ...(isManualTl ? {
@@ -1982,10 +2022,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     </div>
                     <div>
                       <div style={{ fontWeight: 600, color: '#0F172A', fontSize: '0.86rem' }}>
-                        Isi Otomatis dari e-KTP
+                        {(isJmsMode || isJmsArea) ? 'Isi Otomatis dari e-KTP / Paspor' : 'Isi Otomatis dari e-KTP'}
                       </div>
                       <div className="hidden-mobile" style={{ fontSize: '0.76rem', color: '#64748B', marginTop: '1px' }}>
-                        Upload foto KTP untuk mengisi NIK, nama, dan TTL otomatis.
+                        {(isJmsMode || isJmsArea)
+                          ? 'Upload foto KTP atau Paspor untuk mengisi nomor identitas, nama, dan TTL otomatis.'
+                          : 'Upload foto KTP untuk mengisi NIK, nama, dan TTL otomatis.'}
                       </div>
                     </div>
                   </div>
@@ -2062,7 +2104,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   >
                     <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
                     <span>
-                      <strong>Perhatian:</strong> Pastikan bagian <strong>NIK</strong>, <strong>Nama</strong>, dan <strong>Tanggal Lahir</strong> pada KTP terlihat jelas dan tidak rusak/terkelupas agar tidak terjadi kesalahan data.
+                      {(isJmsMode || isJmsArea) ? (
+                        <>
+                          <strong>Perhatian:</strong> Pastikan bagian <strong>Nomor Identitas (NIK/Paspor)</strong>, <strong>Nama</strong>, dan <strong>Tanggal Lahir</strong> terlihat jelas agar tidak terjadi kesalahan data.
+                        </>
+                      ) : (
+                        <>
+                          <strong>Perhatian:</strong> Pastikan bagian <strong>NIK</strong>, <strong>Nama</strong>, dan <strong>Tanggal Lahir</strong> pada KTP terlihat jelas dan tidak rusak/terkelupas agar tidak terjadi kesalahan data.
+                        </>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -2085,10 +2135,60 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
 
             <div className="flex stack-mobile gap-md">
               <div className="input-group" style={{ flex: 2 }}>
-                <label className="input-label">Nomor Identitas (KTP) <span style={{color: 'red'}}>*</span></label>
-                <input type="text" inputMode="numeric" name="ktp" className="input-field" maxLength={16} value={formData.ktp} onChange={handleNumberChange} placeholder="Harus 16 Digit Angka" />
-                {formData.ktp.length > 0 && formData.ktp.length !== 16 && (
-                  <span style={{ color: 'red', fontSize: '12px' }}>KTP harus 16 digit angka ({formData.ktp.length}/16)</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                  <label className="input-label" style={{ margin: 0 }}>
+                    {(isJmsMode || isJmsArea) && formData.idType === 'Paspor' ? 'Nomor Paspor' : 'Nomor Identitas (KTP)'} <span style={{color: 'red'}}>*</span>
+                  </label>
+                  {(isJmsMode || isJmsArea) && (
+                    <div style={{ display: 'inline-flex', border: '1px solid #CBD5E1', borderRadius: '6px', overflow: 'hidden', backgroundColor: '#F8FAFC' }}>
+                      {(['KTP', 'Paspor'] as const).map((typeOpt) => {
+                        const active = formData.idType === typeOpt;
+                        return (
+                          <button
+                            key={typeOpt}
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({
+                                ...prev,
+                                idType: typeOpt,
+                                ktp: typeOpt === 'KTP' ? prev.ktp.replace(/[^0-9]/g, '').slice(0, 16) : prev.ktp,
+                              }));
+                            }}
+                            style={{
+                              padding: '3px 10px',
+                              fontSize: '0.73rem',
+                              fontWeight: 600,
+                              border: 'none',
+                              cursor: 'pointer',
+                              backgroundColor: active ? '#0F172A' : 'transparent',
+                              color: active ? '#FFFFFF' : '#475569',
+                            }}
+                          >
+                            {typeOpt === 'KTP' ? 'e-KTP' : 'Paspor'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  inputMode={(isJmsMode || isJmsArea) && formData.idType === 'Paspor' ? 'text' : 'numeric'}
+                  name="ktp"
+                  className="input-field"
+                  maxLength={(isJmsMode || isJmsArea) && formData.idType === 'Paspor' ? 20 : 16}
+                  value={formData.ktp}
+                  onChange={(isJmsMode || isJmsArea) ? handleIdNumberChange : handleNumberChange}
+                  placeholder={(isJmsMode || isJmsArea) && formData.idType === 'Paspor' ? 'Nomor paspor (contoh: X1234567)' : 'Harus 16 Digit Angka'}
+                />
+                {(isJmsMode || isJmsArea) && formData.idType === 'Paspor' ? (
+                  formData.ktp.length > 0 && formData.ktp.length < 5 && (
+                    <span style={{ color: 'red', fontSize: '12px' }}>Nomor paspor minimal 5 karakter</span>
+                  )
+                ) : (
+                  formData.ktp.length > 0 && formData.ktp.length !== 16 && (
+                    <span style={{ color: 'red', fontSize: '12px' }}>KTP harus 16 digit angka ({formData.ktp.length}/16)</span>
+                  )
                 )}
               </div>
               <div className="input-group" style={{ flex: 1 }}>
@@ -3432,10 +3532,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
 
             <div>
               <h3 style={{ margin: '0 0 4px 0', fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
-                Memproses e-KTP
+                {(isJmsMode || isJmsArea) ? 'Memproses Dokumen Identitas' : 'Memproses e-KTP'}
               </h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748B', lineHeight: 1.45 }}>
-                Membaca NIK, nama, dan tanggal lahir...
+                {(isJmsMode || isJmsArea)
+                  ? 'Membaca nomor identitas, nama, dan tanggal lahir...'
+                  : 'Membaca NIK, nama, dan tanggal lahir...'}
               </p>
             </div>
           </div>

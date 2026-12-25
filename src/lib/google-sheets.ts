@@ -55,7 +55,7 @@ export async function syncGenerateToGoogleSheet(input: GenerateSheetInput): Prom
     namaLengkap: (input.namaLengkap || "").trim() || "-",
     username: (input.username || "").trim() || "-",
     service: formatService(input.paketLayanan, input.paketSpec),
-    nik: (input.ktp || "").replace(/[^0-9]/g, "") || (input.ktp || "").trim() || "-",
+    nik: (input.ktp || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || (input.ktp || "").trim() || "-",
     tanggalLahir: formatBirthDate(input.tanggalLahir),
     alamat: formatCleanAddress(input.alamat),
     noHp: formatPhoneTo62(input.telpSelular),

@@ -504,7 +504,7 @@ export async function POST(req: NextRequest) {
     checkBox('Button5', data.jenisKelamin === 'Pria');
     checkBox('Button6', data.jenisKelamin === 'Wanita');
 
-    fillCombText('Text9', data.ktp ? data.ktp.replace(/[^0-9]/g, '') : '', 20); // Kotak identitas di form ada 20
+    fillCombText('Text9', data.ktp ? data.ktp.toUpperCase().replace(/[^A-Z0-9]/g, '') : '', 20); // Kotak identitas di form ada 20 (mendukung NIK & Paspor)
     fillCombText('Text10', data.telpSelular ? data.telpSelular.replace(/[^0-9]/g, '') : '', 13);
     
     try {

@@ -40,7 +40,7 @@ export const generateWaTemplate = (formData: any) => {
   return `Format Pendaftaran
 
 Nama : ${formattedNama}
-NIK : ${formData.ktp || ''}
+${formData.idType === 'Paspor' ? 'Paspor' : 'NIK'} : ${formData.ktp || ''}
 Tgl Lahir : ${tglLahirFormatted}
 Telp 1 : ${telp1Formatted}
 Telp 2 : ${telp2Formatted}
