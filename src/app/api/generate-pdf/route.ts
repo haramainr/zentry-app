@@ -775,18 +775,48 @@ export async function POST(req: NextRequest) {
     fillCombText('Text17', data.username, 14, 10, false, 157.5);
     if (data.tglPemasangan === 'Secepatnya') {
       try {
-        const field21 = form.getTextField('Text21');
-        const widgets = field21.acroField.getWidgets();
-        if (widgets.length > 0) {
-          const rect = widgets[0].getRectangle();
+        // Ubah grid Hari-day (9 kotak -> 10 kotak bersih) agar 'Secepatnya' masuk 1 huruf per kotak
+        const gridX0 = 327.58;
+        const gridX1 = 429.62;
+        const gridY0 = 155.66;
+        const gridH = 14.18;
+        const boxCount = 10;
+        const boxW = (gridX1 - gridX0) / boxCount;
+        const gridStroke = rgb(0.14, 0.12, 0.13);
 
-          firstPage.drawText('Secepatnya', {
-              x: rect.x + 8,
-              y: rect.y + 4,
-              size: 11,
-            font: helveticaBoldFont,
+        firstPage.drawRectangle({
+          x: 327.0,
+          y: 155.0,
+          width: 103.3,
+          height: 15.6,
+          color: rgb(1, 1, 1),
+        });
+
+        firstPage.drawLine({ start: { x: gridX0, y: gridY0 }, end: { x: gridX1, y: gridY0 }, thickness: 0.45, color: gridStroke });
+        firstPage.drawLine({ start: { x: gridX0, y: gridY0 + gridH }, end: { x: gridX1, y: gridY0 + gridH }, thickness: 0.45, color: gridStroke });
+        for (let i = 0; i <= boxCount; i++) {
+          const lineX = gridX0 + i * boxW;
+          firstPage.drawLine({
+            start: { x: lineX, y: gridY0 },
+            end: { x: lineX, y: gridY0 + gridH },
+            thickness: 0.45,
+            color: gridStroke,
           });
         }
+
+        const secepatnyaText = 'Secepatnya';
+        const combFontSize = 9;
+        secepatnyaText.split('').forEach((ch, idx) => {
+          const chW = helveticaBoldFont.widthOfTextAtSize(ch, combFontSize);
+          firstPage.drawText(ch, {
+            x: gridX0 + idx * boxW + (boxW - chW) / 2,
+            y: gridY0 + 3.8,
+            size: combFontSize,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0),
+          });
+        });
+
         form.removeField(form.getTextField('Text21'));
         form.removeField(form.getTextField('Text23'));
         form.removeField(form.getTextField('Text24'));
