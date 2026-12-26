@@ -521,10 +521,22 @@ export async function POST(req: NextRequest) {
             color: rgb(1, 1, 1),
           });
 
+          // Rapatkan posisi X tepat setelah masing-masing label (CBN Fiber / Safe / Pro)
+          const paketXMap: Record<string, number> = {
+            Text3: 62.5,
+            Text4: 74.5,
+            Text5: 72.0,
+          };
+          const paketYMap: Record<string, number> = {
+            Text3: 482.2,
+            Text4: 463.4,
+            Text5: 442.2,
+          };
+
           firstPage.drawText(value, {
-            x: rect.x + 5,
-            y: fieldName === 'Text4' ? rect.y + 2.2 : rect.y + 4.2,
-            size: 11,
+            x: paketXMap[fieldName] ?? rect.x + 2,
+            y: paketYMap[fieldName] ?? rect.y + 3.2,
+            size: 10,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
           });
@@ -560,7 +572,7 @@ export async function POST(req: NextRequest) {
         }
       } catch {}
       const textWidth = helveticaBoldFont.widthOfTextAtSize(text, 9);
-      const alignedOffset = Math.max(10, Math.min(16, Math.round(98 - textWidth)));
+      const alignedOffset = Math.max(8, Math.min(11, Math.round(98 - textWidth)));
       const yOff = fieldName === 'Text42' ? 0.8 : 2.5;
       drawCustomFieldText(fieldName, text, yOff, 9, true, alignedOffset, 98);
     };
@@ -814,6 +826,15 @@ export async function POST(req: NextRequest) {
           height: 9.5,
           color: rgb(1, 1, 1),
         });
+        firstPage.drawText(':', {
+          x: 315.0,
+          y: 90.4,
+          size: 6,
+          font: helveticaFont,
+          color: rgb(0, 0, 0),
+        });
+        notesStartX = Math.max(notesStartX, 321.0);
+        maxNotesWidth = Math.min(maxNotesWidth, width - 16 - notesStartX);
       }
 
       const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 9, maxNotesWidth);
