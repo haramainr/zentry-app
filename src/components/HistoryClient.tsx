@@ -3,15 +3,14 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
-  Clock, CheckCircle2, Search, Filter,
+  Search, Filter,
   RotateCcw, MoreVertical, ChevronLeft, ChevronRight, FolderOpen,
-  Globe, FileText, Check, Copy, ArrowUpRight, Edit,
-  SlidersHorizontal, ChevronDown, ChevronUp, Plus
+  FileText, Check, Copy, Edit,
+  SlidersHorizontal, ChevronDown, ChevronUp, Plus, Trash2
 } from "lucide-react";
 import Select from "react-select";
-import { PACKAGES_DATA } from "@/lib/packagesData";
 
-function getSalesName(sub: any): string {
+function getSalesName(sub: any): string | null {
   if (sub.sales_name_manual) return sub.sales_name_manual;
   if (sub.vas) {
     try {
@@ -21,7 +20,19 @@ function getSalesName(sub: any): string {
       // ignore invalid json
     }
   }
-  return "-";
+  return null;
+}
+
+function getFormHref(sub: any): string {
+  return `/sales/${sub.is_jms ? 'jms' : 'form'}?draft_id=${sub.id}`;
+}
+
+function getRouteInfo(sub: any): { label: string; isJms: boolean } {
+  const isJms = Boolean(sub.is_jms);
+  if (isJms) {
+    return { label: sub.area || 'Area PIK', isJms: true };
+  }
+  return { label: sub.area && sub.area !== 'Regular FS' ? sub.area : 'Regular', isJms: false };
 }
 
 function getPackageLabel(sub: any): string {
@@ -48,6 +59,15 @@ function formatSubmissionDate(dateStr: string): string {
   });
 }
 
+function getJakartaDateKey(dateStr: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(dateStr));
+}
+
 export default function HistoryClient({ initialSubmissions }: { initialSubmissions: any[] }) {
   const [submissionsData, setSubmissionsData] = useState<any[]>(initialSubmissions);
   const [searchTerm, setSearchTerm] = useState("");
@@ -66,13 +86,28 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Dropdown More Menu State
+  // Dropdown More Menu & Delete State
   const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, statusFilter, dateFilter, selectedPackages, selectedServices]);
+
+  useEffect(() => {
+    if (!activeDropdownId) return;
+    const handleClose = () => setActiveDropdownId(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveDropdownId(null);
+    };
+    window.addEventListener('click', handleClose);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('click', handleClose);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeDropdownId]);
 
   const handlePackageToggle = (pkg: 'Fiber' | 'Safe' | 'Soho') => {
     setSelectedPackages(prev => ({
@@ -91,35 +126,23 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
   };
 
   const allAvailableServices = useMemo(() => {
-    const pkgs = new Set<string>();
-
-    if (PACKAGES_DATA) {
-      Object.keys(PACKAGES_DATA).forEach(area => {
-        const areaData = PACKAGES_DATA[area];
-        let hasValidCategory = false;
-
-        if (selectedPackages.Fiber && areaData['Fiber Reguler']) hasValidCategory = true;
-        if (selectedPackages.Safe && areaData['Fiber Safe']) hasValidCategory = true;
-        if (selectedPackages.Soho && areaData['Fiber Soho']) hasValidCategory = true;
-
-        if (hasValidCategory) pkgs.add(area);
-      });
-    }
+    const promoValues = new Set<string>();
 
     submissionsData.forEach(sub => {
-      let matchCat = false;
-      if (sub.paket_layanan === 'Fiber' && selectedPackages.Fiber) matchCat = true;
-      if (sub.paket_layanan === 'Safe' && selectedPackages.Safe) matchCat = true;
-      if (sub.paket_layanan === 'Soho' && selectedPackages.Soho) matchCat = true;
+      let matchCat = true;
+      if (sub.paket_layanan === 'Fiber') matchCat = selectedPackages.Fiber;
+      else if (sub.paket_layanan === 'Safe') matchCat = selectedPackages.Safe;
+      else if (sub.paket_layanan === 'Soho') matchCat = selectedPackages.Soho;
 
       if (matchCat) {
-        let p = sub.promo || 'Lainnya';
-        if (p === 'NAB') p = 'Regular FS';
-        pkgs.add(p);
+        promoValues.add(sub.promo || 'Lainnya');
       }
     });
 
-    return Array.from(pkgs).map(p => ({ value: p, label: p }));
+    return Array.from(promoValues).map(p => ({
+      value: p,
+      label: p === 'NAB' ? 'Regular FS (NAB)' : p,
+    }));
   }, [submissionsData, selectedPackages]);
 
   const filteredSubmissions = useMemo(() => {
@@ -137,8 +160,7 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
 
       let matchDate = true;
       if (dateFilter) {
-        const subDate = new Date(sub.created_at).toISOString().split('T')[0];
-        matchDate = subDate === dateFilter;
+        matchDate = getJakartaDateKey(sub.created_at) === dateFilter;
       }
 
       let matchPackage = true;
@@ -181,6 +203,35 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const handleDeleteDraft = async (e: React.MouseEvent, sub: any) => {
+    e.stopPropagation();
+    if (!sub.is_draft || deletingId) return;
+    const label = sub.nama_lengkap || 'Tanpa Nama';
+    if (!window.confirm(`Hapus draft atas nama "${label}"? Tindakan ini tidak dapat dibatalkan.`)) {
+      return;
+    }
+
+    setDeletingId(sub.id);
+    try {
+      const res = await fetch('/api/delete-draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sub.id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        alert(json.error || 'Gagal menghapus draft.');
+        return;
+      }
+      setSubmissionsData(prev => prev.filter(item => item.id !== sub.id));
+      setActiveDropdownId(null);
+    } catch {
+      alert('Terjadi kesalahan jaringan saat menghapus draft.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="animate-fade-in" style={{ padding: 'clamp(12px, 3vw, 28px)', backgroundColor: '#F8FAFC', minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
@@ -194,24 +245,50 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
             Kelola pendaftaran pelanggan dan lanjutkan draft tersimpan.
           </p>
         </div>
-        <Link
-          href="/sales/form"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '9px 14px',
-            borderRadius: '8px',
-            backgroundColor: '#0F172A',
-            color: '#FFFFFF',
-            fontSize: '0.82rem',
-            fontWeight: 700,
-            textDecoration: 'none',
-          }}
-        >
-          <Plus size={15} />
-          <span>Pendaftaran Baru</span>
-        </Link>
+        <div className="mobile-grid-2" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <Link
+            href="/sales/form"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '9px 14px',
+              borderRadius: '8px',
+              backgroundColor: '#0F172A',
+              border: '1px solid #0F172A',
+              color: '#FFFFFF',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Plus size={15} />
+            <span>Form Regular</span>
+          </Link>
+          <Link
+            href="/sales/jms"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '9px 14px',
+              borderRadius: '8px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #CBD5E1',
+              color: '#0F172A',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Plus size={15} />
+            <span>Form Area PIK</span>
+          </Link>
+        </div>
       </header>
 
       {/* Search + Collapsible Filter Card */}
@@ -418,12 +495,13 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
       {/* Segmented Control & Result Count */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
         <div className="mobile-full-width" style={{
-          backgroundColor: '#E2E8F0',
-          padding: '4px',
-          borderRadius: '10px',
+          backgroundColor: '#F1F5F9',
+          border: '1px solid #E2E8F0',
+          padding: '3px',
+          borderRadius: '9px',
           display: 'grid',
           gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-          gap: '4px',
+          gap: '3px',
           minWidth: '280px',
         }}>
           {[
@@ -438,12 +516,13 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
                 style={{
-                  padding: '8px 10px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  backgroundColor: active ? '#0F172A' : 'transparent',
-                  color: active ? '#FFFFFF' : '#475569',
-                  fontWeight: active ? 700 : 600,
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  border: active ? '1px solid #E2E8F0' : '1px solid transparent',
+                  backgroundColor: active ? '#FFFFFF' : 'transparent',
+                  boxShadow: active ? '0 1px 2px rgba(15, 23, 42, 0.05)' : 'none',
+                  color: active ? '#0F172A' : '#64748B',
+                  fontWeight: active ? 700 : 500,
                   fontSize: '0.82rem',
                   cursor: 'pointer',
                   display: 'flex',
@@ -457,10 +536,10 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                 <span style={{
                   padding: '1px 6px',
                   borderRadius: '9999px',
-                  backgroundColor: active ? 'rgba(255, 255, 255, 0.2)' : '#CBD5E1',
-                  color: active ? '#FFFFFF' : '#1E293B',
+                  backgroundColor: active ? '#F1F5F9' : '#E2E8F0',
+                  color: active ? '#0F172A' : '#475569',
                   fontSize: '0.72rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}>
                   {tab.count}
                 </span>
@@ -482,7 +561,6 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
         boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'hidden',
       }}>
         {filteredSubmissions.length === 0 ? (
           <div style={{ padding: '48px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
@@ -515,22 +593,26 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden-mobile" style={{ overflowX: 'auto', width: '100%' }}>
+            <div className="hidden-mobile" style={{ overflowX: activeDropdownId ? 'visible' : 'auto', width: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '820px' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Tanggal</th>
+                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em', borderTopLeftRadius: '10px' }}>Tanggal</th>
                     <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Nama Pelanggan</th>
                     <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Nama Sales</th>
                     <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Paket Layanan</th>
                     <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</th>
-                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Sumber</th>
-                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'right' }}>Aksi</th>
+                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Jalur / Area</th>
+                    <th style={{ padding: '13px 16px', fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em', textAlign: 'right', borderTopRightRadius: '10px' }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {currentData.map((sub, idx) => {
                     const isDraft = sub.is_draft === true;
+                    const salesName = getSalesName(sub);
+                    const routeInfo = getRouteInfo(sub);
+                    const formHref = getFormHref(sub);
+                    const openUpward = idx >= currentData.length - 2 && currentData.length > 2;
                     return (
                       <tr
                         key={sub.id}
@@ -546,7 +628,7 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                           {sub.nama_lengkap || <span style={{ color: '#94A3B8', fontStyle: 'italic', fontWeight: 500 }}>Tanpa Nama</span>}
                         </td>
                         <td style={{ padding: '14px 16px', fontSize: '0.84rem', color: '#475569', fontWeight: 500 }}>
-                          {getSalesName(sub)}
+                          {salesName || <span style={{ color: '#94A3B8', fontStyle: 'italic', fontWeight: 400 }}>Belum diisi</span>}
                         </td>
                         <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#1E293B', fontWeight: 600 }}>
                           {getPackageLabel(sub)}
@@ -554,45 +636,42 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                         <td style={{ padding: '14px 16px' }}>
                           {isDraft ? (
                             <span style={{
-                              display: 'inline-flex', alignItems: 'center', gap: '5px',
-                              padding: '4px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700,
-                              backgroundColor: '#FEF3C7', color: '#B45309',
+                              display: 'inline-flex', alignItems: 'center', gap: '6px',
+                              padding: '3px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600,
+                              backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A',
                             }}>
-                              <Clock size={13} />
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#D97706' }} />
                               <span>Draft</span>
                             </span>
                           ) : (
                             <span style={{
-                              display: 'inline-flex', alignItems: 'center', gap: '5px',
-                              padding: '4px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700,
-                              backgroundColor: '#DCFCE7', color: '#15803D',
+                              display: 'inline-flex', alignItems: 'center', gap: '6px',
+                              padding: '3px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600,
+                              backgroundColor: '#F0FDF4', color: '#15803D', border: '1px solid #BBF7D0',
                             }}>
-                              <CheckCircle2 size={13} />
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16A34A' }} />
                               <span>Terkirim</span>
                             </span>
                           )}
                         </td>
-                        <td style={{ padding: '14px 16px', fontSize: '0.82rem', color: '#64748B' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                            <Globe size={14} color="#94A3B8" />
-                            <span>Form Online</span>
-                          </span>
+                        <td style={{ padding: '14px 16px', fontSize: '0.82rem', whiteSpace: 'nowrap', fontWeight: routeInfo.isJms ? 600 : 500, color: routeInfo.isJms ? '#1D4ED8' : '#475569' }}>
+                          {routeInfo.label}
                         </td>
                         <td style={{ padding: '14px 16px', textAlign: 'right', position: 'relative' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                             <Link
-                              href={`/sales/form?draft_id=${sub.id}`}
+                              href={formHref}
                               style={{
-                                padding: '7px 14px', borderRadius: '7px',
-                                backgroundColor: isDraft ? '#0F172A' : '#F8FAFC',
-                                border: isDraft ? '1px solid #0F172A' : '1px solid #CBD5E1',
-                                color: isDraft ? '#FFFFFF' : '#334155',
+                                padding: '6px 13px', borderRadius: '6px',
+                                backgroundColor: isDraft ? '#F1F5F9' : '#FFFFFF',
+                                border: isDraft ? '1px solid #CBD5E1' : '1px solid #E2E8F0',
+                                color: isDraft ? '#0F172A' : '#475569',
                                 fontWeight: 600, fontSize: '0.8rem',
-                                textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                textDecoration: 'none', display: 'inline-flex', alignItems: 'center',
+                                whiteSpace: 'nowrap',
                               }}
                             >
-                              <span>{isDraft ? 'Lanjutkan' : 'Lihat Detail'}</span>
-                              {isDraft && <ArrowUpRight size={14} />}
+                              {isDraft ? 'Lanjutkan' : 'Lihat Detail'}
                             </Link>
 
                             <button
@@ -613,12 +692,18 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                             </button>
 
                             {activeDropdownId === sub.id && (
-                              <div style={{
-                                position: 'absolute', right: '16px', top: '48px', zIndex: 50,
-                                backgroundColor: '#FFFFFF', borderRadius: '10px',
-                                border: '1px solid #E2E8F0', boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
-                                padding: '6px', minWidth: '185px', textAlign: 'left',
-                              }}>
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                style={{
+                                  position: 'absolute',
+                                  right: '16px',
+                                  ...(openUpward ? { bottom: '46px' } : { top: '48px' }),
+                                  zIndex: 50,
+                                  backgroundColor: '#FFFFFF', borderRadius: '10px',
+                                  border: '1px solid #E2E8F0', boxShadow: '0 10px 25px rgba(0, 0, 0, 0.12)',
+                                  padding: '6px', minWidth: '195px', textAlign: 'left',
+                                }}
+                              >
                                 <button
                                   type="button"
                                   onClick={(e) => handleCopyId(e, sub.id)}
@@ -634,7 +719,7 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                                 </button>
 
                                 <Link
-                                  href={`/sales/form?draft_id=${sub.id}`}
+                                  href={formHref}
                                   style={{
                                     width: '100%', padding: '8px 12px', borderRadius: '6px',
                                     backgroundColor: 'transparent', color: '#334155',
@@ -664,6 +749,28 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                                     <span>Lihat Bukti PDF</span>
                                   </a>
                                 )}
+
+                                {isDraft && (
+                                  <>
+                                    <div style={{ height: '1px', backgroundColor: '#F1F5F9', margin: '4px 0' }} />
+                                    <button
+                                      type="button"
+                                      disabled={deletingId === sub.id}
+                                      onClick={(e) => handleDeleteDraft(e, sub)}
+                                      style={{
+                                        width: '100%', padding: '8px 12px', borderRadius: '6px',
+                                        backgroundColor: 'transparent', border: 'none', color: '#DC2626',
+                                        fontSize: '0.82rem', fontWeight: 600,
+                                        cursor: deletingId === sub.id ? 'wait' : 'pointer',
+                                        display: 'flex', alignItems: 'center', gap: '8px',
+                                        opacity: deletingId === sub.id ? 0.6 : 1,
+                                      }}
+                                    >
+                                      <Trash2 size={15} />
+                                      <span>{deletingId === sub.id ? 'Menghapus...' : 'Hapus Draft'}</span>
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             )}
                           </div>
@@ -680,6 +787,8 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
               {currentData.map((sub, idx) => {
                 const isDraft = sub.is_draft === true;
                 const salesName = getSalesName(sub);
+                const routeInfo = getRouteInfo(sub);
+                const formHref = getFormHref(sub);
                 return (
                   <div
                     key={sub.id}
@@ -697,37 +806,41 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                         <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#0F172A', wordBreak: 'break-word' }}>
                           {sub.nama_lengkap || <span style={{ color: '#94A3B8', fontStyle: 'italic', fontWeight: 500 }}>Tanpa Nama</span>}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px' }}>
-                          {formatSubmissionDate(sub.created_at)}
+                        <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span>{formatSubmissionDate(sub.created_at)}</span>
+                          <span>&middot;</span>
+                          <span style={{ fontWeight: routeInfo.isJms ? 600 : 500, color: routeInfo.isJms ? '#1D4ED8' : '#475569' }}>
+                            {routeInfo.label}
+                          </span>
                         </div>
                       </div>
                       {isDraft ? (
                         <span style={{
-                          display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0,
-                          padding: '3px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700,
-                          backgroundColor: '#FEF3C7', color: '#B45309',
+                          display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0,
+                          padding: '3px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600,
+                          backgroundColor: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A',
                         }}>
-                          <Clock size={12} />
+                          <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#D97706' }} />
                           <span>Draft</span>
                         </span>
                       ) : (
                         <span style={{
-                          display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0,
-                          padding: '3px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700,
-                          backgroundColor: '#DCFCE7', color: '#15803D',
+                          display: 'inline-flex', alignItems: 'center', gap: '5px', flexShrink: 0,
+                          padding: '3px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600,
+                          backgroundColor: '#F0FDF4', color: '#15803D', border: '1px solid #BBF7D0',
                         }}>
-                          <CheckCircle2 size={12} />
+                          <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#16A34A' }} />
                           <span>Terkirim</span>
                         </span>
                       )}
                     </div>
 
                     {/* Middle: Package & Sales */}
-                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #F1F5F9', borderRadius: '8px', padding: '8px 10px', fontSize: '0.8rem' }}>
+                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '7px', padding: '8px 10px', fontSize: '0.8rem' }}>
                       <div style={{ fontWeight: 600, color: '#1E293B', lineHeight: 1.35 }}>
                         {getPackageLabel(sub)}
                       </div>
-                      {salesName !== '-' && (
+                      {salesName && (
                         <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '3px' }}>
                           Sales: <strong style={{ color: '#334155' }}>{salesName}</strong>
                         </div>
@@ -737,25 +850,23 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                     {/* Bottom Action Buttons */}
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                       <Link
-                        href={`/sales/form?draft_id=${sub.id}`}
+                        href={formHref}
                         style={{
                           flex: 1,
                           padding: '8px 12px',
-                          borderRadius: '7px',
-                          backgroundColor: isDraft ? '#0F172A' : '#F8FAFC',
-                          border: isDraft ? '1px solid #0F172A' : '1px solid #CBD5E1',
-                          color: isDraft ? '#FFFFFF' : '#0F172A',
-                          fontWeight: 700,
+                          borderRadius: '6px',
+                          backgroundColor: isDraft ? '#F1F5F9' : '#FFFFFF',
+                          border: isDraft ? '1px solid #CBD5E1' : '1px solid #E2E8F0',
+                          color: isDraft ? '#0F172A' : '#475569',
+                          fontWeight: 600,
                           fontSize: '0.8rem',
                           textDecoration: 'none',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          gap: '5px',
                         }}
                       >
-                        <span>{isDraft ? 'Lanjutkan Draft' : 'Lihat / Edit'}</span>
-                        <ArrowUpRight size={14} />
+                        {isDraft ? 'Lanjutkan Draft' : 'Lihat / Edit'}
                       </Link>
 
                       <button
@@ -801,6 +912,29 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
                           <FileText size={14} />
                         </a>
                       )}
+
+                      {isDraft && (
+                        <button
+                          type="button"
+                          disabled={deletingId === sub.id}
+                          onClick={(e) => handleDeleteDraft(e, sub)}
+                          title="Hapus Draft"
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: '7px',
+                            border: '1px solid #FECACA',
+                            backgroundColor: '#FEF2F2',
+                            color: '#DC2626',
+                            cursor: deletingId === sub.id ? 'wait' : 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            opacity: deletingId === sub.id ? 0.6 : 1,
+                          }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -810,6 +944,7 @@ export default function HistoryClient({ initialSubmissions }: { initialSubmissio
             {/* Pagination Footer */}
             <div style={{
               padding: '14px 16px', borderTop: '1px solid #E2E8F0', backgroundColor: '#F8FAFC',
+              borderBottomLeftRadius: '10px', borderBottomRightRadius: '10px',
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px'
             }}>
               <div style={{ fontSize: '0.82rem', color: '#64748B', fontWeight: 500 }}>

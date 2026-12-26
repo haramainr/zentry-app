@@ -24,14 +24,27 @@ export async function POST(req: NextRequest) {
       .eq('id', user.id)
       .single();
 
+    const adminAuth = getSupabaseAdmin();
+
     if (!profile || profile.role !== 'Developer') {
-      return NextResponse.json(
-        { success: false, error: 'Forbidden. Hanya Developer yang dapat menghapus riwayat.' },
-        { status: 403 }
-      );
+      const { data: existing } = await adminAuth
+        .from('submissions')
+        .select('id, sales_id, is_draft')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (!existing) {
+        return NextResponse.json({ success: false, error: 'Data tidak ditemukan.' }, { status: 404 });
+      }
+
+      if (existing.sales_id !== user.id || existing.is_draft !== true) {
+        return NextResponse.json(
+          { success: false, error: 'Forbidden. Sales hanya dapat menghapus draft milik sendiri.' },
+          { status: 403 }
+        );
+      }
     }
 
-    const adminAuth = getSupabaseAdmin();
     const { error } = await adminAuth
       .from('submissions')
       .delete()
