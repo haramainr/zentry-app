@@ -509,10 +509,22 @@ export async function POST(req: NextRequest) {
         if (widgets.length > 0 && value) {
           const rect = widgets[0].getRectangle();
 
+          // Tutup garis titik-titik bawaan PDF pada paket yang dipilih (sama seperti VAS)
+          // Text4 (CBN Fiber Safe) punya garis titik-titik sedikit di bawah rect.y, di atas disclaimer x=29..164 (y_top<=463.16)
+          const maskY = fieldName === 'Text4' ? 462.6 : rect.y + 1.0;
+          const maskH = fieldName === 'Text4' ? 6.5 : 8.5;
+          firstPage.drawRectangle({
+            x: 72.5,
+            y: maskY,
+            width: 46,
+            height: maskH,
+            color: rgb(1, 1, 1),
+          });
+
           firstPage.drawText(value, {
             x: rect.x + 5,
-            y: rect.y + 7, // Geser lebih ke atas lagi agar tidak menabrak titik-titik
-            size: 11, // Font diperbesar
+            y: fieldName === 'Text4' ? rect.y + 2.2 : rect.y + 4.2,
+            size: 11,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
           });
@@ -531,6 +543,28 @@ export async function POST(req: NextRequest) {
     checkBox('Button30', isProPackage);
     if (isProPackage) fillPaketText('Text5', formatPaketText(data.paketSpec, data.area, data.promoTerm));
 
+    const drawDeviceRow = (fieldName: string, text: string, maskStartX: number, maskWidth: number) => {
+      try {
+        const field = form.getTextField(fieldName);
+        const widgets = field.acroField.getWidgets();
+        if (widgets.length > 0) {
+          const rect = widgets[0].getRectangle();
+          // Tutup garis titik-titik pada baris perangkat yang terisi tanpa memotong label di kiri
+          firstPage.drawRectangle({
+            x: maskStartX,
+            y: rect.y - 2.6,
+            width: maskWidth,
+            height: 11.0,
+            color: rgb(1, 1, 1),
+          });
+        }
+      } catch {}
+      const textWidth = helveticaBoldFont.widthOfTextAtSize(text, 9);
+      const alignedOffset = Math.max(10, Math.min(16, Math.round(98 - textWidth)));
+      const yOff = fieldName === 'Text42' ? 0.8 : 2.5;
+      drawCustomFieldText(fieldName, text, yOff, 9, true, alignedOffset, 98);
+    };
+
     const PIK_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
     const isPikArea = PIK_AREAS.includes(data.area);
     const effectiveRouterQty = isPikArea ? (data.routerQty?.toString().trim() || '1') : data.routerQty;
@@ -539,11 +573,7 @@ export async function POST(req: NextRequest) {
     if (effectiveRouterQty || effectiveRouterText) {
       checkBox('Button31', true);
       if (effectiveRouterQty) drawCenteredText('Text46', effectiveRouterQty.toString(), 9);
-      if (effectiveRouterText) {
-        const textWidth = helveticaBoldFont.widthOfTextAtSize(effectiveRouterText, 9);
-        const routerXOffset = Math.max(0, Math.min(40, Math.round((102 - textWidth) / 2)));
-        drawCustomFieldText('Text41', effectiveRouterText, 3.5, 9, true, routerXOffset, 102);
-      }
+      if (effectiveRouterText) drawDeviceRow('Text41', effectiveRouterText, 354.0, 108);
     }
     if (data.smartboxQty || data.smartboxText) {
       checkBox('Button32', true);
@@ -552,12 +582,12 @@ export async function POST(req: NextRequest) {
         const smartboxLabel = data.smartboxText === 'DensTV'
           ? 'STB Vision+'
           : data.smartboxText.replace(' (Area JMS)', '').replace(' STB', '');
-        drawCustomFieldText('Text42', smartboxLabel, 3, 9, true, 40);
+        drawDeviceRow('Text42', smartboxLabel, 361.5, 100);
       }
     }
     if (data.customQty || data.customText) {
       checkBox('Button33', true);
-      if (data.customText) drawCustomFieldText('Text48', data.customText, 3, 9, true, 40);
+      if (data.customText) drawDeviceRow('Text48', data.customText, 312.0, 149);
     }
     
     // Paket Add-On & VAS -> 6 Slot Terurut:
@@ -775,11 +805,22 @@ export async function POST(req: NextRequest) {
         console.error("Gagal menghapus background Text8", e);
       }
 
+      if (cleanCatatan) {
+        // Tutup garis titik-titik bawaan PDF pada baris Notes agar tulisan promo bersih (seperti VAS & Service)
+        firstPage.drawRectangle({
+          x: 314.0,
+          y: 88.0,
+          width: 270.0,
+          height: 9.5,
+          color: rgb(1, 1, 1),
+        });
+      }
+
       const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 9, maxNotesWidth);
       if (singleSize >= 6.75) {
         firstPage.drawText(cleanCatatan, {
           x: notesStartX,
-          y: 92, // Dinaikkan agar tulisan benar-benar di atas titik-titik
+          y: 90.4,
           size: singleSize,
           font: helveticaBoldFont,
           color: rgb(0, 0, 0)
@@ -789,7 +830,7 @@ export async function POST(req: NextRequest) {
         if (split) {
           firstPage.drawText(split[0], {
             x: notesStartX,
-            y: 92,
+            y: 91.0,
             size: 7.5,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
@@ -804,7 +845,7 @@ export async function POST(req: NextRequest) {
         } else {
           firstPage.drawText(cleanCatatan, {
             x: notesStartX,
-            y: 92,
+            y: 90.4,
             size: singleSize,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
