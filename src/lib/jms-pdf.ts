@@ -120,6 +120,7 @@ export async function renderJmsPdf(
   const templateBytes = fs.readFileSync(jmsPath);
   const pdfDoc = await PDFDocument.load(templateBytes);
   const helvetica = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const helveticaRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
   const page = pdfDoc.getPages()[0];
   const black = rgb(0, 0, 0);
@@ -226,29 +227,7 @@ export async function renderJmsPdf(
     });
   }
 
-  // Right side "Local Loop" (di atas Router): checked + "(STB) DensTV V.3" jika service/order memakai STB
-  const rawSmartbox = sanitizePdfText(
-    typeof data.smartboxText === 'string' ? data.smartboxText.trim() : ''
-  );
-  const hasStbInSpec = /\+\s*stb/i.test(paketSpec);
-  const stbQty = parseInt(String(data.smartboxQty || ''), 10) || 0;
-  if (rawSmartbox || hasStbInSpec || stbQty > 0) {
-    const cleanStbName =
-      rawSmartbox === 'DensTV'
-        ? 'STB Vision+'
-        : (rawSmartbox.replace(' (Area JMS)', '').replace(' STB', '').trim() || 'DensTV V.3');
-    const stbLabel = stbQty > 1 ? `(STB) ${cleanStbName} (${stbQty} Unit)` : `(STB) ${cleanStbName}`;
-    drawCheckmarkInBox(page, { x0: 337.99, y0: 397.03, x1: 351.43, y1: 407.59 });
-    page.drawText(stbLabel, {
-      x: 382.0,
-      y: 399.3,
-      size: 7.2,
-      font: helvetica,
-      color: black,
-    });
-  }
-
-  // Right side "Lainnya": ALWAYS checked + "(Router) Dari JMS" in uniform clean typography
+  // Right side "Lainnya" (Router): ALWAYS checked + "(Router) Dari JMS"
   drawCheckmarkInBox(page, { x0: 337.99, y0: 384.43, x1: 351.43, y1: 396.19 });
   page.drawText('(Router) Dari JMS', {
     x: 374.5,
@@ -257,6 +236,43 @@ export async function renderJmsPdf(
     font: helvetica,
     color: black,
   });
+
+  // 2nd "Lainnya" row directly below Router (same box size & 0.84pt border),
+  // checked + "(STB) DensTV V.3" when customer adds STB (never touching Local Loop).
+  const rawSmartbox = sanitizePdfText(
+    typeof data.smartboxText === 'string' ? data.smartboxText.trim() : ''
+  );
+  const hasStbInSpec = /\+\s*stb/i.test(paketSpec);
+  const stbQty = parseInt(String(data.smartboxQty || ''), 10) || 0;
+  const stbBox = { x0: 337.99, y0: 371.83, x1: 351.43, y1: 383.59 };
+  const borderColor = rgb(0, 0, 0);
+  // Left vertical, right vertical, bottom horizontal (top shares Lainnya bottom border at y=383.59)
+  page.drawRectangle({ x: 337.15, y: 371.83, width: 0.84, height: 12.6, color: borderColor });
+  page.drawRectangle({ x: 351.43, y: 371.83, width: 0.84, height: 12.6, color: borderColor });
+  page.drawRectangle({ x: 337.15, y: 371.83, width: 15.12, height: 0.84, color: borderColor });
+  page.drawText('Lainnya', {
+    x: 352.99,
+    y: 374.7,
+    size: 5.64,
+    font: helveticaRegular,
+    color: black,
+  });
+
+  if (rawSmartbox || hasStbInSpec || stbQty > 0) {
+    const cleanStbName =
+      rawSmartbox === 'DensTV'
+        ? 'STB Vision+'
+        : (rawSmartbox.replace(' (Area JMS)', '').replace(' STB', '').trim() || 'DensTV V.3');
+    const stbLabel = stbQty > 1 ? `(STB) ${cleanStbName} (${stbQty} Unit)` : `(STB) ${cleanStbName}`;
+    drawCheckmarkInBox(page, stbBox);
+    page.drawText(stbLabel, {
+      x: 374.5,
+      y: 374.9,
+      size: 7.2,
+      font: helvetica,
+      color: black,
+    });
+  }
 
   // Tanggal RFS / Date of RFS (manual date, aligned cleanly with label baseline)
   const formattedRfs = formatRfsDate(typeof data.rfsDate === 'string' ? data.rfsDate : '');
