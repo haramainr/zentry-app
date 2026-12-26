@@ -226,9 +226,9 @@ export async function renderJmsPdf(
     });
   }
 
-  // Right side "Lainnya": ALWAYS checked + "(Router) Dari jms" in uniform clean typography
+  // Right side "Lainnya": ALWAYS checked + "(Router) Dari JMS" in uniform clean typography
   drawCheckmarkInBox(page, { x0: 337.99, y0: 384.43, x1: 351.43, y1: 396.19 });
-  page.drawText('(Router) Dari jms', {
+  page.drawText('(Router) Dari JMS', {
     x: 374.5,
     y: 387.3,
     size: 7.2,

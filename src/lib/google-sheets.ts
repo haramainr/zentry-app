@@ -13,6 +13,7 @@ export interface GenerateSheetInput {
   username?: string | null;
   paketLayanan?: string | null;
   paketSpec?: string | null;
+  area?: string | null;
   ktp?: string | null;
   tanggalLahir?: string | null;
   alamat?: string | null;
@@ -54,7 +55,7 @@ export async function syncGenerateToGoogleSheet(input: GenerateSheetInput): Prom
     bulan: formatWibMonth(nowIso),
     namaLengkap: (input.namaLengkap || "").trim() || "-",
     username: (input.username || "").trim() || "-",
-    service: formatService(input.paketLayanan, input.paketSpec),
+    service: formatService(input.paketLayanan, input.paketSpec, input.area),
     nik: (input.ktp || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || (input.ktp || "").trim() || "-",
     tanggalLahir: formatBirthDate(input.tanggalLahir),
     alamat: formatCleanAddress(input.alamat),

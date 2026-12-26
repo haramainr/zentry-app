@@ -593,9 +593,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     const { name, value, type, checked } = target;
     
     setFormData(prev => {
-      let actualValue = type === 'checkbox' ? checked : value;
+        let actualValue = type === 'checkbox' ? checked : value;
         if (name === 'username' || name === 'email') {
           actualValue = typeof actualValue === 'string' ? actualValue.toLowerCase() : actualValue;
+        }
+        if (name === 'routerText' && JMS_AREAS.includes(prev.area)) {
+          return prev;
         }
         let newData = { ...prev, [name]: actualValue };
       
@@ -1117,11 +1120,16 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       
       const baseLainnya = 5000;
       
+      const hasDramaFlixInSpec = Boolean(prev.paketSpec?.includes('+ DramaFlix'));
+      const nextBiayaTambahan = totalTambahanFromVas > 0
+        ? totalTambahanFromVas.toString()
+        : (hasDramaFlixInSpec ? (15000 * m).toString() : '0');
+
       return {
         ...prev,
         vas: newVas,
         biayaServices: totalServices.toString(),
-        biayaTambahan: totalTambahanFromVas > 0 ? totalTambahanFromVas.toString() : prev.biayaTambahan,
+        biayaTambahan: nextBiayaTambahan,
         biayaLainnya: baseLainnya.toString(),
         biayaPerangkat: perangkatTotal.toString()
       };
@@ -1189,6 +1197,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         }
       }
       if (currentStep === 3) {
+      if (!formData.paketSpec || formData.paketSpec.trim() === '') {
+        failValidation("Kecepatan paket layanan wajib dipilih.", "paketSpec");
+        return;
+      }
       const rPrice = parseInt(formData.routerPrice) || 0;
       const rQty = parseInt(formData.routerQty) || 0;
       if ((formData.routerText || rPrice > 0) && rQty <= 0) {
@@ -1317,7 +1329,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         cc_berlaku: formData.ccBerlaku,
         cc_bank: formData.ccBank,
         cc_wewenang: formData.ccWewenang,
-        biaya_pemasangan: Number(formData.biayaPemasangan) || 0,
+        biaya_pemasangan: isFinal && formData.promo === 'Free Instalasi' ? 0 : (Number(formData.biayaPemasangan) || 0),
         biaya_paket: Number(formData.biayaPaket) || 0,
         biaya_tambahan: Number(formData.biayaTambahan) || 0,
         biaya_services: Number(formData.biayaServices) || 0,
@@ -1433,6 +1445,82 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     return await response.blob();
   };
 
+  const [isGeneratingCbn, setIsGeneratingCbn] = useState(false);
+
+  const fetchCbnPdfUrl = async (overrides?: {
+    savedDraftId?: string | null;
+    effectiveSalesName?: string;
+    effectiveSignature?: string | null;
+    effectiveLeaderName?: string;
+    effectiveLeaderSignature?: string | null;
+  }): Promise<string> => {
+    const resolvedSalesName = overrides?.effectiveSalesName ?? (salesNameInput.trim() || (caeName ? caeName.trim() : ''));
+    const resolvedSignature = overrides?.effectiveSignature ?? signatureData;
+    const resolvedLeaderName = overrides?.effectiveLeaderName ?? (isManualTl ? leaderNameInput.trim() : '');
+    const resolvedLeaderSig = overrides?.effectiveLeaderSignature ?? (isManualTl ? leaderSignatureData : null);
+    const effectiveBiayaPemasangan = formData.promo === 'Free Instalasi' ? '0' : formData.biayaPemasangan;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    let salesSignatureBase64 = null;
+    let leaderSignatureBase64 = null;
+
+    if (user) {
+      const { data: salesSig } = await supabase.from('signatures').select('signature_url').eq('user_id', user.id).maybeSingle();
+      if (salesSig && salesSig.signature_url) salesSignatureBase64 = salesSig.signature_url;
+
+      const { data: profile } = await supabase.from('users').select('supervisor_id').eq('id', user.id).maybeSingle();
+      if (profile && profile.supervisor_id) {
+        const { data: leaderSig } = await supabase.from('signatures').select('signature_url').eq('user_id', profile.supervisor_id).maybeSingle();
+        if (leaderSig && leaderSig.signature_url) leaderSignatureBase64 = leaderSig.signature_url;
+      }
+    }
+
+    const payload = {
+      ...formData,
+      id: overrides?.savedDraftId || draftId,
+      signature: resolvedSignature,
+      ccSignature: ccSignatureData,
+      hariPemasangan: getHari(formData.tglPemasangan),
+      biayaPemasangan: formatRupiah(effectiveBiayaPemasangan),
+      biayaPaket: formatRupiah(formData.biayaPaket),
+      biayaTambahan: formatRupiah(formData.biayaTambahan),
+      biayaServices: formatRupiah(formData.biayaServices),
+      biayaAddons: formatRupiah(formData.biayaAddons),
+      biayaPerangkat: formatRupiah(formData.biayaPerangkat),
+      biayaLainnya: formatRupiah(formData.biayaLainnya),
+      biayaPpn: formatRupiah(kalkulasi.ppn),
+      biayaTotal: formatRupiah(kalkulasi.total),
+      // Signatures fetched from client-side for dummy DB compatibility
+      salesSignatureBase64: salesSignatureBase64 || resolvedSignature,
+      leaderSignatureBase64: isManualTl ? resolvedLeaderSig : leaderSignatureBase64,
+      salesNameManual: resolvedSalesName,
+      ...(isManualTl ? {
+        leaderNameManual: resolvedLeaderName,
+        leaderSignatureManual: resolvedLeaderSig,
+      } : {}),
+    };
+
+    const response = await fetch('/api/generate-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      let errDetails = 'Gagal generate PDF';
+      try {
+        const errBody = await response.json();
+        if (errBody.details) errDetails = errBody.details;
+      } catch {}
+      throw new Error(errDetails);
+    }
+
+    const blob = await response.blob();
+    const cachedCbnUrl = window.URL.createObjectURL(blob);
+    setPdfBlobUrl(cachedCbnUrl);
+    return cachedCbnUrl;
+  };
+
   const handleSubmit = async (
     format: 'pdf' | 'jpg' = 'pdf',
     downloadMode?: 'both' | 'cbn' | 'jms'
@@ -1477,81 +1565,34 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     setIsSubmitting(true);
     try {
       const savedDraftId = await handleSaveDraft(true, true);
-      
-      const { data: { user } } = await supabase.auth.getUser();
-      let salesSignatureBase64 = null;
-      let leaderSignatureBase64 = null;
-      
-      if (user) {
-        const { data: salesSig } = await supabase.from('signatures').select('signature_url').eq('user_id', user.id).maybeSingle();
-        if (salesSig && salesSig.signature_url) salesSignatureBase64 = salesSig.signature_url;
-        
-        const { data: profile } = await supabase.from('users').select('supervisor_id').eq('id', user.id).maybeSingle();
-        if (profile && profile.supervisor_id) {
-          const { data: leaderSig } = await supabase.from('signatures').select('signature_url').eq('user_id', profile.supervisor_id).maybeSingle();
-          if (leaderSig && leaderSig.signature_url) leaderSignatureBase64 = leaderSig.signature_url;
-        }
-      }
-
-      const payload = {
-        ...formData,
-        id: savedDraftId || draftId,
-        signature: effectiveSignature,
-        ccSignature: ccSignatureData,
-        hariPemasangan: getHari(formData.tglPemasangan),
-        biayaPemasangan: formatRupiah(formData.biayaPemasangan),
-        biayaPaket: formatRupiah(formData.biayaPaket),
-        biayaTambahan: formatRupiah(formData.biayaTambahan),
-        biayaServices: formatRupiah(formData.biayaServices),
-        biayaAddons: formatRupiah(formData.biayaAddons),
-        biayaPerangkat: formatRupiah(formData.biayaPerangkat),
-        biayaLainnya: formatRupiah(formData.biayaLainnya),
-        biayaPpn: formatRupiah(kalkulasi.ppn),
-        biayaTotal: formatRupiah(kalkulasi.total),
-        // Signatures fetched from client-side for dummy DB compatibility
-        salesSignatureBase64: salesSignatureBase64 || effectiveSignature,
-        leaderSignatureBase64: isManualTl ? effectiveLeaderSignature : leaderSignatureBase64,
-        salesNameManual: effectiveSalesName,
-        ...(isManualTl ? {
-          leaderNameManual: effectiveLeaderName,
-          leaderSignatureManual: effectiveLeaderSignature,
-        } : {})
-        };
-
-        const response = await fetch('/api/generate-pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        let errDetails = 'Gagal generate PDF';
-        try {
-          const errBody = await response.json();
-          if (errBody.details) errDetails = errBody.details;
-        } catch(e) {}
-        throw new Error(errDetails);
-      }
-
-      const blob = await response.blob();
-      const cachedCbnUrl = window.URL.createObjectURL(blob);
-      setPdfBlobUrl(cachedCbnUrl);
-
       const customerName = formData.namaLengkap || 'Pelanggan';
       const shouldDownloadCbn = !isJmsArea || effectiveMode === 'both' || effectiveMode === 'cbn';
       const shouldDownloadJms = isJmsArea && (effectiveMode === 'both' || effectiveMode === 'jms');
 
       if (shouldDownloadCbn) {
+        const cachedCbnUrl = await fetchCbnPdfUrl({
+          savedDraftId,
+          effectiveSalesName,
+          effectiveSignature,
+          effectiveLeaderName,
+          effectiveLeaderSignature,
+        });
         if (format === 'jpg') {
           setIsConvertingToJpg(true);
           try {
-            const jpgBlob = await convertPdfBlobToJpgBlob(blob);
+            const pdfBlob = await (await fetch(cachedCbnUrl)).blob();
+            const jpgBlob = await convertPdfBlobToJpgBlob(pdfBlob);
             triggerBlobDownload(jpgBlob, `Form_ZEntry_${customerName}.jpg`);
           } finally {
             setIsConvertingToJpg(false);
           }
         } else {
-          triggerBlobDownload(blob, `Form_ZEntry_${customerName}.pdf`);
+          const a = document.createElement('a');
+          a.href = cachedCbnUrl;
+          a.download = `Form_ZEntry_${customerName}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
         }
       }
 
@@ -1679,14 +1720,28 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     if (format === 'jpg') {
       await handleDownloadJpg();
     } else {
-      handleDownloadPdf();
+      await handleDownloadPdf();
     }
     await new Promise((resolve) => setTimeout(resolve, 450));
     await handleDownloadJms(format);
   };
 
+  const getOrFetchCbnPdfUrl = async (): Promise<string | null> => {
+    if (pdfBlobUrl) return pdfBlobUrl;
+    setIsGeneratingCbn(true);
+    try {
+      return await fetchCbnPdfUrl();
+    } catch (e: any) {
+      console.error("Gagal generate Form CBN", e);
+      alert(`Gagal generate Formulir CBN: ${e.message || 'Terjadi kesalahan'}`);
+      return null;
+    } finally {
+      setIsGeneratingCbn(false);
+    }
+  };
+
   const handleDownloadJpg = async (directUrl?: string) => {
-    const urlToUse = directUrl || pdfBlobUrl;
+    const urlToUse = directUrl || (await getOrFetchCbnPdfUrl());
     if (!urlToUse) return;
     try {
       setIsConvertingToJpg(true);
@@ -1702,13 +1757,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     }
   };
 
-  const handleDownloadPdf = () => {
-    if (!pdfBlobUrl) return;
+  const handleDownloadPdf = async () => {
+    const urlToUse = await getOrFetchCbnPdfUrl();
+    if (!urlToUse) return;
     const a = document.createElement('a');
-    a.href = pdfBlobUrl;
+    a.href = urlToUse;
     a.download = `Form_ZEntry_${formData.namaLengkap || 'Pelanggan'}.pdf`;
     document.body.appendChild(a);
     a.click();
+    a.remove();
   };
 
   const handleCopyText = async () => {
@@ -1803,11 +1860,11 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             <div style={docRowStyle}>
               <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1E293B' }}>Formulir CBN</span>
               <div style={{ display: 'flex', gap: '6px' }}>
-                <button type="button" onClick={() => handleDownloadJpg()} disabled={isConvertingToJpg || !pdfBlobUrl} style={docBtnStyle}>
-                  {isConvertingToJpg ? 'Memproses...' : 'JPG'}
+                <button type="button" onClick={() => handleDownloadJpg()} disabled={isGeneratingCbn || isConvertingToJpg} style={docBtnStyle}>
+                  {isGeneratingCbn || isConvertingToJpg ? 'Memproses...' : 'JPG'}
                 </button>
-                <button type="button" onClick={handleDownloadPdf} disabled={!pdfBlobUrl} style={docBtnStyle}>
-                  PDF
+                <button type="button" onClick={handleDownloadPdf} disabled={isGeneratingCbn} style={docBtnStyle}>
+                  {isGeneratingCbn ? 'Memproses...' : 'PDF'}
                 </button>
               </div>
             </div>
@@ -1833,10 +1890,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     Unduh Semua (CBN &amp; JMS)
                   </span>
                   <div style={{ display: 'flex', gap: '6px' }}>
-                    <button type="button" onClick={() => handleDownloadBothFromCache('jpg')} disabled={isGeneratingJms || isConvertingToJpg || !pdfBlobUrl} style={docBtnStyle}>
+                    <button type="button" onClick={() => handleDownloadBothFromCache('jpg')} disabled={isGeneratingCbn || isGeneratingJms || isConvertingToJpg} style={docBtnStyle}>
                       JPG
                     </button>
-                    <button type="button" onClick={() => handleDownloadBothFromCache('pdf')} disabled={isGeneratingJms || !pdfBlobUrl} style={docBtnStyle}>
+                    <button type="button" onClick={() => handleDownloadBothFromCache('pdf')} disabled={isGeneratingCbn || isGeneratingJms} style={docBtnStyle}>
                       PDF
                     </button>
                   </div>
@@ -2571,8 +2628,23 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                 <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Wireless Router</div>
                 <div className="flex stack-mobile gap-sm" style={{ alignItems: 'flex-end' }}>
                   <div style={{ flex: 1, width: '100%' }}>
-                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Merek / Tipe</label>
-                    <input type="text" name="routerText" className="input-field" placeholder="Contoh: ZTE / TP-Link" value={formData.routerText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }} />
+                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>
+                      Merek / Tipe {isJmsArea && <span style={{ color: '#0369A1', fontWeight: 600 }}>(Otomatis area PIK)</span>}
+                    </label>
+                    <input
+                      type="text"
+                      name="routerText"
+                      className="input-field"
+                      placeholder={isJmsArea ? 'Huawei dari JMS' : 'Contoh: ZTE / TP-Link'}
+                      value={formData.routerText}
+                      onChange={handleChange}
+                      readOnly={isJmsArea}
+                      style={{
+                        width: '100%',
+                        fontSize: '0.85rem',
+                        ...(isJmsArea ? { backgroundColor: '#F1F5F9', color: '#334155', cursor: 'not-allowed' } : {}),
+                      }}
+                    />
                   </div>
                   <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
                     <div>

@@ -9,7 +9,7 @@ import {
   formatService,
 } from "@/lib/export-formatters";
 
-function parseVasExtras(vas: unknown): { salesNameManual?: string; leaderNameManual?: string } {
+function parseVasExtras(vas: unknown): { salesNameManual?: string; leaderNameManual?: string; area?: string } {
   if (!vas) return {};
   try {
     const parsed = typeof vas === "string" ? JSON.parse(vas) : vas;
@@ -18,6 +18,7 @@ function parseVasExtras(vas: unknown): { salesNameManual?: string; leaderNameMan
       return {
         salesNameManual: typeof obj.salesNameManual === "string" ? obj.salesNameManual.trim() : undefined,
         leaderNameManual: typeof obj.leaderNameManual === "string" ? obj.leaderNameManual.trim() : undefined,
+        area: typeof obj.area === "string" ? obj.area.trim() : undefined,
       };
     }
   } catch {
@@ -150,7 +151,7 @@ export async function GET(req: NextRequest) {
         alamat: formatCleanAddress(sub.alamat),
         no_hp: formatPhoneTo62(sub.telp_selular),
         username: (sub.username_zentry || "").trim() || "-",
-        service: formatService(sub.paket_layanan, sub.paket_spec),
+        service: formatService(sub.paket_layanan, sub.paket_spec, extras.area),
         nama_sales: namaSales,
         nama_tl: namaTl,
       };

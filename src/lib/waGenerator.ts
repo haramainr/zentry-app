@@ -1,9 +1,11 @@
 export const generateWaTemplate = (formData: any) => {
-  const serviceText = formData.paketLayanan === 'Fiber' 
+  const serviceText = formData.paketLayanan === 'Fiber'
     ? `Fiber ${formData.paketSpec || ''}`
-    : formData.paketLayanan === 'Safe' 
+    : formData.paketLayanan === 'Safe'
       ? `Safe ${formData.paketSpec || ''}`
-      : `Pro ${formData.paketSpec || ''}`;
+      : formData.area === 'SOHO'
+        ? `SOHO ${formData.paketSpec || ''}`
+        : `Pro ${formData.paketSpec || ''}`;
 
   let tglLahirFormatted = formData.tanggalLahir || '';
   if (tglLahirFormatted && tglLahirFormatted.includes('-')) {

@@ -1004,6 +1004,7 @@ export async function POST(req: NextRequest) {
       username: data.username,
       paketLayanan: data.paketLayanan,
       paketSpec: data.paketSpec,
+      area: data.area,
       ktp: data.ktp,
       tanggalLahir: data.tanggalLahir,
       alamat: data.alamat,

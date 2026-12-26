@@ -64,7 +64,11 @@ export function formatCleanAddress(raw?: string | null): string {
   return cleaned || "-";
 }
 
-export function formatService(paketLayanan?: string | null, paketSpec?: string | null): string {
+export function formatService(
+  paketLayanan?: string | null,
+  paketSpec?: string | null,
+  area?: string | null
+): string {
   if (!paketLayanan && !paketSpec) return "-";
   const base =
     paketLayanan === "Fiber"
@@ -72,7 +76,7 @@ export function formatService(paketLayanan?: string | null, paketSpec?: string |
       : paketLayanan === "Safe"
         ? "Safe"
         : paketLayanan === "Soho"
-          ? "Pro"
+          ? (area === "SOHO" ? "SOHO" : "Pro")
           : (paketLayanan || "").trim();
   const spec = (paketSpec || "").trim();
   return [base, spec].filter(Boolean).join(" ") || "-";
