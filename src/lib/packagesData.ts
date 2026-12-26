@@ -1,4 +1,4 @@
-export const AREAS = ['Regular FS', 'Pro', 'PIK 1 JMS', 'PIK 2 JMS', 'Golf Island'];
+export const AREAS = ['Regular FS', 'Pro', 'PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
 
 export const PACKAGE_CATEGORIES = ['Fiber Reguler', 'Fiber Safe', 'Fiber Soho'];
 
@@ -90,24 +90,11 @@ export const PAYMENT_TERMS = [
         '100 Mbps': { setupFee: 250000, basicPrice: 399000 },
         '300 Mbps': { setupFee: 250000, basicPrice: 699000 },
         '500 Mbps': { setupFee: 250000, basicPrice: 999000 },
-        '1 Gbps': { setupFee: 0, basicPrice: 3999000 }
+        '1 Gbps': { setupFee: 250000, basicPrice: 3999000 }
       },
       prices: {
         'Advance Pay 6 Get 7': { '50 Mbps': 1794000, '100 Mbps': 2394000, '300 Mbps': 4194000, '500 Mbps': 5994000, '1 Gbps': 23994000 },
         'Advance Pay 12 Get 14': { '50 Mbps': 3588000, '100 Mbps': 4788000, '300 Mbps': 8388000, '500 Mbps': 11988000, '1 Gbps': 47988000 }
-      }
-    },
-    'Fiber Soho': {
-      speeds: ['50 Mbps', '80 Mbps', '100 Mbps'],
-      terms: ['Bulanan (Regular)', 'Advance Pay 6 Get 7', 'Advance Pay 12 Get 14'],
-      monthlyPrices: {
-        '50 Mbps': { setupFee: 0, basicPrice: 500000 },
-        '80 Mbps': { setupFee: 0, basicPrice: 800000 },
-        '100 Mbps': { setupFee: 0, basicPrice: 1200000 }
-      },
-      prices: {
-        'Advance Pay 6 Get 7': { '50 Mbps': 3000000, '80 Mbps': 4800000, '100 Mbps': 7200000 },
-        'Advance Pay 12 Get 14': { '50 Mbps': 6000000, '80 Mbps': 9600000, '100 Mbps': 14400000 }
       }
     }
   },
@@ -120,13 +107,15 @@ export const PAYMENT_TERMS = [
         '100 Mbps': { setupFee: 200000, basicPrice: 399000 },
         '300 Mbps': { setupFee: 200000, basicPrice: 699000 },
         '500 Mbps': { setupFee: 200000, basicPrice: 999000 },
-        '1 Gbps': { setupFee: 0, basicPrice: 3999000 }
+        '1 Gbps': { setupFee: 200000, basicPrice: 3999000 }
       },
       prices: {
         'Advance Pay 6 Get 7': { '50 Mbps': 1794000, '100 Mbps': 2394000, '300 Mbps': 4194000, '500 Mbps': 5994000, '1 Gbps': 23994000 },
         'Advance Pay 12 Get 14': { '50 Mbps': 3588000, '100 Mbps': 4788000, '300 Mbps': 8388000, '500 Mbps': 11988000, '1 Gbps': 47988000 }
       }
-    },
+    }
+  },
+  'SOHO': {
     'Fiber Soho': {
       speeds: ['50 Mbps', '80 Mbps', '100 Mbps'],
       terms: ['Bulanan (Regular)', 'Advance Pay 6 Get 7', 'Advance Pay 12 Get 14'],
@@ -146,10 +135,10 @@ export const PAYMENT_TERMS = [
       speeds: ['50 Mbps', '75 Mbps', '100 Mbps', '200 Mbps', '300 Mbps', '1 Gbps'],
       terms: ['Bulanan (Regular)', 'Advance Pay 6 Get 7', 'Advance Pay 12 Get 14'],
       monthlyPrices: {
-        '50 Mbps': { setupFee: 200000, basicPrice: 350000 },
-        '75 Mbps': { setupFee: 200000, basicPrice: 500000 },
-        '100 Mbps': { setupFee: 200000, basicPrice: 700000 },
-        '200 Mbps': { setupFee: 200000, basicPrice: 1300000 },
+        '50 Mbps': { setupFee: 0, basicPrice: 350000 },
+        '75 Mbps': { setupFee: 0, basicPrice: 500000 },
+        '100 Mbps': { setupFee: 0, basicPrice: 700000 },
+        '200 Mbps': { setupFee: 0, basicPrice: 1300000 },
         '300 Mbps': { setupFee: 0, basicPrice: 1900000 },
         '1 Gbps': { setupFee: 0, basicPrice: 3999000 }
       },

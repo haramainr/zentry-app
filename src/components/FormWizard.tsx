@@ -9,7 +9,14 @@ import { createClient } from "@/lib/supabase/client";
 import { generateWaTemplate } from "@/lib/waGenerator";
 import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES } from '@/lib/packagesData';
 
-const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island'];
+const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
+
+const getFixedAreaSetupFee = (area: string, promoTerm: string): string | null => {
+  if (area === 'Golf Island') return '0';
+  if (area === 'PIK 1 JMS') return promoTerm?.includes('Advance Pay') ? '0' : '250000';
+  if (area === 'PIK 2 JMS') return promoTerm?.includes('Advance Pay') ? '0' : '200000';
+  return null;
+};
 
 export default function FormWizard({ initialData, caeName, tlName, isManualTl = false, isJmsMode = false }: { initialData?: any, caeName?: string, tlName?: string, isManualTl?: boolean, isJmsMode?: boolean }) {
   const supabase = createClient();
@@ -250,6 +257,11 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       if (term === 'Advance Pay 6 Get 7') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 6 Get 7";
       if (term === 'Advance Pay 12 Get 14') return "Regular Promo Maret 2025 - Golf Island Area - Bill in Advance Pay 12 Get 14";
       return "Regular Promo Maret 2025 - Golf Island Area";
+    }
+    if (area === 'SOHO') {
+      if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - Bill in Advance Pay 6 Get 7 May 2024";
+      if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - Bill in Advance Pay 12 Get 14 May 2024";
+      return "Fiber SOHO Promo - May 2024";
     }
     return "";
   };
@@ -494,13 +506,16 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   };
 
   const initialArea = parsedExtras.area || (isJmsMode ? 'PIK 1 JMS' : 'Regular FS');
+  const initialPromoTerm = parsedExtras.promoTerm || 'Bulanan (Regular)';
+  const isInitialPik = JMS_AREAS.includes(initialArea);
+  const fixedInitialSetupFee = initialData?.paket_spec ? getFixedAreaSetupFee(initialArea, initialPromoTerm) : null;
   const initialVas = parsedVas.length > 0
     ? parsedVas
-    : (JMS_AREAS.includes(initialArea) ? ['Dens Go Premium (Free)', 'Drama Hits (Free)'] : []);
+    : (isInitialPik ? ['Dens Go Premium (Free)', 'Drama Hits (Free)'] : []);
 
   const initialIdType: 'KTP' | 'Paspor' =
     parsedExtras.idType === 'Paspor' ||
-    ((isJmsMode || JMS_AREAS.includes(initialArea)) && initialData?.ktp && !/^\d{16}$/.test(initialData.ktp))
+    ((isJmsMode || isInitialPik) && initialData?.ktp && !/^\d{16}$/.test(initialData.ktp))
       ? 'Paspor'
       : 'KTP';
 
@@ -520,13 +535,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     statusKepemilikan: initialData?.status_kepemilikan || '',
     email: initialData?.email || '',
     area: initialArea,
-    promoTerm: parsedExtras.promoTerm || 'Bulanan (Regular)',
+    promoTerm: initialPromoTerm,
     paketLayanan: initialData?.paket_layanan || 'Fiber',
     paketSpec: initialData?.paket_spec || '',
     vas: initialVas,
     promo: parsedExtras.promo || initialData?.promo || '',
-    routerQty: initialData?.router_qty ? initialData.router_qty.toString() : (parsedExtras.routerQty || ''),
-    routerText: parsedExtras.routerText || '',
+    routerQty: initialData?.router_qty ? initialData.router_qty.toString() : (parsedExtras.routerQty || (isInitialPik ? '1' : '')),
+    routerText: isInitialPik ? 'Huawei dari JMS' : (parsedExtras.routerText || ''),
     routerPrice: parsedExtras.routerPrice || '',
     smartboxQty: initialData?.smartbox_qty ? initialData.smartbox_qty.toString() : (parsedExtras.smartboxQty || ''),
     smartboxText: (parsedExtras.smartboxText || '').replace(' STB', '') === 'DensTV' ? 'STB Vision+' : (parsedExtras.smartboxText || '').replace(' STB', ''),
@@ -554,8 +569,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     ccBank: initialData?.cc_bank || '',
     ccWewenang: initialData?.cc_wewenang || false,
     
-    biayaPemasangan: initialData?.biaya_pemasangan ? initialData.biaya_pemasangan.toString() : '0',
-    biayaPemasanganDropdown: initialData?.biaya_pemasangan ? initialData.biaya_pemasangan.toString() : '0',
+    biayaPemasangan: fixedInitialSetupFee ?? (initialData?.biaya_pemasangan ? initialData.biaya_pemasangan.toString() : '0'),
+    biayaPemasanganDropdown: fixedInitialSetupFee ?? (initialData?.biaya_pemasangan ? initialData.biaya_pemasangan.toString() : '0'),
     biayaPaket: initialData?.biaya_paket ? initialData.biaya_paket.toString() : '0',
     biayaTambahan: initialData?.biaya_tambahan ? initialData.biaya_tambahan.toString() : '0',
     biayaServices: initialData?.biaya_services ? initialData.biaya_services.toString() : '0',
@@ -923,22 +938,24 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               }
             }
             newData.biayaLainnya = '5000';
-            if ((newData.area === 'PIK 1 JMS' || newData.area === 'PIK 2 JMS') && newData.paketLayanan === 'Fiber') {
-              newData.routerText = 'Huawei';
-              newData.routerQty = '1';
+            const fixedSetupFee = getFixedAreaSetupFee(newData.area, newData.promoTerm);
+            if (fixedSetupFee !== null) {
+              newData.biayaPemasangan = fixedSetupFee;
             }
           } else if (name === 'paketSpec' && !newData.paketSpec) {
             newData.biayaPaket = '0';
           }
         }
 
-        // Seluruh service & promo di area PIK (PIK 1 JMS, PIK 2 JMS, Golf Island) menggunakan VAS yang sama:
-        // Dens Go Premium (Free) dan Drama Hits (Free)
+        // Seluruh service & promo di area PIK (PIK 1 JMS, PIK 2 JMS, Golf Island) menggunakan VAS dan router yang sama:
+        // VAS: Dens Go Premium (Free) & Drama Hits (Free), Router: Huawei dari JMS (1 Unit)
         if (JMS_AREAS.includes(newData.area)) {
           newData.vas = ['Dens Go Premium (Free)', 'Drama Hits (Free)'];
           newData.biayaTambahan = '0';
           newData.biayaServices = '0';
           newData.biayaAddons = '0';
+          newData.routerText = 'Huawei dari JMS';
+          newData.routerQty = newData.routerQty && Number(newData.routerQty) > 0 ? newData.routerQty : '1';
         }
 
         const autoNotes = getAutoNotes(newData.area, category, newData.promoTerm);
@@ -2395,7 +2412,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '140px' }}>
                               <input type="radio" name="paketLayanan" value={cat} checked={formData.paketLayanan === cat} onChange={handleChange} style={{ flexShrink: 0 }} />
                               <span style={{ fontWeight: 600 }}>
-                                {cat === 'Fiber' ? 'CBN Fiber' : cat === 'Safe' ? 'CBN Fiber Safe' : 'CBN Fiber Pro'}
+                                {cat === 'Fiber' ? 'CBN Fiber' : cat === 'Safe' ? 'CBN Fiber Safe' : (formData.area === 'SOHO' ? 'CBN Fiber SOHO' : 'CBN Fiber Pro')}
                               </span>
                             </div>
                             {formData.paketLayanan === cat && (

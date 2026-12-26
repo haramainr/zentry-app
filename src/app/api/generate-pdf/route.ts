@@ -147,50 +147,6 @@ export async function POST(req: NextRequest) {
       }
     };
 
-    const drawCustomFieldTwoLines = (
-      fieldName: string,
-      line1: string,
-      line2: string,
-      y1Offset: number,
-      y2Offset: number,
-      fontSize: number,
-      xOffset: number = -4,
-      maxWidth: number = 128
-    ) => {
-      try {
-        const field = form.getTextField(fieldName);
-        const widgets = field.acroField.getWidgets();
-        widgets.forEach((w: any) => w.dict.delete(PDFName.of('MK')));
-        field.defaultUpdateAppearances(helveticaFont);
-
-        const rect = widgets[0].getRectangle();
-        const startX = rect.x + 2 + xOffset;
-        const pageLimitWidth = Math.max(20, width - 12 - startX);
-        const effectiveMaxWidth = Math.min(maxWidth, pageLimitWidth);
-        const fittedSize = Math.min(
-          fitFontSize(line1, helveticaBoldFont, fontSize, effectiveMaxWidth),
-          fitFontSize(line2, helveticaBoldFont, fontSize, effectiveMaxWidth)
-        );
-
-        firstPage.drawText(line1, {
-          x: startX,
-          y: rect.y + y1Offset,
-          size: fittedSize,
-          font: helveticaBoldFont,
-          color: rgb(0, 0, 0)
-        });
-        firstPage.drawText(line2, {
-          x: startX,
-          y: rect.y + y2Offset,
-          size: fittedSize,
-          font: helveticaBoldFont,
-          color: rgb(0, 0, 0)
-        });
-      } catch (e) {
-        console.error(`Gagal menggambar 2-baris text untuk ${fieldName}`, e);
-      }
-    };
-
     const drawCenteredText = (fieldName: string, value: string, fontSize: number = 9) => {
       try {
         const field = form.getTextField(fieldName);
@@ -575,18 +531,19 @@ export async function POST(req: NextRequest) {
     checkBox('Button30', isProPackage);
     if (isProPackage) fillPaketText('Text5', formatPaketText(data.paketSpec, data.area, data.promoTerm));
 
-    const getDynamicFontSize = (text: string) => {
-      if (!text) return 7;
-      if (text.length > 50) return 5;
-      if (text.length > 35) return 6;
-      if (text.length > 25) return 6.5;
-      return 7;
-    };
+    const PIK_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
+    const isPikArea = PIK_AREAS.includes(data.area);
+    const effectiveRouterQty = isPikArea ? (data.routerQty?.toString().trim() || '1') : data.routerQty;
+    const effectiveRouterText = isPikArea ? 'Huawei dari JMS' : data.routerText;
 
-    if (data.routerQty || data.routerText) {
+    if (effectiveRouterQty || effectiveRouterText) {
       checkBox('Button31', true);
-      if (data.routerQty) drawCenteredText('Text46', data.routerQty.toString(), 9);
-      if (data.routerText) drawCustomFieldText('Text41', data.routerText, 3, 9, true, 40);
+      if (effectiveRouterQty) drawCenteredText('Text46', effectiveRouterQty.toString(), 9);
+      if (effectiveRouterText) {
+        const textWidth = helveticaBoldFont.widthOfTextAtSize(effectiveRouterText, 9);
+        const routerXOffset = Math.max(0, Math.min(40, Math.round((102 - textWidth) / 2)));
+        drawCustomFieldText('Text41', effectiveRouterText, 3.5, 9, true, routerXOffset, 102);
+      }
     }
     if (data.smartboxQty || data.smartboxText) {
       checkBox('Button32', true);
@@ -601,11 +558,9 @@ export async function POST(req: NextRequest) {
       if (data.customText) drawCustomFieldText('Text48', data.customText, 3, 9, true, 40);
     }
     
-    // Paket Add-On TV (Custom / Checkbox)
-    if (data.densTvCheck) checkBox('Button37', true);
-    if (data.visionTvCheck) checkBox('Button38', true);
-
-    // VAS Mapping -> Right Side (3 Slots; borrow empty slot below for long text)
+    // Paket Add-On & VAS -> 6 Slot Terurut:
+    // Isi grid utama 2x2 dulu (Kiri Baris 1-2 -> Kanan Baris 1-2), baru lanjut ke Baris 3 (Kiri -> Kanan) bila > 4 item.
+    // Setiap item menempati tepat 1 kotak tercentang; teks panjang dibungkus 2 baris rapi di slot yang sama.
     let vasArray: string[] = [];
     if (data.vas && Array.isArray(data.vas)) {
       vasArray = data.vas.filter((v: string) => v && v.trim() !== '');
@@ -613,13 +568,27 @@ export async function POST(req: NextRequest) {
       vasArray = [data.vas];
     }
 
-    // Custom Add-On TV (Lainnya) -> Left Side (Button51 & Text53)
-    // Cegah duplikasi DramaFlix jika sudah otomatis masuk dari paket ke daftar VAS
-    const hasDramaFlixInVas = vasArray.some((v) => /dramaflix/i.test(v));
-    const isDuplicateDramaFlixAddon = hasDramaFlixInVas && /dramaflix/i.test(data.addon1Text || '');
+    const addonItems: Array<{ label: string }> = [];
+    const seenAddons = new Set<string>();
+    const pushAddonItem = (raw?: string, allowBlankLabel: boolean = false) => {
+      const cleaned = raw?.trim() || '';
+      if (!cleaned) {
+        if (allowBlankLabel) addonItems.push({ label: '' });
+        return;
+      }
+      const key = cleaned.toLowerCase();
+      if (seenAddons.has(key)) return;
+      seenAddons.add(key);
+      addonItems.push({ label: cleaned });
+    };
+
+    vasArray.forEach((v) => pushAddonItem(v));
+    if (data.densTvCheck) pushAddonItem('Dens.TV+ Apps');
+    if (data.visionTvCheck) pushAddonItem('Vision+ Premium Sports');
+    const hasDramaFlixAddon = addonItems.some((item) => /dramaflix/i.test(item.label));
+    const isDuplicateDramaFlixAddon = hasDramaFlixAddon && /dramaflix/i.test(data.addon1Text || '');
     if (!isDuplicateDramaFlixAddon && (data.addon1Check || data.addon1Text)) {
-      if (data.addon1Check) checkBox('Button51', true, true);
-      if (data.addon1Text) drawCustomFieldText('Text53', data.addon1Text, 3, 9, true, 0, 112);
+      pushAddonItem(data.addon1Text, Boolean(data.addon1Check));
     }
 
     const splitVasLine = (text: string, maxWidth: number, fontSize: number): [string, string] | null => {
@@ -653,53 +622,98 @@ export async function POST(req: NextRequest) {
       return best;
     };
 
-    const vasSlots: Array<{ field: string; cb: string; yOff: number; forceRemove?: boolean }> = [
-      { field: 'Text51', cb: 'Button49', yOff: 2 },
-      { field: 'Text52', cb: 'Button50', yOff: 4 },
-      { field: 'Text49', cb: 'Button1', yOff: 4, forceRemove: true },
+    const addonSlots: Array<{ cb: string; textX: number; maxWidth: number; forceRemove?: boolean; maskDottedLine?: boolean }> = [
+      { cb: 'Button37', textX: 312.6, maxWidth: 115, maskDottedLine: true }, // 1. Kiri Baris 1
+      { cb: 'Button38', textX: 312.6, maxWidth: 115, maskDottedLine: true }, // 2. Kiri Baris 2
+      { cb: 'Button49', textX: 454.5, maxWidth: 134, maskDottedLine: true }, // 3. Kanan Baris 1
+      { cb: 'Button50', textX: 454.5, maxWidth: 134, maskDottedLine: true }, // 4. Kanan Baris 2
+      { cb: 'Button51', textX: 312.6, maxWidth: 115, forceRemove: true },    // 5. Kiri Baris 3 (ekstra)
+      { cb: 'Button1', textX: 454.5, maxWidth: 134, forceRemove: true },     // 6. Kanan Baris 3 (ekstra)
     ];
 
-    const normalizedVas = vasArray.length > 3
-      ? [vasArray[0], vasArray[1], vasArray.slice(2).join(', ')]
-      : vasArray;
+    const normalizedAddons = addonItems.length > addonSlots.length
+      ? [
+          ...addonItems.slice(0, addonSlots.length - 1),
+          {
+            label: addonItems
+              .slice(addonSlots.length - 1)
+              .map((item) => item.label)
+              .filter(Boolean)
+              .join(', '),
+          },
+        ]
+      : addonItems;
 
-    let extraLines = Math.max(0, 3 - normalizedVas.length);
-    let slotIdx = 0;
+    normalizedAddons.forEach((item, idx) => {
+      const slot = addonSlots[idx];
+      if (!slot) return;
 
-    for (let i = 0; i < normalizedVas.length && slotIdx < vasSlots.length; i++) {
-      const text = normalizedVas[i];
-      const slot = vasSlots[slotIdx];
+      let cbRect: { x: number; y: number; width: number; height: number } | null = null;
+      try {
+        cbRect = form.getCheckBox(slot.cb).acroField.getWidgets()[0].getRectangle();
+      } catch {}
+
       checkBox(slot.cb, true, slot.forceRemove);
+      if (!item.label || !cbRect) return;
 
-      const widthAt7 = helveticaBoldFont.widthOfTextAtSize(text, 7);
-      if (extraLines > 0 && slotIdx + 1 < vasSlots.length && widthAt7 > 122) {
-        const split = splitVasLine(text, 128, 7);
+      const startX = slot.textX;
+      const effectiveMaxWidth = Math.min(slot.maxWidth, Math.max(20, width - 6 - startX));
+
+      // Tutup garis titik-titik bawaan PDF pada baris terisi agar teks 1-2 baris bersih dan tidak bertabrakan
+      if (slot.maskDottedLine) {
+        firstPage.drawRectangle({
+          x: startX - 1,
+          y: cbRect.y - 0.5,
+          width: effectiveMaxWidth + 2,
+          height: cbRect.height + 1.0,
+          color: rgb(1, 1, 1),
+        });
+      }
+
+      // Gunakan ukuran seragam 6pt (sama dengan label bawaan form CBN)
+      const uniformSize = 6;
+      if (helveticaBoldFont.widthOfTextAtSize(item.label, uniformSize) <= effectiveMaxWidth) {
+        firstPage.drawText(item.label, {
+          x: startX,
+          y: cbRect.y + 3.6,
+          size: uniformSize,
+          font: helveticaBoldFont,
+          color: rgb(0, 0, 0),
+        });
+        return;
+      }
+
+      const candidateSizes = [6.0, 5.6, 5.2, 4.8];
+      for (const size of candidateSizes) {
+        const split = splitVasLine(item.label, effectiveMaxWidth, size);
         if (split) {
-          const nextSlot = vasSlots[slotIdx + 1];
-          drawCustomFieldText(slot.field, split[0], slot.yOff, 7, true, -4, 128);
-          drawCustomFieldText(nextSlot.field, split[1], nextSlot.yOff, 7, true, -4, 128);
-          extraLines -= 1;
-          slotIdx += 2;
-          continue;
+          firstPage.drawText(split[0], {
+            x: startX,
+            y: cbRect.y + 6.8,
+            size,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0),
+          });
+          firstPage.drawText(split[1], {
+            x: startX,
+            y: cbRect.y + 1.2,
+            size,
+            font: helveticaBoldFont,
+            color: rgb(0, 0, 0),
+          });
+          return;
         }
       }
 
-      // If still too wide for 1 clean line (e.g. Slot 3 or 3-VAS mode), wrap into 2 compact lines inside the slot
-      if (widthAt7 > 122) {
-        const compactSize = slotIdx === 2 ? 6.5 : 5.5;
-        const splitCompact = splitVasLine(text, 128, compactSize);
-        if (splitCompact) {
-          const y1 = slotIdx === 2 ? 6.8 : 7.0;
-          const y2 = slotIdx === 2 ? -2.0 : 1.0;
-          drawCustomFieldTwoLines(slot.field, splitCompact[0], splitCompact[1], y1, y2, compactSize, -4, 128);
-          slotIdx += 1;
-          continue;
-        }
-      }
-
-      drawCustomFieldText(slot.field, text, slot.yOff, getDynamicFontSize(text), true, -4, 128);
-      slotIdx += 1;
-    }
+      const fallbackSize = fitFontSize(item.label, helveticaBoldFont, uniformSize, effectiveMaxWidth);
+      firstPage.drawText(item.label, {
+        x: startX,
+        y: cbRect.y + 3.6 + (uniformSize - fallbackSize) * 0.35,
+        size: fallbackSize,
+        font: helveticaBoldFont,
+        color: rgb(0, 0, 0),
+      });
+    });
 
     // 4. Aktivasi, Jadwal & Catatan
     fillCombText('Text17', data.username, 14, 10, false, 157.5);

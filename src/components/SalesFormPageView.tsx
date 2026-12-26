@@ -80,7 +80,7 @@ export default async function SalesFormPageView({
       }
     } catch {}
   }
-  const effectiveJmsMode = isJmsMode || ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island'].includes(draftArea);
+  const effectiveJmsMode = isJmsMode || ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'].includes(draftArea);
 
   const pageTitle = draftData
     ? "Melanjutkan Draft Pendaftaran"
@@ -91,7 +91,7 @@ export default async function SalesFormPageView({
   const pageSubtitle = draftData
     ? "Lanjutkan pengisian form yang tersimpan. Tanda tangan Anda akan terlampir di akhir."
     : effectiveJmsMode
-      ? "Khusus area PIK 1 JMS, PIK 2 JMS, dan Golf Island — otomatis menghasilkan Form CBN dan Form JMS."
+      ? "Khusus area PIK 1 JMS, PIK 2 JMS, Golf Island, dan SOHO — otomatis menghasilkan Form CBN dan Form JMS."
       : isManualTl
         ? "Lengkapi 6 langkah pendaftaran berikut. Nama & TTD Sales serta Team Leader diisi manual di langkah akhir."
         : "Lengkapi 6 langkah pendaftaran berikut. Tanda tangan Anda dan Leader akan terlampir otomatis di dokumen akhir.";
