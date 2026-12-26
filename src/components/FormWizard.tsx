@@ -260,9 +260,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       return "Regular Promo Maret 2025 - Golf Island Area";
     }
     if (area === 'SOHO') {
-      if (term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - Bill in Advance Pay 6 Get 7 May 2024";
-      if (term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - Bill in Advance Pay 12 Get 14 May 2024";
-      return "Fiber SOHO Promo - May 2024";
+      if (term === 'GI Advance Pay 6 Get 7') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 6 Get 7 May 2024";
+      if (term === 'GI Advance Pay 12 Get 14') return "Fiber SOHO Promo - Golf Island Area - Bill in Advance Pay 12 Get 14 May 2024";
+      if (term === 'GI Bulanan (Regular)') return "Fiber SOHO Promo - Golf Island Area May 2024";
+      if (term === 'PIK 2 Advance Pay 6 Get 7' || term === 'Advance Pay 6 Get 7') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 6 Get 7 June 2024";
+      if (term === 'PIK 2 Advance Pay 12 Get 14' || term === 'Advance Pay 12 Get 14') return "Fiber SOHO Promo - PIK 2 Area - Bill in Advance Pay 12 Get 14 June 2024";
+      if (term === 'PIK 2 Bulanan (Regular)') return "Fiber SOHO Promo - PIK 2 Area May 2024";
+      return "Fiber SOHO Promo - Golf Island Area May 2024";
     }
     return "";
   };
@@ -953,7 +957,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else {
           if (areaData && areaData[category] && newData.paketSpec) {
-            if (newData.promoTerm === 'Bulanan (Regular)' && areaData[category].monthlyPrices?.[newData.paketSpec]) {
+            if (newData.promoTerm?.includes('Bulanan') && areaData[category].monthlyPrices?.[newData.paketSpec]) {
               newData.biayaPaket = areaData[category].monthlyPrices[newData.paketSpec].basicPrice.toString();
               newData.biayaPemasangan = areaData[category].monthlyPrices[newData.paketSpec].setupFee.toString();
             } else {
@@ -3519,7 +3523,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               <div style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>Paket Layanan</div>
               <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#0F172A', marginTop: '2px' }}>
                 {formData.paketSpec ? (
-                  `${formData.paketLayanan === 'Fiber' ? 'CBN Fiber' : formData.paketLayanan === 'Safe' ? 'CBN Fiber Safe' : formData.paketLayanan === 'Soho' ? 'CBN Fiber Pro' : formData.paketLayanan} ${formData.paketSpec}`
+                  `${formData.paketLayanan === 'Fiber' ? 'CBN Fiber' : formData.paketLayanan === 'Safe' ? 'CBN Fiber Safe' : formData.paketLayanan === 'Soho' ? (formData.area === 'SOHO' ? 'CBN Fiber SOHO' : 'CBN Fiber Pro') : formData.paketLayanan} ${formData.paketSpec}`
                 ) : (
                   <span style={{ color: '#94A3B8', fontWeight: 400 }}>—</span>
                 )}

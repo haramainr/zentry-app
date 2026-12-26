@@ -118,15 +118,24 @@ export const PAYMENT_TERMS = [
   'SOHO': {
     'Fiber Soho': {
       speeds: ['50 Mbps', '80 Mbps', '100 Mbps'],
-      terms: ['Bulanan (Regular)', 'Advance Pay 6 Get 7', 'Advance Pay 12 Get 14'],
+      terms: [
+        'GI Bulanan (Regular)',
+        'GI Advance Pay 6 Get 7',
+        'GI Advance Pay 12 Get 14',
+        'PIK 2 Bulanan (Regular)',
+        'PIK 2 Advance Pay 6 Get 7',
+        'PIK 2 Advance Pay 12 Get 14'
+      ],
       monthlyPrices: {
         '50 Mbps': { setupFee: 0, basicPrice: 500000 },
         '80 Mbps': { setupFee: 0, basicPrice: 800000 },
         '100 Mbps': { setupFee: 0, basicPrice: 1200000 }
       },
       prices: {
-        'Advance Pay 6 Get 7': { '50 Mbps': 3000000, '80 Mbps': 4800000, '100 Mbps': 7200000 },
-        'Advance Pay 12 Get 14': { '50 Mbps': 6000000, '80 Mbps': 9600000, '100 Mbps': 14400000 }
+        'GI Advance Pay 6 Get 7': { '50 Mbps': 3000000, '80 Mbps': 4800000, '100 Mbps': 7200000 },
+        'GI Advance Pay 12 Get 14': { '50 Mbps': 6000000, '80 Mbps': 9600000, '100 Mbps': 14400000 },
+        'PIK 2 Advance Pay 6 Get 7': { '50 Mbps': 3000000, '80 Mbps': 4800000, '100 Mbps': 7200000 },
+        'PIK 2 Advance Pay 12 Get 14': { '50 Mbps': 6000000, '80 Mbps': 9600000, '100 Mbps': 14400000 }
       }
     }
   },
