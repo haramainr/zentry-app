@@ -521,22 +521,21 @@ export async function POST(req: NextRequest) {
             color: rgb(1, 1, 1),
           });
 
-          // Rapatkan posisi X tepat setelah masing-masing label (CBN Fiber / Safe / Pro)
           const paketXMap: Record<string, number> = {
-            Text3: 62.5,
-            Text4: 74.5,
-            Text5: 72.0,
+            Text3: 60.5,
+            Text4: 73.5,
+            Text5: 71.0,
           };
           const paketYMap: Record<string, number> = {
-            Text3: 482.2,
-            Text4: 463.4,
-            Text5: 442.2,
+            Text3: 483.95,
+            Text4: 463.89,
+            Text5: 443.82,
           };
 
           firstPage.drawText(value, {
             x: paketXMap[fieldName] ?? rect.x + 2,
             y: paketYMap[fieldName] ?? rect.y + 3.2,
-            size: 10,
+            size: 8.0,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
           });
@@ -560,6 +559,8 @@ export async function POST(req: NextRequest) {
         const field = form.getTextField(fieldName);
         const widgets = field.acroField.getWidgets();
         if (widgets.length > 0) {
+          widgets.forEach((w: any) => w.dict.delete(PDFName.of('MK')));
+          field.defaultUpdateAppearances(helveticaFont);
           const rect = widgets[0].getRectangle();
           // Tutup garis titik-titik pada baris perangkat yang terisi tanpa memotong label di kiri
           firstPage.drawRectangle({
@@ -571,10 +572,21 @@ export async function POST(req: NextRequest) {
           });
         }
       } catch {}
-      const textWidth = helveticaBoldFont.widthOfTextAtSize(text, 9);
-      const alignedOffset = Math.max(8, Math.min(11, Math.round(98 - textWidth)));
-      const yOff = fieldName === 'Text42' ? 0.8 : 2.5;
-      drawCustomFieldText(fieldName, text, yOff, 9, true, alignedOffset, 98);
+      const deviceBaselineMap: Record<string, number> = {
+        Text41: 476.15,
+        Text42: 462.10,
+        Text48: 450.30,
+      };
+      const startX = 366.5;
+      const effectiveMaxWidth = 93;
+      const fittedSize = fitFontSize(text, helveticaBoldFont, 7.5, effectiveMaxWidth);
+      firstPage.drawText(text, {
+        x: fieldName === 'Text48' ? 314.0 : startX,
+        y: deviceBaselineMap[fieldName] ?? 450.30,
+        size: fittedSize,
+        font: helveticaBoldFont,
+        color: rgb(0, 0, 0),
+      });
     };
 
     const PIK_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
@@ -828,7 +840,7 @@ export async function POST(req: NextRequest) {
         });
         firstPage.drawText(':', {
           x: 315.0,
-          y: 90.4,
+          y: 90.24,
           size: 6,
           font: helveticaFont,
           color: rgb(0, 0, 0),
@@ -837,36 +849,36 @@ export async function POST(req: NextRequest) {
         maxNotesWidth = Math.min(maxNotesWidth, width - 16 - notesStartX);
       }
 
-      const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 9, maxNotesWidth);
-      if (singleSize >= 6.75) {
+      const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 8, maxNotesWidth);
+      if (singleSize >= 6.5) {
         firstPage.drawText(cleanCatatan, {
           x: notesStartX,
-          y: 90.4,
+          y: 90.24,
           size: singleSize,
           font: helveticaBoldFont,
           color: rgb(0, 0, 0)
         });
       } else {
-        const split = splitVasLine(cleanCatatan, maxNotesWidth, 7.5);
+        const split = splitVasLine(cleanCatatan, maxNotesWidth, 7.2);
         if (split) {
           firstPage.drawText(split[0], {
             x: notesStartX,
-            y: 91.0,
-            size: 7.5,
+            y: 90.5,
+            size: 7.2,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
           });
           firstPage.drawText(split[1], {
             x: notesStartX,
             y: 81.5,
-            size: 7.5,
+            size: 7.2,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
           });
         } else {
           firstPage.drawText(cleanCatatan, {
             x: notesStartX,
-            y: 90.4,
+            y: 90.24,
             size: singleSize,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
