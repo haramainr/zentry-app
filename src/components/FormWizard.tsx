@@ -11,7 +11,8 @@ import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMAR
 
 const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
 
-const getFixedAreaSetupFee = (area: string, promoTerm: string): string | null => {
+const getFixedAreaSetupFee = (area: string, promoTerm: string, paketSpec?: string): string | null => {
+  if (JMS_AREAS.includes(area) && /\b1\s*Gbps\b/i.test(paketSpec || '')) return '0';
   if (area === 'Golf Island') return '0';
   if (area === 'PIK 1 JMS') return promoTerm?.includes('Advance Pay') ? '0' : '250000';
   if (area === 'PIK 2 JMS') return promoTerm?.includes('Advance Pay') ? '0' : '200000';
@@ -508,7 +509,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const initialArea = parsedExtras.area || (isJmsMode ? 'PIK 1 JMS' : 'Regular FS');
   const initialPromoTerm = parsedExtras.promoTerm || 'Bulanan (Regular)';
   const isInitialPik = JMS_AREAS.includes(initialArea);
-  const fixedInitialSetupFee = initialData?.paket_spec ? getFixedAreaSetupFee(initialArea, initialPromoTerm) : null;
+  const fixedInitialSetupFee = initialData?.paket_spec ? getFixedAreaSetupFee(initialArea, initialPromoTerm, initialData.paket_spec) : null;
   const initialVas = parsedVas.length > 0
     ? parsedVas
     : (isInitialPik ? ['Dens Go Premium (Free)', 'Drama Hits (Free)'] : []);
@@ -941,7 +942,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               }
             }
             newData.biayaLainnya = '5000';
-            const fixedSetupFee = getFixedAreaSetupFee(newData.area, newData.promoTerm);
+            const fixedSetupFee = getFixedAreaSetupFee(newData.area, newData.promoTerm, newData.paketSpec);
             if (fixedSetupFee !== null) {
               newData.biayaPemasangan = fixedSetupFee;
             }

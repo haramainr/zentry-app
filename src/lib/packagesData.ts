@@ -90,7 +90,7 @@ export const PAYMENT_TERMS = [
         '100 Mbps': { setupFee: 250000, basicPrice: 399000 },
         '300 Mbps': { setupFee: 250000, basicPrice: 699000 },
         '500 Mbps': { setupFee: 250000, basicPrice: 999000 },
-        '1 Gbps': { setupFee: 250000, basicPrice: 3999000 }
+        '1 Gbps': { setupFee: 0, basicPrice: 3999000 }
       },
       prices: {
         'Advance Pay 6 Get 7': { '50 Mbps': 1794000, '100 Mbps': 2394000, '300 Mbps': 4194000, '500 Mbps': 5994000, '1 Gbps': 23994000 },
@@ -107,7 +107,7 @@ export const PAYMENT_TERMS = [
         '100 Mbps': { setupFee: 200000, basicPrice: 399000 },
         '300 Mbps': { setupFee: 200000, basicPrice: 699000 },
         '500 Mbps': { setupFee: 200000, basicPrice: 999000 },
-        '1 Gbps': { setupFee: 200000, basicPrice: 3999000 }
+        '1 Gbps': { setupFee: 0, basicPrice: 3999000 }
       },
       prices: {
         'Advance Pay 6 Get 7': { '50 Mbps': 1794000, '100 Mbps': 2394000, '300 Mbps': 4194000, '500 Mbps': 5994000, '1 Gbps': 23994000 },
