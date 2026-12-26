@@ -284,13 +284,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     rQtyRaw: string,
     cPriceRaw: string,
     cQtyRaw: string,
-    promoTerm: string
+    promoTerm: string,
+    area?: string
   ) => {
     let total = 0;
     const qtySBox = parseInt(sQtyRaw) || 0;
     if (sBox && SMARTBOX_PRICES[sBox]) {
       const unitQty = qtySBox > 0 ? qtySBox : 1;
-      total += SMARTBOX_PRICES[sBox] * unitQty * getStbMonthMultiplier(promoTerm);
+      const unitPrice = sBox === 'DensTV V.3' && JMS_AREAS.includes(area || '') ? 60000 : SMARTBOX_PRICES[sBox];
+      total += unitPrice * unitQty * getStbMonthMultiplier(promoTerm);
     }
     const rPrice = parseInt(rPriceRaw) || 0;
     const rQty = parseInt(rQtyRaw) || 0;
@@ -371,12 +373,28 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               updated.routerQty,
               updated.customPrice,
               updated.customQty,
-              updated.promoTerm
+              updated.promoTerm,
+              updated.area
             ).toString();
             if (updated.biayaPerangkat !== expectedPerangkat) {
               updated.biayaPerangkat = expectedPerangkat;
               changed = true;
             }
+         }
+      } else if (updated.smartboxText && SMARTBOX_PRICES[updated.smartboxText] && JMS_AREAS.includes(updated.area)) {
+         const expectedPerangkat = calculatePerangkatTotal(
+           updated.smartboxText,
+           updated.smartboxQty,
+           updated.routerPrice,
+           updated.routerQty,
+           updated.customPrice,
+           updated.customQty,
+           updated.promoTerm,
+           updated.area
+         ).toString();
+         if (updated.biayaPerangkat !== expectedPerangkat) {
+           updated.biayaPerangkat = expectedPerangkat;
+           changed = true;
          }
       }
 
@@ -545,7 +563,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     routerText: isInitialPik ? 'Huawei dari JMS' : (parsedExtras.routerText || ''),
     routerPrice: parsedExtras.routerPrice || '',
     smartboxQty: initialData?.smartbox_qty ? initialData.smartbox_qty.toString() : (parsedExtras.smartboxQty || ''),
-    smartboxText: (parsedExtras.smartboxText || '').replace(' STB', '') === 'DensTV' ? 'STB Vision+' : (parsedExtras.smartboxText || '').replace(' STB', ''),
+    smartboxText: (() => {
+      const normalized = (parsedExtras.smartboxText || '').replace(' (Area JMS)', '').replace(' STB', '');
+      return normalized === 'DensTV' ? 'STB Vision+' : normalized;
+    })(),
     customQty: parsedExtras.customQty || '',
     customText: parsedExtras.customText || '',
     customPrice: parsedExtras.customPrice || '',
@@ -636,6 +657,11 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         newData.vas = [];
         newData.routerText = '';
         newData.routerQty = '';
+        if (JMS_AREAS.includes(newData.area) && newData.smartboxText === 'STB Vision+') {
+          newData.smartboxText = '';
+          newData.smartboxQty = '';
+          newData.biayaPerangkat = '0';
+        }
       } else if (name === 'paketLayanan') {
         const areaData = PACKAGES_DATA[newData.area] || {};
         const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
@@ -737,7 +763,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             newData.routerQty,
             newData.customPrice,
             newData.customQty,
-            newData.promoTerm
+            newData.promoTerm,
+            newData.area
           ).toString();
           newData.biayaAddons = '0';
           newData.biayaLainnya = '5000';
@@ -867,7 +894,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             newData.routerQty,
             newData.customPrice,
             newData.customQty,
-            newData.promoTerm
+            newData.promoTerm,
+            newData.area
           ).toString();
           newData.biayaAddons = '0';
           newData.biayaLainnya = '5000';
@@ -976,7 +1004,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             newData.routerQty,
             newData.customPrice,
             newData.customQty,
-            newData.promoTerm
+            newData.promoTerm,
+            newData.area
           ).toString();
         }
 
@@ -1012,7 +1041,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           name === 'routerQty' ? value : newData.routerQty,
           name === 'customPrice' ? value : newData.customPrice,
           name === 'customQty' ? value : newData.customQty,
-          newData.promoTerm
+          newData.promoTerm,
+          newData.area
         ).toString();
       }
       
@@ -1116,7 +1146,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         prev.routerQty,
         prev.customPrice,
         prev.customQty,
-        prev.promoTerm
+        prev.promoTerm,
+        prev.area
       );
       
       const baseLainnya = 5000;
@@ -2668,9 +2699,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Pilihan Perangkat</label>
                     <select name="smartboxText" className="input-field" value={formData.smartboxText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }}>
                       <option value="">-- Pilih --</option>
-                      <option value="STB Vision+">STB Vision+ (Rp 45.000)</option>
-                      <option value="DensTV V.3">DensTV V.3 (Rp 55.000)</option>
-                      <option value="DensTV V.3 (Area JMS)">DensTV V.3 Area JMS (Rp 60.000)</option>
+                      {!isJmsArea && <option value="STB Vision+">STB Vision+ (Rp 45.000)</option>}
+                      <option value="DensTV V.3">DensTV V.3 ({isJmsArea ? 'Rp 60.000' : 'Rp 55.000'})</option>
                     </select>
                   </div>
                   <div>

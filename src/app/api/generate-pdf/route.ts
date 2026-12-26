@@ -549,7 +549,9 @@ export async function POST(req: NextRequest) {
       checkBox('Button32', true);
       if (data.smartboxQty) drawCenteredText('Text47', data.smartboxQty.toString(), 9);
       if (data.smartboxText) {
-        const smartboxLabel = data.smartboxText === 'DensTV' ? 'STB Vision+' : data.smartboxText.replace(' STB', '');
+        const smartboxLabel = data.smartboxText === 'DensTV'
+          ? 'STB Vision+'
+          : data.smartboxText.replace(' (Area JMS)', '').replace(' STB', '');
         drawCustomFieldText('Text42', smartboxLabel, 3, 9, true, 40);
       }
     }
