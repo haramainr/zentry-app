@@ -1482,6 +1482,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   };
 
   const [isGeneratingCbn, setIsGeneratingCbn] = useState(false);
+  const [loadingStatus, setLoadingStatus] = useState('Menyiapkan dokumen...');
 
   const fetchCbnPdfUrl = async (overrides?: {
     savedDraftId?: string | null;
@@ -1598,6 +1599,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     }
 
     const effectiveMode = downloadMode || 'both';
+    setLoadingStatus('Menyimpan data pendaftaran...');
     setIsSubmitting(true);
     try {
       const savedDraftId = await handleSaveDraft(true, true);
@@ -1606,6 +1608,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       const shouldDownloadJms = isJmsArea && (effectiveMode === 'both' || effectiveMode === 'jms');
 
       if (shouldDownloadCbn) {
+        setLoadingStatus('Menyusun Formulir CBN...');
         const cachedCbnUrl = await fetchCbnPdfUrl({
           savedDraftId,
           effectiveSalesName,
@@ -1614,6 +1617,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           effectiveLeaderSignature,
         });
         if (format === 'jpg') {
+          setLoadingStatus('Mengonversi Formulir CBN ke JPG...');
           setIsConvertingToJpg(true);
           try {
             const pdfBlob = await (await fetch(cachedCbnUrl)).blob();
@@ -1637,11 +1641,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           // Beri jeda singkat agar browser tidak memblokir unduhan ke-2 secara bersamaan
           await new Promise((resolve) => setTimeout(resolve, 450));
         }
+        setLoadingStatus('Menyusun Formulir JMS...');
         const jmsBlob = await fetchJmsPdfBlob();
         const cachedJmsUrl = window.URL.createObjectURL(jmsBlob);
         setJmsBlobUrl(cachedJmsUrl);
 
         if (format === 'jpg') {
+          setLoadingStatus('Mengonversi Formulir JMS ke JPG...');
           const jmsJpgBlob = await convertPdfBlobToJpgBlob(jmsBlob);
           triggerBlobDownload(jmsJpgBlob, `Form_JMS_${customerName}.jpg`);
         } else {
@@ -1649,19 +1655,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         }
       }
 
-      if (shouldDownloadCbn && shouldDownloadJms) {
-        alert(`Form CBN & Form JMS berhasil di-generate dan diunduh (${format.toUpperCase()})!`);
-      } else if (shouldDownloadJms) {
-        alert(`Form JMS berhasil di-generate dan diunduh (${format.toUpperCase()})!`);
-      } else {
-        alert(
-          format === 'jpg'
-            ? 'Form CBN berhasil di-generate dan otomatis diunduh dalam format JPG!'
-            : 'PDF Form CBN berhasil di-generate dan diunduh!'
-        );
-      }
-
-      // Set form as submitted to show the success screen with buttons
+      // Langsung tampilkan halaman Pendaftaran Tersimpan tanpa browser alert popup
       setIsSubmitted(true);
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3801,35 +3795,101 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       )}
 
       {/* GLOBAL LOADING OVERLAY */}
-      {isSubmitting && (
+      {isSubmitting && typeof document !== 'undefined' && createPortal(
         <div style={{
           position: 'fixed',
-          top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(15, 23, 42, 0.75)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 9999,
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.55)',
+          backdropFilter: 'blur(3px)',
+          zIndex: 99999,
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'white',
-          animation: 'fadeIn 0.2s ease-out'
+          padding: '16px',
         }}>
           <div style={{
-            background: 'white',
-            padding: '32px 48px',
-            borderRadius: '16px',
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '14px',
+            padding: '26px 28px 24px',
+            width: '100%',
+            maxWidth: '340px',
+            boxShadow: '0 20px 40px rgba(15, 23, 42, 0.18)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-            color: '#0F172A'
+            textAlign: 'center',
           }}>
-            <Loader2 size={48} color="#10B981" className="animate-spin" style={{ marginBottom: '16px' }} />
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: 700 }}>Memproses Dokumen</h3>
-            <p style={{ margin: 0, color: '#64748B', fontSize: '0.95rem' }}>Harap tunggu sebentar, dokumen sedang di-generate...</p>
+            <img
+              src="/zentryx-logo.png"
+              alt="ZentryX"
+              style={{
+                width: '116px',
+                height: 'auto',
+                objectFit: 'contain',
+                marginBottom: '18px',
+                display: 'block',
+              }}
+            />
+
+            <div style={{
+              width: '100%',
+              height: '4px',
+              borderRadius: '9999px',
+              backgroundColor: '#E2E8F0',
+              overflow: 'hidden',
+              marginBottom: '16px',
+              position: 'relative',
+            }}>
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                width: '42%',
+                borderRadius: '9999px',
+                backgroundColor: '#0F172A',
+                animation: 'zentryDocProgress 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+              }} />
+            </div>
+
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              marginBottom: '4px',
+            }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '9999px',
+                  border: '2px solid #CBD5E1',
+                  borderTopColor: '#0F172A',
+                  display: 'inline-block',
+                  flexShrink: 0,
+                  animation: 'zentryDocSpin 0.75s linear infinite',
+                }}
+              />
+              <h3 style={{ margin: 0, fontSize: '0.96rem', fontWeight: 700, color: '#0F172A' }}>
+                Memproses Dokumen
+              </h3>
+            </div>
+            <p style={{ margin: 0, color: '#64748B', fontSize: '0.8rem', lineHeight: 1.45 }}>
+              {loadingStatus}
+            </p>
           </div>
-        </div>
+          <style>{`
+            @keyframes zentryDocSpin {
+              to { transform: rotate(360deg); }
+            }
+            @keyframes zentryDocProgress {
+              0% { left: -42%; }
+              100% { left: 100%; }
+            }
+          `}</style>
+        </div>,
+        document.body
       )}
     </div>
   );
