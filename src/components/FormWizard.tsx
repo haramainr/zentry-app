@@ -7,7 +7,7 @@ import SignaturePadCanvas, { normalizeSignatureSrc, readSignatureFileAsDataUrl }
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
 import { generateWaTemplate } from "@/lib/waGenerator";
-import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES, sortVasList } from '@/lib/packagesData';
+import { PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES, sortVasList } from '@/lib/packagesData';
 
 const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
 
@@ -350,7 +350,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       }
 
       // If biayaLainnya is 0 for regular promos, force it to 5000
-      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && PACKAGES_DATA['Regular FS']?.['Fiber Reguler']?.speeds?.includes(updated.paketSpec)) {
+      if (updated.biayaLainnya === '0' && updated.area === 'Regular FS' && ['Fiber', 'Safe'].includes(updated.paketLayanan) && PACKAGES_DATA['Regular FS']?.[CATEGORY_MAP[updated.paketLayanan]]?.speeds?.includes(updated.paketSpec)) {
          updated.biayaLainnya = '5000';
          changed = true;
       }
@@ -615,15 +615,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     total: 0
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const target = e.target as HTMLInputElement;
-    const { name, value, type, checked } = target;
+  const applyFieldChange = (name: string, value: string, type: string = 'text', checked: boolean = false) => {
     if (['area', 'paketLayanan', 'promoTerm', 'paketSpec'].includes(name)) {
       setIsVasLocked(true);
     }
 
     setFormData(prev => {
-        let actualValue = type === 'checkbox' ? checked : value;
+        let actualValue: string | boolean = type === 'checkbox' ? checked : value;
         if (name === 'username' || name === 'email') {
           actualValue = typeof actualValue === 'string' ? actualValue.toLowerCase() : actualValue;
         }
@@ -831,6 +829,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
           newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
@@ -851,6 +850,37 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['20 Mbps + STB V.3', '20 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 20 Mbps + STB V.3 / STB Vision+
+          newData.vas = [
+            'Genflix Premium (Free)',
+            'Speedboost +50Mbps',
+            'CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)'
+          ];
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+          newData.biayaPaket = resolveOverridePrice(189000);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps', '150 Mbps', '200 Mbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps
           newData.vas = [
@@ -866,13 +896,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
-            newData.biayaLainnya = '5000';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
-        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix'].includes(newData.paketSpec)) {
-          // OVERRIDE FOR FIBER SAFE 100, 150 Mbps + DramaFlix
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps + DramaFlix', '150 Mbps + DramaFlix', '200 Mbps + DramaFlix'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps + DramaFlix
           newData.vas = [
             'DramaFlix +50Mbps',
             'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)',
@@ -880,11 +911,87 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           ];
 
           let basicPrice = 219000;
-          if (newData.paketSpec === '150 Mbps + DramaFlix') basicPrice = 249000;
+          if (newData.paketSpec.startsWith('150 Mbps')) basicPrice = 249000;
+          if (newData.paketSpec.startsWith('200 Mbps')) basicPrice = 359000;
 
           newData.biayaPaket = resolveOverridePrice(basicPrice);
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3', '100 Mbps + STB Vision+', '150 Mbps + STB Vision+', '200 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps + STB V.3 / STB Vision+
+          newData.vas = [
+            'Speedboost +50Mbps',
+            'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+
+          let basicPrice = 219000;
+          if (newData.paketSpec.startsWith('150 Mbps')) basicPrice = 249000;
+          if (newData.paketSpec.startsWith('200 Mbps')) basicPrice = 359000;
+
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['100 Mbps + STB V.3 + DramaFlix', '150 Mbps + STB V.3 + DramaFlix', '200 Mbps + STB V.3 + DramaFlix', '100 Mbps + STB Vision+ + DramaFlix', '150 Mbps + STB Vision+ + DramaFlix', '200 Mbps + STB Vision+ + DramaFlix'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 100, 150, 200 Mbps + STB + DramaFlix
+          newData.vas = [
+            'DramaFlix +50Mbps',
+            'Speedboost +50Mbps',
+            'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+
+          let basicPrice = 219000;
+          if (newData.paketSpec.startsWith('150 Mbps')) basicPrice = 249000;
+          if (newData.paketSpec.startsWith('200 Mbps')) basicPrice = 359000;
+
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
           newData.biayaAddons = '0';
           newData.biayaLainnya = '5000';
           newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
@@ -1032,6 +1139,54 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '300 Mbps + DramaFlix') {
+          // OVERRIDE FOR FIBER SAFE 300 Mbps + DramaFlix
+          newData.vas = [
+            'DramaFlix +50Mbps',
+            'CBN Fiber Safe July 2026 Package 3 (300 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+          newData.biayaPaket = resolveOverridePrice(449000);
+          newData.biayaPemasangan = '0';
+          newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['300 Mbps + STB V.3', '300 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 300 Mbps + STB V.3 / STB Vision+
+          newData.vas = [
+            'Speedboost +50Mbps',
+            'CBN Fiber Safe July 2026 Package 3 (300 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+          newData.biayaPaket = resolveOverridePrice(449000);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
         } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['500 Mbps', '1 Gbps'].includes(newData.paketSpec)) {
           // OVERRIDE FOR FIBER SAFE 500 Mbps & 1 Gbps
           newData.vas = [
@@ -1147,6 +1302,63 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       }
       
       return newData;
+    });
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const target = e.target as HTMLInputElement;
+    applyFieldChange(target.name, target.value, target.type, target.checked);
+  };
+
+  const handlePackageCardSelect = (cat: 'Fiber' | 'Safe' | 'Soho') => {
+    setIsVasLocked(true);
+    setFormData(prev => {
+      const inJms = JMS_AREAS.includes(prev.area) || isJmsMode;
+      const nextArea = inJms ? prev.area : (cat === 'Soho' ? 'Pro' : 'Regular FS');
+      if (prev.paketLayanan === cat && prev.area === nextArea) {
+        return prev;
+      }
+
+      const nextAreaData = PACKAGES_DATA[nextArea] || {};
+      const nextCategory = CATEGORY_MAP[cat];
+      const newTerms = (nextAreaData[nextCategory]?.terms) || [];
+      const nextTerm = newTerms.includes(prev.promoTerm)
+        ? prev.promoTerm
+        : (newTerms[0] || 'Bulanan (Regular)');
+
+      const nextData = {
+        ...prev,
+        area: nextArea,
+        paketLayanan: cat,
+        promoTerm: nextTerm,
+        paketSpec: '',
+        biayaPaket: '0',
+        biayaPemasangan: '0',
+        biayaTambahan: '0',
+        biayaServices: '0',
+        biayaAddons: '0',
+        biayaPerangkat: '0',
+        ...(inJms
+          ? {
+              vas: ['Dens Go Premium (Free)', 'Drama Hits (Free)'],
+              routerText: 'Huawei dari JMS',
+              routerQty: prev.routerQty && Number(prev.routerQty) > 0 ? prev.routerQty : '1',
+            }
+          : {
+              vas: [],
+              routerText: '',
+              routerQty: '',
+              smartboxText: '',
+              smartboxQty: '',
+            }),
+      };
+
+      const autoNotes = getAutoNotes(nextArea, nextCategory, nextTerm);
+      if (autoNotes) {
+        nextData.catatan = autoNotes;
+      }
+
+      return nextData;
     });
   };
 
@@ -2539,82 +2751,210 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           {currentStep === 3 && (
             <div className="animate-fade-in">
               {(() => {
-                const areaData = PACKAGES_DATA[formData.area] || {};
-              const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
-              const selectedCategoryName = categoryMap[formData.paketLayanan];
-              
-              let availableTerms: string[] = [];
-              if (areaData[selectedCategoryName]) {
-                availableTerms = areaData[selectedCategoryName].terms || [];
-              } else {
-                availableTerms = Array.from(new Set(Object.values(areaData).flatMap((cat: any) => cat.terms || []))) as string[];
-              }
+                const showAreaSelector = isJmsMode || isJmsArea;
+                const getCardArea = (cat: string) =>
+                  showAreaSelector ? formData.area : (cat === 'Soho' ? 'Pro' : 'Regular FS');
 
-              return (
-                <>
-                  <div className="flex stack-mobile gap-md" style={{ marginBottom: 'var(--spacing-md)' }}>
-                    <div className="input-group" style={{ flex: 1 }}>
-                      <label className="input-label">Servis</label>
-                      <select name="area" className="input-field" value={formData.area} onChange={handleChange}>
-                        {(isJmsMode
-                          ? JMS_AREAS
-                          : AREAS.filter(a => !JMS_AREAS.includes(a) || a === formData.area)
-                        ).map(a => (
-                          <option key={a} value={a}>{a}</option>
-                        ))}
-                      </select>
-                      {isJmsArea && (
-                        <div style={{ marginTop: '5px', fontSize: '0.74rem', color: '#0369A1', fontWeight: 500 }}>
-                          Otomatis menyertakan Form JMS ({formData.area}) untuk diunduh di langkah akhir.
-                        </div>
-                      )}
-                    </div>
-                    <div className="input-group" style={{ flex: 1 }}>
-                      <label className="input-label">Promo</label>
-                      <select name="promoTerm" className="input-field" value={formData.promoTerm} onChange={handleChange}>
-                        {availableTerms.map(t => (
-                          <option key={t} value={t}>
-                            {getAutoNotes(formData.area, selectedCategoryName, t) || t}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                const activeArea = getCardArea(formData.paketLayanan);
+                const activeAreaData = PACKAGES_DATA[activeArea] || {};
+                const selectedCategoryName = CATEGORY_MAP[formData.paketLayanan];
+
+                let availableTerms: string[] = [];
+                if (activeAreaData[selectedCategoryName]) {
+                  availableTerms = activeAreaData[selectedCategoryName].terms || [];
+                } else {
+                  availableTerms = Array.from(new Set(Object.values(activeAreaData).flatMap((cat: any) => cat.terms || []))) as string[];
+                }
+
+                const packageMeta: Record<'Fiber' | 'Safe' | 'Soho', { title: string; subtitle: string }> = {
+                  Fiber: {
+                    title: 'CBN Fiber Home',
+                    subtitle: 'Paket internet rumahan (termasuk opsi DramaFlix & STB)',
+                  },
+                  Safe: {
+                    title: 'CBN Fiber Safe',
+                    subtitle: 'Paket internet + Personal Cyber Insurance (AON & Chubb)',
+                  },
+                  Soho: {
+                    title: formData.area === 'SOHO' ? 'CBN Fiber SOHO' : 'CBN Fiber Pro',
+                    subtitle: 'Paket bisnis / kantor dengan prioritas layanan SOHO',
+                  },
+                };
+
+                const selectStyles = {
+                  control: (base: any, state: any) => ({
+                    ...base,
+                    minHeight: '42px',
+                    borderRadius: '10px',
+                    borderColor: state.isFocused ? 'var(--solasi-blue)' : 'var(--border-color)',
+                    boxShadow: state.isFocused ? '0 0 0 3px rgba(37, 99, 235, 0.1)' : 'none',
+                    backgroundColor: '#FFFFFF',
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }),
+                  menu: (base: any) => ({
+                    ...base,
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    border: '1px solid #E2E8F0',
+                    boxShadow: '0 10px 25px rgba(15, 23, 42, 0.1)',
+                    zIndex: 40,
+                  }),
+                  menuList: (base: any) => ({
+                    ...base,
+                    padding: '6px',
+                  }),
+                  option: (base: any, state: any) => ({
+                    ...base,
+                    borderRadius: '7px',
+                    padding: '9px 12px',
+                    fontSize: '0.85rem',
+                    lineHeight: 1.35,
+                    whiteSpace: 'normal',
+                    backgroundColor: state.isSelected ? '#0F172A' : state.isFocused ? '#F1F5F9' : 'transparent',
+                    color: state.isSelected ? '#FFFFFF' : '#0F172A',
+                    fontWeight: state.isSelected ? 600 : 500,
+                    cursor: 'pointer',
+                  }),
+                  singleValue: (base: any) => ({
+                    ...base,
+                    whiteSpace: 'normal',
+                    lineHeight: 1.35,
+                    color: '#0F172A',
+                    fontWeight: 500,
+                  }),
+                };
+
+                const promoOptions = availableTerms.map(t => ({
+                  value: t,
+                  label: getAutoNotes(activeArea, selectedCategoryName, t) || t,
+                }));
+
+                const renderPromoSelect = () => (
+                  <div className="input-group" style={{ flex: 1 }}>
+                    <label className="input-label">Promo</label>
+                    <Select
+                      instanceId="step3-promo-select"
+                      name="promoTerm"
+                      isSearchable={false}
+                      options={promoOptions}
+                      value={promoOptions.find(opt => opt.value === formData.promoTerm) || null}
+                      onChange={(opt: any) => opt && applyFieldChange('promoTerm', opt.value)}
+                      styles={selectStyles}
+                    />
                   </div>
+                );
 
-                  <div className="input-group">
-                    <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Paket Layanan Utama</label>
-                    <div className="flex-col gap-sm">
-                      {['Fiber', 'Safe', 'Soho'].map((cat) => {
-                        const categoryMap: Record<string, string> = { 'Fiber': 'Fiber Reguler', 'Safe': 'Fiber Safe', 'Soho': 'Fiber Soho' };
-                        const categoryName = categoryMap[cat];
-                        const hasCategory = areaData && areaData[categoryName];
-                        
-                        if (!hasCategory) return null; // Hide if not available in this area
-                        
-                        return (
-                          <div key={cat} className="card flex gap-md" style={{ padding: 'var(--spacing-md)', borderColor: formData.paketLayanan === cat ? 'var(--solasi-blue)' : 'var(--border-color)', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '140px' }}>
-                              <input type="radio" name="paketLayanan" value={cat} checked={formData.paketLayanan === cat} onChange={handleChange} style={{ flexShrink: 0 }} />
-                              <span style={{ fontWeight: 600 }}>
-                                {cat === 'Fiber' ? 'CBN Fiber' : cat === 'Safe' ? 'CBN Fiber Safe' : (formData.area === 'SOHO' ? 'CBN Fiber SOHO' : 'CBN Fiber Pro')}
-                              </span>
-                            </div>
-                            {formData.paketLayanan === cat && (
-                              <select name="paketSpec" className="input-field" value={formData.paketSpec} onChange={handleChange} style={{ flex: '1 1 150px' }}>
-                                <option value="">-- Pilih Kecepatan --</option>
-                                {areaData[categoryName].speeds.map((speed: string) => (
-                                  <option key={speed} value={speed}>{speed}</option>
-                                ))}
-                              </select>
-                            )}
+                return (
+                  <>
+                    {showAreaSelector && (
+                      <div className="flex stack-mobile gap-md" style={{ marginBottom: 'var(--spacing-md)' }}>
+                        <div className="input-group" style={{ flex: 1 }}>
+                          <label className="input-label">Area PIK / JMS</label>
+                          <Select
+                            instanceId="step3-area-select"
+                            name="area"
+                            isSearchable={false}
+                            options={JMS_AREAS.map(a => ({ value: a, label: a }))}
+                            value={{ value: formData.area, label: formData.area }}
+                            onChange={(opt: any) => opt && applyFieldChange('area', opt.value)}
+                            styles={selectStyles}
+                          />
+                          <div style={{ marginTop: '5px', fontSize: '0.74rem', color: '#0369A1', fontWeight: 500 }}>
+                            Otomatis menyertakan Form JMS ({formData.area}) untuk diunduh di langkah akhir.
                           </div>
-                        );
-                      })}
+                        </div>
+                        {renderPromoSelect()}
+                      </div>
+                    )}
+
+                    <div className="input-group">
+                      <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Paket Layanan Utama</label>
+                      <div className="flex-col gap-sm">
+                        {(['Fiber', 'Safe', 'Soho'] as const).map((cat) => {
+                          const categoryName = CATEGORY_MAP[cat];
+                          const cardArea = getCardArea(cat);
+                          const cardAreaData = PACKAGES_DATA[cardArea] || {};
+                          const categoryConfig = cardAreaData[categoryName];
+
+                          if (!categoryConfig) return null;
+
+                          const isSelected = formData.paketLayanan === cat;
+                          const meta = packageMeta[cat];
+                          const speedOptions = (categoryConfig.speeds || []).map((speed: string) => ({
+                            value: speed,
+                            label: speed,
+                          }));
+
+                          return (
+                            <div
+                              key={cat}
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => handlePackageCardSelect(cat)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  handlePackageCardSelect(cat);
+                                }
+                              }}
+                              className="card flex gap-md"
+                              style={{
+                                padding: 'var(--spacing-md)',
+                                cursor: 'pointer',
+                                borderWidth: isSelected ? '1.5px' : '1px',
+                                borderColor: isSelected ? 'var(--solasi-blue)' : 'var(--border-color)',
+                                backgroundColor: isSelected ? '#F8FAFC' : '#FFFFFF',
+                                flexWrap: 'wrap',
+                                alignItems: 'center',
+                                transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', minWidth: '180px', flex: '1 1 200px' }}>
+                                <input
+                                  type="radio"
+                                  name="paketLayanan"
+                                  value={cat}
+                                  checked={isSelected}
+                                  onChange={() => handlePackageCardSelect(cat)}
+                                  style={{ flexShrink: 0, marginTop: '4px', cursor: 'pointer' }}
+                                />
+                                <div>
+                                  <div style={{ fontWeight: 700, color: '#0F172A' }}>{meta.title}</div>
+                                  <div style={{ fontSize: '0.74rem', color: '#64748B', marginTop: '2px', lineHeight: 1.35 }}>
+                                    {meta.subtitle}
+                                  </div>
+                                </div>
+                              </div>
+                              {isSelected && (
+                                <div onClick={(e) => e.stopPropagation()} style={{ flex: '1 1 230px', minWidth: '210px' }}>
+                                  <Select
+                                    instanceId={`paket-spec-select-${cat}`}
+                                    name="paketSpec"
+                                    options={speedOptions}
+                                    value={speedOptions.find((opt: any) => opt.value === formData.paketSpec) || null}
+                                    onChange={(opt: any) => applyFieldChange('paketSpec', opt ? opt.value : '')}
+                                    placeholder="-- Pilih atau ketik kecepatan --"
+                                    menuPlacement="auto"
+                                    maxMenuHeight={280}
+                                    styles={selectStyles}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                </>
-              );
-            })()}
+
+                    {!showAreaSelector && (
+                      <div style={{ marginTop: 'var(--spacing-md)' }}>
+                        {renderPromoSelect()}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
             {(() => {
               const effectiveVasLocked = isVasLocked || isJmsArea;
