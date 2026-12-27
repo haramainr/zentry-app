@@ -207,12 +207,14 @@ export default function DeveloperSidebar() {
 
       {/* Mobile Topbar for Developer */}
       <div className="mobile-topbar" style={{ backgroundColor: '#0C0C0E', borderBottom: '1px solid #27272A' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <button 
+            type="button"
+            aria-label="Buka Menu"
             onClick={() => setMobileOpen(true)}
-            style={{ background: 'none', border: 'none', color: '#FAFAFA', padding: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+            style={{ background: 'none', border: 'none', color: '#FAFAFA', padding: '6px', minWidth: '40px', minHeight: '40px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
-            <Menu size={26} />
+            <Menu size={24} />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <img src="/zentryx-logo.png" alt="ZentryX Logo" style={{ width: '110px', height: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' }} />

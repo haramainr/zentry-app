@@ -282,7 +282,7 @@ export default function UserManagementPage() {
         </div>
         
         <div className="stack-mobile" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', width: 'auto', flex: '1 1 auto', justifyContent: 'flex-end' }}>
-            <div className="mobile-full-width" style={{ position: 'relative', minWidth: '220px' }}>
+            <div className="mobile-full-width" style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
               <Search size={16} color="#71717A" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
               <input 
                 type="text" 
@@ -592,7 +592,7 @@ export default function UserManagementPage() {
               </div>
             </div>
 
-            <div style={{ padding: '16px 20px', borderTop: '1px solid #27272A', display: 'flex', justifyContent: 'flex-end', gap: '10px', backgroundColor: '#0C0C0E' }}>
+            <div style={{ padding: '14px 18px', borderTop: '1px solid #27272A', display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '10px', backgroundColor: '#0C0C0E' }}>
               <button 
                 onClick={() => setEditingUser(null)}
                 style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #27272A', backgroundColor: '#18181B', color: '#E4E4E7', cursor: 'pointer', fontSize: '0.85rem' }}

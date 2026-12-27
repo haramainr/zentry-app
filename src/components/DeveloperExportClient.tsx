@@ -292,6 +292,7 @@ export default function DeveloperExportClient() {
             onClick={fetchExportRows}
             disabled={loading || syncingSheets}
             style={{
+              flex: "1 1 110px",
               padding: "9px 14px",
               borderRadius: "8px",
               border: "1px solid #27272A",
@@ -315,6 +316,7 @@ export default function DeveloperExportClient() {
             onClick={handleSyncToSheets}
             disabled={loading || syncingSheets || filteredRows.length === 0}
             style={{
+              flex: "1 1 180px",
               padding: "9px 14px",
               borderRadius: "8px",
               border: "1px solid rgba(59, 130, 246, 0.45)",
@@ -338,6 +340,7 @@ export default function DeveloperExportClient() {
             onClick={handleDownloadExcel}
             disabled={loading || syncingSheets || filteredRows.length === 0}
             style={{
+              flex: "1 1 170px",
               padding: "9px 16px",
               borderRadius: "8px",
               border: "none",
@@ -417,7 +420,7 @@ export default function DeveloperExportClient() {
         </div>
 
         {/* Row 2: Custom Date Range + TL + Sales + Search */}
-        <div className="grid-mobile-1" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1.4fr", gap: "10px", paddingTop: "10px", borderTop: "1px solid #18181B" }}>
+        <div className="grid-mobile-1" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: "10px", paddingTop: "10px", borderTop: "1px solid #18181B" }}>
           <div>
             <label style={{ display: "block", fontSize: "0.72rem", color: "#71717A", marginBottom: "4px", fontWeight: 600 }}>Dari Tanggal</label>
             <input

@@ -581,6 +581,16 @@ button {
     padding: 9px 12px !important;
     font-size: 15.5px !important;
   }
+
+  .dev-card-static {
+    padding: 14px !important;
+  }
+
+  .dev-icon-wrapper {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+  }
 }
 
 

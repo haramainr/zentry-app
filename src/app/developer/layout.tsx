@@ -7,7 +7,7 @@ export default function DeveloperLayout({ children }: { children: React.ReactNod
       <Sidebar role="Developer" />
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', backgroundColor: '#09090B' }}>
+      <main style={{ flex: 1, minWidth: 0, width: '100%', height: '100%', overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', backgroundColor: '#09090B' }}>
         {/* Developer Mode Top Status Strip */}
         <div style={{
           backgroundColor: '#0C0C0E',
