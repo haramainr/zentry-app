@@ -498,8 +498,8 @@ export async function POST(req: NextRequest) {
     // 3. Paket Layanan & Perangkat
     const formatPaketText = (spec: string, area: string, promo: string) => {
       let text = spec || '';
-      // Strip ' + DramaFlix' and ' + STB V.3' from the text printed on the PDF form
-      text = text.replace(' + DramaFlix', '').replace(' + STB V.3', '');
+      // Strip ' + DramaFlix', ' + STB V.3', and ' + STB Vision+' from the text printed on the PDF form
+      text = text.replace(' + DramaFlix', '').replace(' + STB V.3', '').replace(' + STB Vision+', '');
       return text;
     };
 
@@ -580,9 +580,10 @@ export async function POST(req: NextRequest) {
       checkBox('Button32', true);
       if (data.smartboxQty) drawCenteredText('Text47', data.smartboxQty.toString(), 9);
       if (data.smartboxText) {
-        const smartboxLabel = data.smartboxText === 'DensTV'
-          ? 'STB Vision+'
-          : data.smartboxText.replace(' (Area JMS)', '').replace(' STB', '');
+        const smartboxLabel =
+          data.smartboxText === 'DensTV' || data.smartboxText === 'STB Vision+' || data.smartboxText === 'Vision +'
+            ? 'Vision +'
+            : data.smartboxText.replace(' (Area JMS)', '').replace(' STB', '');
         drawDeviceRow('Text42', smartboxLabel);
       }
     }

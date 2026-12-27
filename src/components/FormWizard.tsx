@@ -349,7 +349,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       }
 
       // If biayaLainnya is 0 for regular promos, force it to 5000
-      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps', '300 Mbps', '20 Mbps', '20 Mbps + DramaFlix', '20 Mbps + STB V.3', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '300 Mbps + DramaFlix'].includes(updated.paketSpec)) {
+      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps', '300 Mbps', '20 Mbps', '20 Mbps + DramaFlix', '20 Mbps + STB V.3', '20 Mbps + STB Vision+', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '100 Mbps + STB Vision+', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '150 Mbps + STB Vision+', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '200 Mbps + STB Vision+', '300 Mbps + DramaFlix'].includes(updated.paketSpec)) {
          updated.biayaLainnya = '5000';
          changed = true;
       }
@@ -693,7 +693,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           return (fallbackBasic * getPromoMultiplier(newData.promoTerm)).toString();
         };
         
-        if (prev.paketSpec?.includes('+ STB V.3') && !newData.paketSpec?.includes('+ STB V.3')) {
+        const hasBundledStb = (spec?: string) => Boolean(spec?.includes('+ STB V.3') || spec?.includes('+ STB Vision+'));
+        if (hasBundledStb(prev.paketSpec) && !hasBundledStb(newData.paketSpec)) {
           newData.smartboxText = '';
           newData.smartboxQty = '';
           newData.biayaPerangkat = '0';
@@ -741,8 +742,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
-        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3'].includes(newData.paketSpec)) {
-          // OVERRIDE FOR FIBER 100, 150, 200 Mbps + STB V.3
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3', '150 Mbps + STB V.3', '200 Mbps + STB V.3', '100 Mbps + STB Vision+', '150 Mbps + STB Vision+', '200 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER 100, 150, 200 Mbps + STB V.3 / STB Vision+
           newData.vas = [
             'CBN Fiber July 2026 Package 2 (100, 150, & 200 Mbps)',
             'Speedboost +50Mbps',
@@ -750,10 +751,11 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           ];
 
           let basicPrice = 199000;
-          if (newData.paketSpec === '150 Mbps + STB V.3') basicPrice = 229000;
-          if (newData.paketSpec === '200 Mbps + STB V.3') basicPrice = 339000;
+          if (newData.paketSpec.startsWith('150 Mbps')) basicPrice = 229000;
+          if (newData.paketSpec.startsWith('200 Mbps')) basicPrice = 339000;
 
-          const selectedSmartbox = newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText] ? newData.smartboxText : 'DensTV V.3';
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
           const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
 
           newData.biayaPaket = resolveOverridePrice(basicPrice);
@@ -878,14 +880,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
-        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && newData.paketSpec === '20 Mbps + STB V.3') {
-          // OVERRIDE FOR FIBER 20 Mbps + STB V.3
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['20 Mbps + STB V.3', '20 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER 20 Mbps + STB V.3 / STB Vision+
           newData.vas = [
             'Genflix Premium (Free)',
             'Speedboost +50Mbps',
             'CBN Fiber July 2026 Package 1 (15 & 20 Mbps)'
           ];
-          const selectedSmartbox = newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText] ? newData.smartboxText : 'DensTV V.3';
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
           const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
           newData.biayaPaket = resolveOverridePrice(169000);
           newData.biayaPemasangan = '0';
@@ -1020,7 +1023,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
         }
         
         // Recalculate VAS & STB device total based on promo term
-        if (!newData.paketSpec?.includes('+ STB V.3') && newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText]) {
+        if (!hasBundledStb(newData.paketSpec) && newData.smartboxText && SMARTBOX_PRICES[newData.smartboxText]) {
           newData.biayaPerangkat = calculatePerangkatTotal(
             newData.smartboxText,
             newData.smartboxQty,
