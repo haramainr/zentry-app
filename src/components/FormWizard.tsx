@@ -2712,23 +2712,6 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               </div>
             </div>
 
-            <div className="flex stack-mobile gap-md">
-              <div className="mobile-grid-2" style={{ display: 'flex', gap: 'var(--spacing-md)', flex: 2 }}>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label className="input-label">RT</label>
-                  <input type="text" inputMode="numeric" name="rt" className="input-field" maxLength={3} value={formData.rt} onChange={handleChange} placeholder="001" />
-                </div>
-                <div className="input-group" style={{ flex: 1 }}>
-                  <label className="input-label">RW</label>
-                  <input type="text" inputMode="numeric" name="rw" className="input-field" maxLength={3} value={formData.rw} onChange={handleChange} placeholder="002" />
-                </div>
-              </div>
-              <div className="input-group" style={{ flex: 1 }}>
-                <label className="input-label">Kode Pos</label>
-                <input type="text" inputMode="numeric" name="kodePos" className="input-field" maxLength={5} value={formData.kodePos} onChange={handleChange} placeholder="17111" />
-              </div>
-            </div>
-
             <div className="input-group">
               <label className="input-label" style={{ marginBottom: '6px' }}>Status Kepemilikan <span style={{color: 'red'}}>*</span></label>
               <div className="flex gap-lg" style={{ flexWrap: 'wrap' }}>
