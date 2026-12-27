@@ -349,7 +349,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       }
 
       // If biayaLainnya is 0 for regular promos, force it to 5000
-      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && ['100 Mbps', '150 Mbps', '200 Mbps', '300 Mbps', '20 Mbps', '20 Mbps + DramaFlix', '20 Mbps + STB V.3', '20 Mbps + STB Vision+', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '100 Mbps + STB Vision+', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '150 Mbps + STB Vision+', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '200 Mbps + STB Vision+', '300 Mbps + DramaFlix'].includes(updated.paketSpec)) {
+      if (updated.biayaLainnya === '0' && updated.paketLayanan === 'Fiber' && PACKAGES_DATA['Regular FS']?.['Fiber Reguler']?.speeds?.includes(updated.paketSpec)) {
          updated.biayaLainnya = '5000';
          changed = true;
       }
@@ -779,6 +779,44 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['100 Mbps + STB V.3 + DramaFlix', '150 Mbps + STB V.3 + DramaFlix', '200 Mbps + STB V.3 + DramaFlix', '100 Mbps + STB Vision+ + DramaFlix', '150 Mbps + STB Vision+ + DramaFlix', '200 Mbps + STB Vision+ + DramaFlix'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER 100, 150, 200 Mbps + STB + DramaFlix
+          newData.vas = [
+            'DramaFlix +50Mbps',
+            'Speedboost +50Mbps',
+            'CBN Fiber July 2026 Package 2 (100, 150, & 200 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+
+          let basicPrice = 199000;
+          if (newData.paketSpec.startsWith('150 Mbps')) basicPrice = 229000;
+          if (newData.paketSpec.startsWith('200 Mbps')) basicPrice = 339000;
+
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = (15000 * getPromoMultiplier(newData.promoTerm)).toString();
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '20 Mbps') {
           // OVERRIDE FOR FIBER SAFE 20 Mbps
           newData.vas = [
@@ -943,6 +981,37 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
           newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Regular Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Fiber' && ['300 Mbps + STB V.3', '300 Mbps + STB Vision+'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER 300 Mbps + STB V.3 / STB Vision+
+          newData.vas = [
+            'Speedboost +50Mbps',
+            'CBN Fiber July 2026 Package 3 (300 Mbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+          const isVisionPlusBundle = newData.paketSpec.includes('+ STB Vision+');
+          const selectedSmartbox = isVisionPlusBundle ? 'STB Vision+' : 'DensTV V.3';
+          const selectedQty = parseInt(newData.smartboxQty) > 0 ? newData.smartboxQty : '1';
+          newData.biayaPaket = resolveOverridePrice(429000);
+          newData.biayaPemasangan = '0';
+          newData.smartboxText = selectedSmartbox;
+          newData.smartboxQty = selectedQty;
+          newData.biayaPerangkat = calculatePerangkatTotal(
+            selectedSmartbox,
+            selectedQty,
+            newData.routerPrice,
+            newData.routerQty,
+            newData.customPrice,
+            newData.customQty,
+            newData.promoTerm,
+            newData.area
+          ).toString();
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'REGULER PROMO JULY 2026 - NAB';
         } else if (isRegularFs && newData.paketLayanan === 'Safe' && newData.paketSpec === '300 Mbps') {
           // OVERRIDE FOR FIBER SAFE 300 Mbps
           newData.vas = [

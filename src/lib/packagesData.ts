@@ -17,10 +17,10 @@ export const PAYMENT_TERMS = [
       'Fiber Reguler': {
         speeds: [
           '20 Mbps', '20 Mbps + DramaFlix', '20 Mbps + STB V.3', '20 Mbps + STB Vision+',
-          '100 Mbps', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '100 Mbps + STB Vision+',
-          '150 Mbps', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '150 Mbps + STB Vision+',
-          '200 Mbps', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '200 Mbps + STB Vision+',
-          '300 Mbps', '300 Mbps + DramaFlix'
+          '100 Mbps', '100 Mbps + DramaFlix', '100 Mbps + STB V.3', '100 Mbps + STB Vision+', '100 Mbps + STB V.3 + DramaFlix', '100 Mbps + STB Vision+ + DramaFlix',
+          '150 Mbps', '150 Mbps + DramaFlix', '150 Mbps + STB V.3', '150 Mbps + STB Vision+', '150 Mbps + STB V.3 + DramaFlix', '150 Mbps + STB Vision+ + DramaFlix',
+          '200 Mbps', '200 Mbps + DramaFlix', '200 Mbps + STB V.3', '200 Mbps + STB Vision+', '200 Mbps + STB V.3 + DramaFlix', '200 Mbps + STB Vision+ + DramaFlix',
+          '300 Mbps', '300 Mbps + DramaFlix', '300 Mbps + STB V.3', '300 Mbps + STB Vision+'
         ],
         terms: ['Bulanan (Regular)', 'Advance Pay 5 Get 6', 'Advance Pay 9 Get 12', 'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months'],
         monthlyPrices: {
@@ -32,21 +32,47 @@ export const PAYMENT_TERMS = [
           '100 Mbps + DramaFlix': { setupFee: 0, basicPrice: 199000 },
           '100 Mbps + STB V.3': { setupFee: 0, basicPrice: 199000 },
           '100 Mbps + STB Vision+': { setupFee: 0, basicPrice: 199000 },
+          '100 Mbps + STB V.3 + DramaFlix': { setupFee: 0, basicPrice: 199000 },
+          '100 Mbps + STB Vision+ + DramaFlix': { setupFee: 0, basicPrice: 199000 },
           '150 Mbps': { setupFee: 0, basicPrice: 229000 },
           '150 Mbps + DramaFlix': { setupFee: 0, basicPrice: 229000 },
           '150 Mbps + STB V.3': { setupFee: 0, basicPrice: 229000 },
           '150 Mbps + STB Vision+': { setupFee: 0, basicPrice: 229000 },
+          '150 Mbps + STB V.3 + DramaFlix': { setupFee: 0, basicPrice: 229000 },
+          '150 Mbps + STB Vision+ + DramaFlix': { setupFee: 0, basicPrice: 229000 },
           '200 Mbps': { setupFee: 0, basicPrice: 339000 },
           '200 Mbps + DramaFlix': { setupFee: 0, basicPrice: 339000 },
           '200 Mbps + STB V.3': { setupFee: 0, basicPrice: 339000 },
           '200 Mbps + STB Vision+': { setupFee: 0, basicPrice: 339000 },
+          '200 Mbps + STB V.3 + DramaFlix': { setupFee: 0, basicPrice: 339000 },
+          '200 Mbps + STB Vision+ + DramaFlix': { setupFee: 0, basicPrice: 339000 },
           '300 Mbps': { setupFee: 0, basicPrice: 429000 },
-          '300 Mbps + DramaFlix': { setupFee: 0, basicPrice: 429000 }
+          '300 Mbps + DramaFlix': { setupFee: 0, basicPrice: 429000 },
+          '300 Mbps + STB V.3': { setupFee: 0, basicPrice: 429000 },
+          '300 Mbps + STB Vision+': { setupFee: 0, basicPrice: 429000 }
         },
         prices: {
-          'Advance Pay 5 Get 6': { '20 Mbps': 845000, '20 Mbps + DramaFlix': 845000, '20 Mbps + STB V.3': 845000, '20 Mbps + STB Vision+': 845000, '100 Mbps': 995000, '100 Mbps + DramaFlix': 995000, '100 Mbps + STB V.3': 995000, '100 Mbps + STB Vision+': 995000, '150 Mbps': 1145000, '150 Mbps + DramaFlix': 1145000, '150 Mbps + STB V.3': 1145000, '150 Mbps + STB Vision+': 1145000, '200 Mbps': 1695000, '200 Mbps + DramaFlix': 1695000, '200 Mbps + STB V.3': 1695000, '200 Mbps + STB Vision+': 1695000, '300 Mbps': 2145000, '300 Mbps + DramaFlix': 2145000 },
-          'Advance Pay 9 Get 12': { '20 Mbps': 1521000, '20 Mbps + DramaFlix': 1521000, '20 Mbps + STB V.3': 1521000, '20 Mbps + STB Vision+': 1521000, '100 Mbps': 1791000, '100 Mbps + DramaFlix': 1791000, '100 Mbps + STB V.3': 1791000, '100 Mbps + STB Vision+': 1791000, '150 Mbps': 2061000, '150 Mbps + DramaFlix': 2061000, '150 Mbps + STB V.3': 2061000, '150 Mbps + STB Vision+': 2061000, '200 Mbps': 3051000, '200 Mbps + DramaFlix': 3051000, '200 Mbps + STB V.3': 3051000, '200 Mbps + STB Vision+': 3051000, '300 Mbps': 3861000, '300 Mbps + DramaFlix': 3861000 },
-          'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months': { '20 Mbps': 152100, '20 Mbps + DramaFlix': 152100, '20 Mbps + STB V.3': 152100, '20 Mbps + STB Vision+': 152100, '100 Mbps': 179100, '100 Mbps + DramaFlix': 179100, '100 Mbps + STB V.3': 179100, '100 Mbps + STB Vision+': 179100, '150 Mbps': 194650, '150 Mbps + DramaFlix': 194650, '150 Mbps + STB V.3': 194650, '150 Mbps + STB Vision+': 194650, '200 Mbps': 288150, '200 Mbps + DramaFlix': 288150, '200 Mbps + STB V.3': 288150, '200 Mbps + STB Vision+': 288150, '300 Mbps': 343200, '300 Mbps + DramaFlix': 343200 }
+          'Advance Pay 5 Get 6': {
+            '20 Mbps': 845000, '20 Mbps + DramaFlix': 845000, '20 Mbps + STB V.3': 845000, '20 Mbps + STB Vision+': 845000,
+            '100 Mbps': 995000, '100 Mbps + DramaFlix': 995000, '100 Mbps + STB V.3': 995000, '100 Mbps + STB Vision+': 995000, '100 Mbps + STB V.3 + DramaFlix': 995000, '100 Mbps + STB Vision+ + DramaFlix': 995000,
+            '150 Mbps': 1145000, '150 Mbps + DramaFlix': 1145000, '150 Mbps + STB V.3': 1145000, '150 Mbps + STB Vision+': 1145000, '150 Mbps + STB V.3 + DramaFlix': 1145000, '150 Mbps + STB Vision+ + DramaFlix': 1145000,
+            '200 Mbps': 1695000, '200 Mbps + DramaFlix': 1695000, '200 Mbps + STB V.3': 1695000, '200 Mbps + STB Vision+': 1695000, '200 Mbps + STB V.3 + DramaFlix': 1695000, '200 Mbps + STB Vision+ + DramaFlix': 1695000,
+            '300 Mbps': 2145000, '300 Mbps + DramaFlix': 2145000, '300 Mbps + STB V.3': 2145000, '300 Mbps + STB Vision+': 2145000
+          },
+          'Advance Pay 9 Get 12': {
+            '20 Mbps': 1521000, '20 Mbps + DramaFlix': 1521000, '20 Mbps + STB V.3': 1521000, '20 Mbps + STB Vision+': 1521000,
+            '100 Mbps': 1791000, '100 Mbps + DramaFlix': 1791000, '100 Mbps + STB V.3': 1791000, '100 Mbps + STB Vision+': 1791000, '100 Mbps + STB V.3 + DramaFlix': 1791000, '100 Mbps + STB Vision+ + DramaFlix': 1791000,
+            '150 Mbps': 2061000, '150 Mbps + DramaFlix': 2061000, '150 Mbps + STB V.3': 2061000, '150 Mbps + STB Vision+': 2061000, '150 Mbps + STB V.3 + DramaFlix': 2061000, '150 Mbps + STB Vision+ + DramaFlix': 2061000,
+            '200 Mbps': 3051000, '200 Mbps + DramaFlix': 3051000, '200 Mbps + STB V.3': 3051000, '200 Mbps + STB Vision+': 3051000, '200 Mbps + STB V.3 + DramaFlix': 3051000, '200 Mbps + STB Vision+ + DramaFlix': 3051000,
+            '300 Mbps': 3861000, '300 Mbps + DramaFlix': 3861000, '300 Mbps + STB V.3': 3861000, '300 Mbps + STB Vision+': 3861000
+          },
+          'Promo Loyalty Akhir Tahun 2026 - Discount 6 Months': {
+            '20 Mbps': 152100, '20 Mbps + DramaFlix': 152100, '20 Mbps + STB V.3': 152100, '20 Mbps + STB Vision+': 152100,
+            '100 Mbps': 179100, '100 Mbps + DramaFlix': 179100, '100 Mbps + STB V.3': 179100, '100 Mbps + STB Vision+': 179100, '100 Mbps + STB V.3 + DramaFlix': 179100, '100 Mbps + STB Vision+ + DramaFlix': 179100,
+            '150 Mbps': 194650, '150 Mbps + DramaFlix': 194650, '150 Mbps + STB V.3': 194650, '150 Mbps + STB Vision+': 194650, '150 Mbps + STB V.3 + DramaFlix': 194650, '150 Mbps + STB Vision+ + DramaFlix': 194650,
+            '200 Mbps': 288150, '200 Mbps + DramaFlix': 288150, '200 Mbps + STB V.3': 288150, '200 Mbps + STB Vision+': 288150, '200 Mbps + STB V.3 + DramaFlix': 288150, '200 Mbps + STB Vision+ + DramaFlix': 288150,
+            '300 Mbps': 343200, '300 Mbps + DramaFlix': 343200, '300 Mbps + STB V.3': 343200, '300 Mbps + STB Vision+': 343200
+          }
         }
       },
     'Fiber Safe': {

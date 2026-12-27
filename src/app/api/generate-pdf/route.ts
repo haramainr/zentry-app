@@ -498,8 +498,8 @@ export async function POST(req: NextRequest) {
     // 3. Paket Layanan & Perangkat
     const formatPaketText = (spec: string, area: string, promo: string) => {
       let text = spec || '';
-      // Strip ' + DramaFlix', ' + STB V.3', and ' + STB Vision+' from the text printed on the PDF form
-      text = text.replace(' + DramaFlix', '').replace(' + STB V.3', '').replace(' + STB Vision+', '');
+      // Strip '+ DramaFlix', '+ STB V.3', and '+ STB Vision+' in any combination from the PDF package line
+      text = text.replace(/\s*\+\s*(DramaFlix|STB V\.3|STB Vision\+)/g, '').trim();
       return text;
     };
 
