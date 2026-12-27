@@ -2,7 +2,7 @@
 import { createPortal } from 'react-dom';
 
 import React, { useState, useRef, useEffect } from "react";
-import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, Copy, Check, Info, Loader2, AlertCircle, ChevronDown, ChevronUp, User, MapPin, Package, CheckSquare, FileCheck2, X } from "lucide-react";
+import { CheckCircle, ChevronRight, ChevronLeft, Save, Calendar, Upload, Plus, Minus, Scan, Receipt, FileText, Camera, Copy, Check, Info, Loader2, AlertCircle, AlertTriangle, Lock, Unlock, ChevronDown, ChevronUp, User, MapPin, Package, CheckSquare, FileCheck2, X } from "lucide-react";
 import SignaturePadCanvas, { normalizeSignatureSrc, readSignatureFileAsDataUrl } from '@/components/SignaturePadCanvas';
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
@@ -30,6 +30,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   );
   const [showMobileAddressRules, setShowMobileAddressRules] = useState(false);
   const [showMobileExtraVas, setShowMobileExtraVas] = useState(false);
+  const [isVasLocked, setIsVasLocked] = useState(true);
   const [showMobileDevicesAddons, setShowMobileDevicesAddons] = useState(false);
   const [showNotesSection, setShowNotesSection] = useState(false);
   
@@ -617,7 +618,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const target = e.target as HTMLInputElement;
     const { name, value, type, checked } = target;
-    
+    if (['area', 'paketLayanan', 'promoTerm', 'paketSpec'].includes(name)) {
+      setIsVasLocked(true);
+    }
+
     setFormData(prev => {
         let actualValue = type === 'checkbox' ? checked : value;
         if (name === 'username' || name === 'email') {
@@ -2612,111 +2616,249 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               );
             })()}
 
-            <div className="input-group" style={{ marginTop: 'clamp(12px, 3vw, 24px)' }}>
-              <label className="input-label" style={{ marginBottom: '2px' }}>VAS (Value Added Service) - Ketik untuk cari</label>
-              <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
-                DramaFlix dan VAS berbayar otomatis diprioritaskan ke urutan paling atas.
-              </p>
-              {Array.from({ length: Math.max(4, formData.vas.length) }, (_, index) => index).map(index => {
-                const isExtraSlot = index > 0;
-                const hasExtraVas = formData.vas.slice(1).some(Boolean);
-                const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !hasExtraVas;
-                return (
-                <div key={index} className={shouldHideOnMobile ? 'hidden-mobile' : ''} style={{ marginBottom: '8px' }}>
-                  <label style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>VAS {index + 1}</label>
-                  <Select
-                    instanceId={`vas-select-${index}`}
-                    name={`vas-${index}`}
-                    options={[
-                      {
-                        label: 'VAS Berbayar',
-                        options: VAS_DATA.filter(v => v.category === 'Berbayar').map(v => ({ value: v.name, label: `${v.name} (+Rp ${v.price.toLocaleString('id-ID')})` }))
-                      },
-                      {
-                        label: 'VAS Free',
-                        options: VAS_DATA.filter(v => v.category === 'Free').map(v => ({ value: v.name, label: formatFreeVasLabel(v.name) }))
-                      }
-                    ]}
-                    className="basic-single-select"
-                    classNamePrefix="select"
-                    value={
-                      formData.vas[index] ? {
-                        value: formData.vas[index],
-                        label: VAS_DATA.find(v => v.name === formData.vas[index])?.category === 'Free' 
-                          ? formatFreeVasLabel(formData.vas[index]) 
-                          : `${formData.vas[index]} (+Rp ${(VAS_DATA.find(v => v.name === formData.vas[index])?.price || 0).toLocaleString('id-ID')})`
-                      } : null
-                    }
-                    onChange={(selected) => handleSingleVasChange(index, selected)}
-                    placeholder={`Pilih VAS ${index + 1}...`}
-                    isClearable
-                    styles={{
-                      control: (base) => ({
-                        ...base,
-                        borderColor: 'var(--border-color)',
-                        minHeight: '40px',
-                        padding: '1px',
-                        borderRadius: '8px'
-                      }),
-                      singleValue: (base) => ({
-                        ...base,
-                        whiteSpace: 'normal',
-                        lineHeight: 1.35,
-                      }),
-                      option: (base) => ({
-                        ...base,
-                        whiteSpace: 'normal',
-                        lineHeight: 1.35,
-                        fontSize: '0.88rem',
-                      })
-                    }}
-                  />
-                </div>
-                );
-              })}
+            {(() => {
+              const effectiveVasLocked = isVasLocked || isJmsArea;
+              const activeVasItems = formData.vas.filter((v: string) => v && v.trim() !== '');
+              return (
+                <div className="input-group" style={{ marginTop: 'clamp(12px, 3vw, 24px)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                    <label className="input-label" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <Lock size={14} color={effectiveVasLocked ? '#B45309' : '#64748B'} />
+                      <span>VAS (Value Added Service)</span>
+                    </label>
 
-              {!formData.vas.slice(1).some(Boolean) && (
-                <button
-                  type="button"
-                  className="hidden-desktop"
-                  onClick={() => setShowMobileExtraVas(prev => !prev)}
-                  style={{
-                    marginTop: '2px',
-                    padding: '7px 10px',
-                    borderRadius: '7px',
-                    border: '1px dashed #CBD5E1',
-                    backgroundColor: '#F8FAFC',
-                    color: '#334155',
+                    {isJmsArea ? (
+                      <span style={{
+                        display: 'inline-flex', alignItems: 'center', gap: '5px',
+                        padding: '4px 10px', borderRadius: '6px',
+                        backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1D4ED8',
+                        fontSize: '0.73rem', fontWeight: 700,
+                      }}>
+                        <Lock size={12} />
+                        <span>Terkunci Area PIK</span>
+                      </span>
+                    ) : effectiveVasLocked ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm('VAS sudah terisi otomatis sesuai paket. Buka kunci hanya jika ada permintaan VAS khusus/tambahan di luar paket agar urutan dan harga tidak salah. Lanjutkan buka kunci?')) {
+                            setIsVasLocked(false);
+                          }
+                        }}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: '5px',
+                          padding: '5px 10px', borderRadius: '6px',
+                          backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1', color: '#334155',
+                          fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer',
+                        }}
+                      >
+                        <Unlock size={13} />
+                        <span>Buka Kunci (Khusus)</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsVasLocked(true)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: '5px',
+                          padding: '5px 10px', borderRadius: '6px',
+                          backgroundColor: '#0F172A', border: '1px solid #0F172A', color: '#FFFFFF',
+                          fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer',
+                        }}
+                      >
+                        <Lock size={13} />
+                        <span>Kunci Kembali</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Peringatan VAS */}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '8px',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    marginBottom: '10px',
+                    backgroundColor: effectiveVasLocked ? '#FFFBEB' : '#FEF2F2',
+                    border: `1px solid ${effectiveVasLocked ? '#FDE68A' : '#FECACA'}`,
+                    color: effectiveVasLocked ? '#92400E' : '#991B1B',
                     fontSize: '0.76rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  {showMobileExtraVas ? <ChevronUp size={14} /> : <Plus size={14} />}
-                  <span>{showMobileExtraVas ? 'Sembunyikan VAS Tambahan' : 'Tambah VAS Tambahan (Opsional)'}</span>
-                </button>
-              )}
-            </div>
+                    lineHeight: 1.45,
+                  }}>
+                    <AlertTriangle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                    <div>
+                      {isJmsArea ? (
+                        <><strong>Perhatian:</strong> VAS khusus area PIK dikunci otomatis (<strong>Dens Go Premium</strong> &amp; <strong>Drama Hits</strong>) untuk semua paket dan promo agar seragam.</>
+                      ) : effectiveVasLocked ? (
+                        <><strong>Perhatian:</strong> VAS sudah terisi otomatis sesuai paket layanan yang dipilih dan dikunci agar urutan serta biaya tidak salah. Jangan ubah manual kecuali ada permintaan khusus.</>
+                      ) : (
+                        <><strong>Mode Edit Manual Aktif:</strong> Harap berhati-hati agar tidak menghapus atau salah memilih VAS paket. DramaFlix dan VAS berbayar akan otomatis diprioritaskan ke urutan atas.</>
+                      )}
+                    </div>
+                  </div>
+
+                  {effectiveVasLocked ? (
+                    <div style={{
+                      backgroundColor: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '8px',
+                      padding: '10px 12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}>
+                      {activeVasItems.length === 0 ? (
+                        <div style={{ fontSize: '0.82rem', color: '#64748B', fontStyle: 'italic' }}>
+                          Pilih kecepatan pada Paket Layanan Utama di atas terlebih dahulu agar VAS terisi otomatis.
+                        </div>
+                      ) : (
+                        activeVasItems.map((vasName: string, idx: number) => {
+                          const matched = VAS_DATA.find(v => v.name === vasName);
+                          const isPaid = Boolean(matched && (matched.category === 'Berbayar' || matched.price > 0));
+                          const displayLabel = matched?.category === 'Free' ? formatFreeVasLabel(vasName) : vasName;
+                          return (
+                            <div
+                              key={`${vasName}-${idx}`}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '8px',
+                                padding: '7px 10px',
+                                borderRadius: '6px',
+                                backgroundColor: '#FFFFFF',
+                                border: '1px solid #E2E8F0',
+                                fontSize: '0.82rem',
+                                color: '#0F172A',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                                <span style={{ fontSize: '0.73rem', fontWeight: 700, color: '#64748B', minWidth: '18px' }}>
+                                  {idx + 1}.
+                                </span>
+                                <span style={{ fontWeight: isPaid ? 700 : 500, wordBreak: 'break-word' }}>
+                                  {displayLabel}
+                                </span>
+                              </div>
+                              {isPaid && matched && (
+                                <span style={{
+                                  flexShrink: 0,
+                                  fontSize: '0.73rem',
+                                  fontWeight: 700,
+                                  color: '#B45309',
+                                  backgroundColor: '#FEF3C7',
+                                  padding: '2px 7px',
+                                  borderRadius: '5px',
+                                  whiteSpace: 'nowrap',
+                                }}>
+                                  +Rp {matched.price.toLocaleString('id-ID')}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {Array.from({ length: Math.max(4, formData.vas.length) }, (_, index) => index).map(index => {
+                        const isExtraSlot = index > 0;
+                        const hasExtraVas = formData.vas.slice(1).some(Boolean);
+                        const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !hasExtraVas;
+                        return (
+                        <div key={index} className={shouldHideOnMobile ? 'hidden-mobile' : ''} style={{ marginBottom: '8px' }}>
+                          <label style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>VAS {index + 1}</label>
+                          <Select
+                            instanceId={`vas-select-${index}`}
+                            name={`vas-${index}`}
+                            options={[
+                              {
+                                label: 'VAS Berbayar',
+                                options: VAS_DATA.filter(v => v.category === 'Berbayar').map(v => ({ value: v.name, label: `${v.name} (+Rp ${v.price.toLocaleString('id-ID')})` }))
+                              },
+                              {
+                                label: 'VAS Free',
+                                options: VAS_DATA.filter(v => v.category === 'Free').map(v => ({ value: v.name, label: formatFreeVasLabel(v.name) }))
+                              }
+                            ]}
+                            className="basic-single-select"
+                            classNamePrefix="select"
+                            value={
+                              formData.vas[index] ? {
+                                value: formData.vas[index],
+                                label: VAS_DATA.find(v => v.name === formData.vas[index])?.category === 'Free' 
+                                  ? formatFreeVasLabel(formData.vas[index]) 
+                                  : `${formData.vas[index]} (+Rp ${(VAS_DATA.find(v => v.name === formData.vas[index])?.price || 0).toLocaleString('id-ID')})`
+                              } : null
+                            }
+                            onChange={(selected) => handleSingleVasChange(index, selected)}
+                            placeholder={`Pilih VAS ${index + 1}...`}
+                            isClearable
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                borderColor: 'var(--border-color)',
+                                minHeight: '40px',
+                                padding: '1px',
+                                borderRadius: '8px'
+                              }),
+                              singleValue: (base) => ({
+                                ...base,
+                                whiteSpace: 'normal',
+                                lineHeight: 1.35,
+                              }),
+                              option: (base) => ({
+                                ...base,
+                                whiteSpace: 'normal',
+                                lineHeight: 1.35,
+                                fontSize: '0.88rem',
+                              })
+                            }}
+                          />
+                        </div>
+                        );
+                      })}
+
+                      {!formData.vas.slice(1).some(Boolean) && (
+                        <button
+                          type="button"
+                          className="hidden-desktop"
+                          onClick={() => setShowMobileExtraVas(prev => !prev)}
+                          style={{
+                            marginTop: '2px',
+                            padding: '7px 10px',
+                            borderRadius: '7px',
+                            border: '1px dashed #CBD5E1',
+                            backgroundColor: '#F8FAFC',
+                            color: '#334155',
+                            fontSize: '0.76rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          {showMobileExtraVas ? <ChevronUp size={14} /> : <Plus size={14} />}
+                          <span>{showMobileExtraVas ? 'Sembunyikan VAS Tambahan' : 'Tambah VAS Tambahan (Opsional)'}</span>
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
             {(() => {
-              const hasFilledDevicesOrAddons = Boolean(
+              const hasFilledDevices = Boolean(
                 formData.routerText ||
                 Number(formData.routerPrice) > 0 ||
                 Number(formData.routerQty) > 0 ||
                 formData.smartboxText ||
-                Number(formData.smartboxQty) > 0 ||
-                formData.customText ||
-                Number(formData.customPrice) > 0 ||
-                Number(formData.customQty) > 0 ||
-                formData.densTvCheck ||
-                formData.visionTvCheck ||
-                formData.addon1Check ||
-                formData.addon1Text
+                Number(formData.smartboxQty) > 0
               );
-              const showOptionalOnMobile = showMobileDevicesAddons || hasFilledDevicesOrAddons;
+              const showOptionalOnMobile = showMobileDevicesAddons || hasFilledDevices;
               return (
                 <>
                   <button
@@ -2740,7 +2882,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     }}
                   >
                     <span>
-                      Perangkat (Router / STB) &amp; Add-On TV {hasFilledDevicesOrAddons ? '• Terisi' : '(Opsional)'}
+                      Perangkat (Router &amp; STB) {hasFilledDevices ? '• Terisi' : '(Opsional)'}
                     </span>
                     {showOptionalOnMobile ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                   </button>
@@ -2787,7 +2929,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               </div>
 
               {/* Smartbox */}
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px', marginBottom: '10px' }}>
+              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px' }}>
                 <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Smartbox (STB)</div>
                 <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
                   <div style={{ flex: 1 }}>
@@ -2803,50 +2945,6 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                     <input type="number" inputMode="numeric" name="smartboxQty" className="input-field" placeholder="0" style={{ width: '74px', fontSize: '0.85rem' }} value={formData.smartboxQty} onChange={handleChange} />
                   </div>
                 </div>
-              </div>
-
-              {/* Custom Perangkat */}
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0F172A', marginBottom: '8px' }}>Custom Perangkat</div>
-                <div className="flex stack-mobile gap-sm" style={{ alignItems: 'flex-end' }}>
-                  <div style={{ flex: 1, width: '100%' }}>
-                    <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Nama &amp; Keterangan</label>
-                    <input type="text" name="customText" className="input-field" placeholder="Nama & Ket Perangkat..." value={formData.customText} onChange={handleChange} style={{ width: '100%', fontSize: '0.85rem' }} />
-                  </div>
-                  <div className="device-price-qty-grid" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Harga (Rp)</label>
-                      <input type="text" inputMode="numeric" name="customPrice" className="input-field" placeholder="0" style={{ width: '120px', fontSize: '0.85rem' }} value={formData.customPrice} onChange={handleNumberChange} />
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.72rem', color: '#64748B', marginBottom: '4px' }}>Unit</label>
-                      <input type="number" inputMode="numeric" name="customQty" className="input-field" placeholder="0" style={{ width: '74px', fontSize: '0.85rem' }} value={formData.customQty} onChange={handleChange} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="input-group" style={{ marginTop: 'var(--spacing-xl)' }}>
-              <label className="input-label" style={{ marginBottom: 'var(--spacing-sm)' }}>Paket Add-On TV (Opsional)</label>
-              
-              <div className="flex stack-mobile gap-md">
-                <label className="flex items-center gap-sm" style={{ fontSize: '0.85rem', lineHeight: '1.2', flex: 1 }}>
-                  <input type="checkbox" name="densTvCheck" checked={formData.densTvCheck} onChange={handleChange} style={{ flexShrink: 0 }} /> 
-                  <span style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>Dens.TV+ Apps</span>
-                </label>
-                <label className="flex items-center gap-sm" style={{ fontSize: '0.85rem', lineHeight: '1.2', flex: 1 }}>
-                  <input type="checkbox" name="visionTvCheck" checked={formData.visionTvCheck} onChange={handleChange} style={{ flexShrink: 0 }} /> 
-                  <span style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>Vision+ Premium Sports</span>
-                </label>
-              </div>
-
-              <div className="flex stack-mobile gap-sm" style={{ marginTop: 'var(--spacing-sm)', alignItems: 'flex-start' }}>
-                <label className="flex items-center gap-sm" style={{ fontSize: '0.85rem', lineHeight: '1.2', minWidth: '140px', paddingTop: '8px' }}>
-                  <input type="checkbox" name="addon1Check" checked={formData.addon1Check} onChange={handleChange} style={{ flexShrink: 0 }} /> 
-                  <span style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>Lainnya (Custom)</span>
-                </label>
-                <input type="text" name="addon1Text" className="input-field" placeholder="Add-on lain di luar paket (tidak perlu isi DramaFlix jika sudah di paket)" value={formData.addon1Text} onChange={handleChange} style={{ flex: 1, width: '100%', fontSize: '0.85rem' }} />
               </div>
             </div>
                   </div>
