@@ -1217,7 +1217,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     
     setFormData(prev => {
       const rawVas = [...prev.vas];
-      while (rawVas.length < 3) rawVas.push(''); // Ensure array has 3 slots
+      while (rawVas.length <= Math.max(3, index)) rawVas.push(''); // Ensure array covers all visible slots
       rawVas[index] = selectedValue;
       const newVas = sortVasList(rawVas);
       
@@ -2617,9 +2617,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
               <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
                 DramaFlix dan VAS berbayar otomatis diprioritaskan ke urutan paling atas.
               </p>
-              {[0, 1, 2].map(index => {
+              {Array.from({ length: Math.max(4, formData.vas.length) }, (_, index) => index).map(index => {
                 const isExtraSlot = index > 0;
-                const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !formData.vas[1] && !formData.vas[2];
+                const hasExtraVas = formData.vas.slice(1).some(Boolean);
+                const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !hasExtraVas;
                 return (
                 <div key={index} className={shouldHideOnMobile ? 'hidden-mobile' : ''} style={{ marginBottom: '8px' }}>
                   <label style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>VAS {index + 1}</label>
@@ -2674,7 +2675,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                 );
               })}
 
-              {!formData.vas[1] && !formData.vas[2] && (
+              {!formData.vas.slice(1).some(Boolean) && (
                 <button
                   type="button"
                   className="hidden-desktop"
@@ -2695,7 +2696,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   }}
                 >
                   {showMobileExtraVas ? <ChevronUp size={14} /> : <Plus size={14} />}
-                  <span>{showMobileExtraVas ? 'Sembunyikan VAS 2 & 3' : 'Tambah VAS 2 & 3 (Opsional)'}</span>
+                  <span>{showMobileExtraVas ? 'Sembunyikan VAS Tambahan' : 'Tambah VAS Tambahan (Opsional)'}</span>
                 </button>
               )}
             </div>
