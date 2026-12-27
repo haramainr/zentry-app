@@ -210,7 +210,7 @@ export const VAS_DATA = [
   { name: 'CBN Fiber Safe July 2026 Package 1 (15 & 20 Mbps)', price: 0, category: 'Free' },
   { name: 'CBN Fiber Safe July 2026 Package 2 (100, 150 & 200 Mbps)', price: 0, category: 'Free' },
   { name: 'CBN Fiber Safe July 2026 Package 3 (300 Mbps)', price: 0, category: 'Free' },
-  { name: 'CBN Fiber Safe July 2026 Package 4 (500 & 1Gbps)', price: 0, category: 'Free' },
+  { name: 'CBN Fiber Safe July 2026 Package 4 Vision+ (500Mbps & 1Gbps)', price: 0, category: 'Free' },
   { name: 'Trend Micro Maximum Security 1 Months - 1 Device (Free)', price: 0, category: 'Free' },
   { name: 'Genflix Premium (Free)', price: 0, category: 'Free' },
   { name: 'Cubmu Lite (Free)', price: 0, category: 'Free' },

@@ -950,7 +950,27 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
           newData.biayaPemasangan = '0';
           newData.biayaPerangkat = '0';
           newData.biayaAddons = '0';
-            newData.biayaLainnya = '5000';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
+          newData.biayaServices = '0';
+          newData.routerText = 'ZTE';
+          newData.routerQty = '1';
+          newData.catatan = isLoyaltyPromo ? LOYALTY_PROMO : 'Reguler Promo July 2026 - NAB';
+        } else if (isRegularFs && newData.paketLayanan === 'Safe' && ['500 Mbps', '1 Gbps'].includes(newData.paketSpec)) {
+          // OVERRIDE FOR FIBER SAFE 500 Mbps & 1 Gbps
+          newData.vas = [
+            'CBN Fiber Safe July 2026 Package 4 Vision+ (500Mbps & 1Gbps)',
+            'Trend Micro Maximum Security 1 Months - 1 Device (Free)'
+          ];
+          const isOneGbps = newData.paketSpec === '1 Gbps';
+          const basicPrice = isOneGbps ? 1399000 : 799000;
+          const isAdvancePay = Boolean(newData.promoTerm && newData.promoTerm.includes('Advance Pay'));
+          newData.biayaPaket = resolveOverridePrice(basicPrice);
+          newData.biayaPemasangan = isOneGbps && !isAdvancePay ? '1500000' : '0';
+          newData.biayaPerangkat = '0';
+          newData.biayaAddons = '0';
+          newData.biayaLainnya = '5000';
+          newData.biayaTambahan = '0';
           newData.biayaServices = '0';
           newData.routerText = 'ZTE';
           newData.routerQty = '1';
