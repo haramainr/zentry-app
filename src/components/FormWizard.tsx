@@ -7,7 +7,7 @@ import SignaturePadCanvas, { normalizeSignatureSrc, readSignatureFileAsDataUrl }
 import Select from 'react-select';
 import { createClient } from "@/lib/supabase/client";
 import { generateWaTemplate } from "@/lib/waGenerator";
-import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES } from '@/lib/packagesData';
+import { AREAS, PACKAGE_CATEGORIES, PAYMENT_TERMS, PACKAGES_DATA, VAS_DATA, SMARTBOX_PRICES, sortVasList } from '@/lib/packagesData';
 
 const JMS_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
 
@@ -533,7 +533,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const isInitialPik = JMS_AREAS.includes(initialArea);
   const fixedInitialSetupFee = initialData?.paket_spec ? getFixedAreaSetupFee(initialArea, initialPromoTerm, initialData.paket_spec) : null;
   const initialVas = parsedVas.length > 0
-    ? parsedVas
+    ? sortVasList(parsedVas)
     : (isInitialPik ? ['Dens Go Premium (Free)', 'Drama Hits (Free)'] : []);
 
   const initialIdType: 'KTP' | 'Paspor' =
@@ -1124,9 +1124,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     const selectedValue = selectedOption ? selectedOption.value : '';
     
     setFormData(prev => {
-      const newVas = [...prev.vas];
-      while (newVas.length < 3) newVas.push(''); // Ensure array has 3 slots
-      newVas[index] = selectedValue;
+      const rawVas = [...prev.vas];
+      while (rawVas.length < 3) rawVas.push(''); // Ensure array has 3 slots
+      rawVas[index] = selectedValue;
+      const newVas = sortVasList(rawVas);
       
       const m = getPromoMultiplier(prev.promoTerm);
         let totalServices = 0;
@@ -2520,7 +2521,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
             })()}
 
             <div className="input-group" style={{ marginTop: 'clamp(12px, 3vw, 24px)' }}>
-              <label className="input-label" style={{ marginBottom: '6px' }}>VAS (Value Added Service) - Ketik untuk cari</label>
+              <label className="input-label" style={{ marginBottom: '2px' }}>VAS (Value Added Service) - Ketik untuk cari</label>
+              <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
+                DramaFlix dan VAS berbayar otomatis diprioritaskan ke urutan paling atas.
+              </p>
               {[0, 1, 2].map(index => {
                 const isExtraSlot = index > 0;
                 const shouldHideOnMobile = isExtraSlot && !showMobileExtraVas && !formData.vas[1] && !formData.vas[2];

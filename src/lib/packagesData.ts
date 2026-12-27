@@ -219,3 +219,39 @@ export const VAS_DATA = [
   { name: 'Dens Go Premium (Free)', price: 0, category: 'Free' },
   { name: 'Drama Hits (Free)', price: 0, category: 'Free' }
 ];
+
+/**
+ * Mengembalikan prioritas urutan VAS/Add-On:
+ * 0 = DramaFlix (wajib paling atas),
+ * 1 = VAS Berbayar lain,
+ * 2 = VAS Free / Add-On opsional lain,
+ * 3 = Kosong.
+ */
+export function getVasSortPriority(label: string): number {
+  const trimmed = (label || '').trim();
+  if (!trimmed) return 3;
+
+  const lower = trimmed.toLowerCase();
+  if (lower.includes('dramaflix')) return 0;
+
+  const matched = VAS_DATA.find((v) => v.name.toLowerCase() === lower);
+  if (matched) {
+    return matched.category === 'Berbayar' || matched.price > 0 ? 1 : 2;
+  }
+
+  return 2;
+}
+
+/** Mengurutkan daftar VAS agar DramaFlix & VAS berbayar selalu berada di posisi atas tanpa mengubah urutan relatif dalam tier yang sama. */
+export function sortVasList(items: string[]): string[] {
+  return items
+    .map((value, idx) => ({ value: (value || '').trim(), idx }))
+    .filter((entry) => entry.value !== '')
+    .sort((a, b) => {
+      const pa = getVasSortPriority(a.value);
+      const pb = getVasSortPriority(b.value);
+      if (pa !== pb) return pa - pb;
+      return a.idx - b.idx;
+    })
+    .map((entry) => entry.value);
+}

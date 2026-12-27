@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { DEA_SIGNATURE } from '@/lib/locked-signatures';
 import { resolveTeamLeader } from '@/lib/tl-resolver';
 import { syncGenerateToGoogleSheet } from '@/lib/google-sheets';
+import { getVasSortPriority } from '@/lib/packagesData';
 
 export async function POST(req: NextRequest) {
   try {
@@ -554,39 +555,15 @@ export async function POST(req: NextRequest) {
     checkBox('Button30', isProPackage);
     if (isProPackage) fillPaketText('Text5', formatPaketText(data.paketSpec, data.area, data.promoTerm));
 
-    const drawDeviceRow = (fieldName: string, text: string, maskStartX: number, maskWidth: number) => {
-      try {
-        const field = form.getTextField(fieldName);
-        const widgets = field.acroField.getWidgets();
-        if (widgets.length > 0) {
-          widgets.forEach((w: any) => w.dict.delete(PDFName.of('MK')));
-          field.defaultUpdateAppearances(helveticaFont);
-          const rect = widgets[0].getRectangle();
-          // Tutup garis titik-titik pada baris perangkat yang terisi tanpa memotong label di kiri
-          firstPage.drawRectangle({
-            x: maskStartX,
-            y: rect.y - 2.6,
-            width: maskWidth,
-            height: 11.0,
-            color: rgb(1, 1, 1),
-          });
-        }
-      } catch {}
-      const deviceBaselineMap: Record<string, number> = {
-        Text41: 476.15,
-        Text42: 462.10,
-        Text48: 450.30,
-      };
-      const startX = 366.5;
-      const effectiveMaxWidth = 93;
-      const fittedSize = fitFontSize(text, helveticaBoldFont, 7.5, effectiveMaxWidth);
-      firstPage.drawText(text, {
-        x: fieldName === 'Text48' ? 314.0 : startX,
-        y: deviceBaselineMap[fieldName] ?? 450.30,
-        size: fittedSize,
-        font: helveticaBoldFont,
-        color: rgb(0, 0, 0),
-      });
+    const drawDeviceRow = (fieldName: string, text: string) => {
+      const fittedSize = fitFontSize(text, helveticaBoldFont, 8.5, 96);
+      const textWidth = helveticaBoldFont.widthOfTextAtSize(text, fittedSize);
+      // Tempatkan teks seimbang di atas garis titik-titik bawaan PDF tanpa menutup titik-titiknya
+      const xOffset = fieldName === 'Text48'
+        ? 8
+        : Math.max(8, Math.min(40, Math.round((102 - textWidth) / 2)));
+      const yOffset = fieldName === 'Text42' ? 3.0 : 3.5;
+      drawCustomFieldText(fieldName, text, yOffset, 8.5, true, xOffset, 98);
     };
 
     const PIK_AREAS = ['PIK 1 JMS', 'PIK 2 JMS', 'Golf Island', 'SOHO'];
@@ -597,7 +574,7 @@ export async function POST(req: NextRequest) {
     if (effectiveRouterQty || effectiveRouterText) {
       checkBox('Button31', true);
       if (effectiveRouterQty) drawCenteredText('Text46', effectiveRouterQty.toString(), 9);
-      if (effectiveRouterText) drawDeviceRow('Text41', effectiveRouterText, 354.0, 108);
+      if (effectiveRouterText) drawDeviceRow('Text41', effectiveRouterText);
     }
     if (data.smartboxQty || data.smartboxText) {
       checkBox('Button32', true);
@@ -606,12 +583,12 @@ export async function POST(req: NextRequest) {
         const smartboxLabel = data.smartboxText === 'DensTV'
           ? 'STB Vision+'
           : data.smartboxText.replace(' (Area JMS)', '').replace(' STB', '');
-        drawDeviceRow('Text42', smartboxLabel, 361.5, 100);
+        drawDeviceRow('Text42', smartboxLabel);
       }
     }
     if (data.customQty || data.customText) {
       checkBox('Button33', true);
-      if (data.customText) drawDeviceRow('Text48', data.customText, 312.0, 149);
+      if (data.customText) drawDeviceRow('Text48', data.customText);
     }
     
     // Paket Add-On & VAS -> 6 Slot Terurut:
@@ -646,6 +623,16 @@ export async function POST(req: NextRequest) {
     if (!isDuplicateDramaFlixAddon && (data.addon1Check || data.addon1Text)) {
       pushAddonItem(data.addon1Text, Boolean(data.addon1Check));
     }
+
+    const sortedAddonItems = addonItems
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => {
+        const pa = getVasSortPriority(a.item.label);
+        const pb = getVasSortPriority(b.item.label);
+        if (pa !== pb) return pa - pb;
+        return a.idx - b.idx;
+      })
+      .map((entry) => entry.item);
 
     const splitVasLine = (text: string, maxWidth: number, fontSize: number): [string, string] | null => {
       const pkgIdx = text.indexOf(' Package ');
@@ -687,18 +674,18 @@ export async function POST(req: NextRequest) {
       { cb: 'Button1', textX: 454.5, maxWidth: 134, forceRemove: true },     // 6. Kanan Baris 3 (ekstra)
     ];
 
-    const normalizedAddons = addonItems.length > addonSlots.length
+    const normalizedAddons = sortedAddonItems.length > addonSlots.length
       ? [
-          ...addonItems.slice(0, addonSlots.length - 1),
+          ...sortedAddonItems.slice(0, addonSlots.length - 1),
           {
-            label: addonItems
+            label: sortedAddonItems
               .slice(addonSlots.length - 1)
               .map((item) => item.label)
               .filter(Boolean)
               .join(', '),
           },
         ]
-      : addonItems;
+      : sortedAddonItems;
 
     normalizedAddons.forEach((item, idx) => {
       const slot = addonSlots[idx];
@@ -859,31 +846,11 @@ export async function POST(req: NextRequest) {
         console.error("Gagal menghapus background Text8", e);
       }
 
-      if (cleanCatatan) {
-        // Tutup garis titik-titik bawaan PDF pada baris Notes agar tulisan promo bersih (seperti VAS & Service)
-        firstPage.drawRectangle({
-          x: 314.0,
-          y: 88.0,
-          width: 270.0,
-          height: 9.5,
-          color: rgb(1, 1, 1),
-        });
-        firstPage.drawText(':', {
-          x: 315.0,
-          y: 90.24,
-          size: 6,
-          font: helveticaFont,
-          color: rgb(0, 0, 0),
-        });
-        notesStartX = Math.max(notesStartX, 321.0);
-        maxNotesWidth = Math.min(maxNotesWidth, width - 16 - notesStartX);
-      }
-
       const singleSize = fitFontSize(cleanCatatan, helveticaBoldFont, 8, maxNotesWidth);
       if (singleSize >= 6.5) {
         firstPage.drawText(cleanCatatan, {
           x: notesStartX,
-          y: 90.24,
+          y: 92,
           size: singleSize,
           font: helveticaBoldFont,
           color: rgb(0, 0, 0)
@@ -893,7 +860,7 @@ export async function POST(req: NextRequest) {
         if (split) {
           firstPage.drawText(split[0], {
             x: notesStartX,
-            y: 90.5,
+            y: 92,
             size: 7.2,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
@@ -908,7 +875,7 @@ export async function POST(req: NextRequest) {
         } else {
           firstPage.drawText(cleanCatatan, {
             x: notesStartX,
-            y: 90.24,
+            y: 92,
             size: singleSize,
             font: helveticaBoldFont,
             color: rgb(0, 0, 0)
