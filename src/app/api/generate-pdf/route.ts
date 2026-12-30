@@ -899,7 +899,31 @@ export async function POST(req: NextRequest) {
     fillText('Text29', data.biayaServices, 8);
     fillText('Text30', data.biayaAddons, 8);
     fillText('Text31', data.biayaPerangkat, 8);
-    fillText('Text32', data.biayaLainnya, 8);
+    const parseRupiahDigits = (val: unknown): number => {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const digits = String(val).replace(/[^\d]/g, '');
+      return digits ? Number(digits) : 0;
+    };
+    const serverArpu = Math.max(
+      0,
+      parseRupiahDigits(data.biayaPaket) +
+        parseRupiahDigits(data.biayaServices) +
+        (data.promo === 'Free Instalasi' ? 0 : parseRupiahDigits(data.biayaPemasangan)) +
+        parseRupiahDigits(data.biayaTambahan) +
+        parseRupiahDigits(data.biayaAddons) +
+        parseRupiahDigits(data.biayaPerangkat) -
+        (data.promo === 'Diskon 50K' ? 50000 : 0)
+    );
+    const hasClientMaterai = Boolean(data.biayaMaterai && data.biayaMaterai !== 'Rp 0');
+    const hasMaterai = hasClientMaterai || serverArpu >= 5000000;
+    const materaiValueText = hasClientMaterai ? String(data.biayaMaterai) : 'Rp 10.000';
+    const biayaLainnyaText = hasMaterai
+      ? (data.biayaLainnya && data.biayaLainnya !== 'Rp 0'
+          ? `${data.biayaLainnya} + Materai ${materaiValueText}`
+          : `Materai ${materaiValueText}`)
+      : data.biayaLainnya;
+    fillText('Text32', biayaLainnyaText, 8);
     fillText('Text33', data.biayaPpn && data.biayaPpn !== 'Rp 0' ? 'PPN 11%' : '', 8);
     fillText('Text22', data.biayaTotal, 11, true); // TOTAL DIBUAT BESAR DAN BOLD
 

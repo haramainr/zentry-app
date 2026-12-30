@@ -611,6 +611,8 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   });
 
   const [kalkulasi, setKalkulasi] = useState({
+    arpu: 0,
+    materai: 0,
     ppn: 0,
     total: 0
   });
@@ -1397,11 +1399,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       instalasiAkhir = 0; 
     }
 
-    const subtotal = hargaPaket + hargaVas + instalasiAkhir + hargaTambahan + hargaAddons + hargaPerangkat + hargaLainnya - diskonPromo;
-    const ppn = Math.max(0, Math.round(subtotal * 0.11)); 
-    const total = Math.max(0, subtotal + ppn);
+    const arpu = Math.max(0, hargaPaket + hargaVas + instalasiAkhir + hargaTambahan + hargaAddons + hargaPerangkat - diskonPromo);
+    const subtotalPpn = arpu + hargaLainnya;
+    const ppn = Math.max(0, Math.round(subtotalPpn * 0.11));
+    const materai = arpu >= 5000000 ? 10000 : 0;
+    const total = Math.max(0, subtotalPpn + ppn + materai);
 
-    setKalkulasi({ ppn, total });
+    setKalkulasi({ arpu, materai, ppn, total });
   }, [formData.biayaPaket, formData.biayaServices, formData.biayaPemasangan, formData.biayaTambahan, formData.biayaAddons, formData.biayaPerangkat, formData.biayaLainnya, formData.promo]);
 
 
@@ -1834,6 +1838,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       biayaAddons: formatRupiah(formData.biayaAddons),
       biayaPerangkat: formatRupiah(formData.biayaPerangkat),
       biayaLainnya: formatRupiah(formData.biayaLainnya),
+      biayaMaterai: kalkulasi.materai > 0 ? formatRupiah(kalkulasi.materai) : '',
       biayaPpn: formatRupiah(kalkulasi.ppn),
       biayaTotal: formatRupiah(kalkulasi.total),
       // Signatures fetched from client-side for dummy DB compatibility
@@ -3281,9 +3286,19 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.4px' }}>Estimasi Tagihan Pertama</span>
                 <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#059669', background: '#ECFDF5', padding: '2px 7px', borderRadius: '5px' }}>Auto</span>
               </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>ARPU (Sebelum Admin &amp; PPN)</span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155' }}>{formatRupiah(kalkulasi.arpu)}</span>
+              </div>
+              {kalkulasi.materai > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '4px' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#B45309', fontWeight: 600 }}>Biaya Materai (ARPU ≥ Rp 5 Jt)</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#B45309' }}>{formatRupiah(kalkulasi.materai)}</span>
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                  Termasuk PPN 11% {Number(formData.biayaLainnya) > 0 ? `+ Admin ${formatRupiah(formData.biayaLainnya)}` : ''}
+                  Termasuk PPN 11%{Number(formData.biayaLainnya) > 0 ? ` + Admin ${formatRupiah(formData.biayaLainnya)}` : ''}{kalkulasi.materai > 0 ? ` + Materai ${formatRupiah(kalkulasi.materai)}` : ''}
                 </span>
                 <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0F172A' }}>{formatRupiah(kalkulasi.total)}</span>
               </div>
@@ -3583,6 +3598,14 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                       <input type="text" inputMode="numeric" name="biayaPerangkat" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', transition: 'all 0.2s' }} value={formatRupiah(formData.biayaPerangkat).replace('Rp ', '')} onChange={handleNumberChange} placeholder="0" />
                     </div>
                   </div>
+                  <hr style={{ margin: '6px 0', borderColor: 'var(--border-color)' }} />
+                  <div className="flex items-center justify-between">
+                    <span className="text-small" style={{ fontWeight: 600 }}>ARPU (Sebelum Admin &amp; PPN)</span>
+                    <div className="flex items-center gap-sm">
+                      <span className="text-muted">Rp</span>
+                      <input type="text" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', fontWeight: 600, backgroundColor: '#f8fafc' }} value={formatRupiah(kalkulasi.arpu).replace('Rp ', '')} readOnly />
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between">
                     <span className="text-small">Biaya Lainnya</span>
                     <div className="flex items-center gap-sm">
@@ -3597,6 +3620,15 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                       <input type="text" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', backgroundColor: '#f0f0f0' }} value={formatRupiah(kalkulasi.ppn).replace('Rp ', '')} readOnly />
                     </div>
                   </div>
+                  {kalkulasi.materai > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-small">Biaya Materai <span style={{ fontSize: '0.72rem', color: '#64748B' }}>(ARPU ≥ 5 Jt)</span></span>
+                      <div className="flex items-center gap-sm">
+                        <span className="text-muted">Rp</span>
+                        <input type="text" className="input-field" style={{ width: '120px', padding: '6px 8px', textAlign: 'right', backgroundColor: '#f0f0f0' }} value={formatRupiah(kalkulasi.materai).replace('Rp ', '')} readOnly />
+                      </div>
+                    </div>
+                  )}
                   <hr style={{ margin: '8px 0', borderColor: 'var(--border-color)' }} />
                   <div className="flex items-center justify-between" style={{ fontWeight: 'bold' }}>
                     <span>TOTAL (Auto)</span>
@@ -4066,6 +4098,10 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   </div>
                 )}
 
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '6px', borderTop: '1px dashed #E2E8F0' }}>
+                  <span style={{ color: '#475569', fontWeight: 600 }}>ARPU</span>
+                  <span style={{ fontWeight: 700, color: '#0F172A' }}>{formatRupiah(kalkulasi.arpu)}</span>
+                </div>
                 {Number(formData.biayaLainnya) > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>Biaya Admin / Lainnya</span>
@@ -4102,6 +4138,12 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
                   <span>PPN</span>
                   <span style={{ fontWeight: 600, color: '#0F172A' }}>{formatRupiah(kalkulasi.ppn)}</span>
                 </div>
+                {kalkulasi.materai > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>Biaya Materai</span>
+                    <span style={{ fontWeight: 600, color: '#0F172A' }}>{formatRupiah(kalkulasi.materai)}</span>
+                  </div>
+                )}
               </div>
 
               {/* Total Highlight Box */}
