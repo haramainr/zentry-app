@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SignaturePadCanvas from '@/components/SignaturePadCanvas';
 import { createClient } from "@/lib/supabase/client";
+import { normalizeLoginEmail } from "@/lib/auth-identifier";
 import { Mail, Lock, Eye, EyeOff, UserPlus, Zap, ShieldCheck, BarChart3, Cloud, User, Users, Briefcase, ChevronDown, Check } from "lucide-react";
 
 export default function RegisterPage() {
@@ -54,7 +55,7 @@ export default function RegisterPage() {
       }
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
+        email: normalizeLoginEmail(formData.email),
         password: formData.password,
         options: {
           data: {
@@ -70,7 +71,7 @@ export default function RegisterPage() {
 
       // Update email to public.users table just in case the database trigger doesn't do it
       if (authData.user) {
-        await supabase.from('users').update({ email: formData.email, subscription_status: 'Pending Approval' }).eq('id', authData.user.id);
+        await supabase.from('users').update({ email: normalizeLoginEmail(formData.email), subscription_status: 'Pending Approval' }).eq('id', authData.user.id);
       }
 
       // 3. Simpan Tanda Tangan jika ada (Simpan langsung Base64 ke database agar lebih aman dan cepat)
@@ -203,10 +204,10 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Email Institusi</label>
+                  <label className="form-label">Username / Email</label>
                   <div className="input-container">
                     <Mail size={20} className="input-icon" />
-                    <input type="email" name="email" required className="form-input" placeholder="sales_name@zentry.com" value={formData.email} onChange={handleChange} />
+                    <input type="text" name="email" required className="form-input" placeholder="budi_sales atau budi@zentry.com" value={formData.email} onChange={handleChange} />
                   </div>
                 </div>
 

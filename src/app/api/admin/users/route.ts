@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeLoginEmail } from "@/lib/auth-identifier";
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,10 +22,14 @@ export async function POST(req: NextRequest) {
 
     if (action === 'CREATE_USER') {
       const { email, password, fullName, role, supervisorId } = body.payload;
+      const normalizedEmail = normalizeLoginEmail(String(email || ''));
+      if (!normalizedEmail) {
+        return NextResponse.json({ error: "Username / Email wajib diisi." }, { status: 400 });
+      }
       
       // Bikin user di Auth Supabase
       const { data: authData, error: authError } = await adminAuth.auth.admin.createUser({
-        email,
+        email: normalizedEmail,
         password,
         email_confirm: true,
         user_metadata: {
@@ -99,8 +104,9 @@ export async function POST(req: NextRequest) {
 
       // 3. Buat user Sales di Supabase Auth
       const finalSalesName = salesFullName?.trim() || `Sales ${tlFullName.trim()}`;
+      const normalizedSalesEmail = normalizeLoginEmail(String(salesEmail || ''));
       const { data: authData, error: authError } = await adminAuth.auth.admin.createUser({
-        email: salesEmail.trim(),
+        email: normalizedSalesEmail,
         password: salesPassword,
         email_confirm: true,
         user_metadata: {

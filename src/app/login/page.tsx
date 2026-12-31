@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { normalizeLoginEmail } from "@/lib/auth-identifier";
 import { 
   Mail, 
   Lock, 
@@ -57,8 +58,9 @@ export default function LoginPage() {
           return;
       }
 
+      const loginEmail = normalizeLoginEmail(formData.email);
       const { error: authError } = await supabase.auth.signInWithPassword({
-        email: formData.email,
+        email: loginEmail,
         password: formData.password,
       });
 

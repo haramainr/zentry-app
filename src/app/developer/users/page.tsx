@@ -824,16 +824,17 @@ export default function UserManagementPage() {
 
                   <div>
                     <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
-                      Email Login Sales <span style={{ color: '#EF4444' }}>*</span>
+                      Username / Email Login Sales <span style={{ color: '#EF4444' }}>*</span>
                     </p>
                     <input 
                       required 
-                      type="email" 
-                      placeholder="Contoh: dimas_sales@zentry.com" 
+                      type="text" 
+                      placeholder="Contoh: xxxmonlightxxx atau dimas_sales@zentry.com" 
                       value={tlSalesForm.salesEmail} 
                       onChange={e => setTlSalesForm({...tlSalesForm, salesEmail: e.target.value})} 
                       style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} 
                     />
+                    <span style={{ fontSize: '0.72rem', color: '#71717A' }}>Boleh tanpa &apos;@&apos; (otomatis tersimpan sebagai username@zentry.com).</span>
                   </div>
 
                   <div>
@@ -892,8 +893,9 @@ export default function UserManagementPage() {
                     <input required type="text" value={createForm.fullName} onChange={e => setCreateForm({...createForm, fullName: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
                   </div>
                   <div>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Email</p>
-                    <input required type="email" value={createForm.email} onChange={e => setCreateForm({...createForm, email: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Username / Email</p>
+                    <input required type="text" placeholder="Contoh: xxxmonlightxxx atau nama@zentry.com" value={createForm.email} onChange={e => setCreateForm({...createForm, email: e.target.value})} style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none' }} />
+                    <span style={{ fontSize: '0.72rem', color: '#71717A' }}>Boleh tanpa &apos;@&apos; (otomatis tersimpan sebagai username@zentry.com).</span>
                   </div>
                   <div>
                     <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Password</p>
