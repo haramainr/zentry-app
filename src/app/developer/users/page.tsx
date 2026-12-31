@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDisplayUsername } from "@/lib/auth-identifier";
+import { toWibDateInputValue, endOfDayWibFromDateStr, addDaysWibDateStr, addDaysWibIso } from "@/lib/subscription-date";
 import { UserCog, Edit, Trash2, Search, Save, X, Shield, Users, Plus, Upload, KeyRound, RefreshCw, Copy, Check, Eye, EyeOff } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRef } from "react";
@@ -284,7 +285,7 @@ export default function UserManagementPage() {
         role: user.role,
         supervisor_id: user.supervisor_id || '',
         subscription_status: user.subscription_status || 'Active',
-        subscription_end_date: user.subscription_end_date ? new Date(user.subscription_end_date).toISOString().split('T')[0] : ''
+        subscription_end_date: toWibDateInputValue(user.subscription_end_date)
       });
   };
 
@@ -300,11 +301,9 @@ export default function UserManagementPage() {
 
     if (editForm.subscription_status === 'Active') {
         if (editForm.subscription_end_date) {
-          payload.subscription_end_date = new Date(editForm.subscription_end_date).toISOString();
+          payload.subscription_end_date = endOfDayWibFromDateStr(editForm.subscription_end_date);
         } else {
-          const expiry = new Date();
-          expiry.setDate(expiry.getDate() + 30);
-          payload.subscription_end_date = expiry.toISOString();
+          payload.subscription_end_date = addDaysWibIso(30);
         }
       }
 
@@ -641,13 +640,44 @@ export default function UserManagementPage() {
                 
                 {editForm.subscription_status === 'Active' && (
                   <div style={{ marginTop: '16px' }}>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Tanggal Berakhir Lisensi</p>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '0.82rem', color: '#A1A1AA' }}>Tanggal Berakhir Lisensi (23:59 WIB)</p>
                     <input 
                       type="date" 
                       value={editForm.subscription_end_date}
                       onChange={(e) => setEditForm({...editForm, subscription_end_date: e.target.value})}
                       style={{ width: '100%', padding: '10px 14px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', colorScheme: 'dark' }}
                     />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                      {[
+                        { label: '+7 Hari', days: 7 },
+                        { label: '+30 Hari', days: 30 },
+                        { label: '+90 Hari', days: 90 },
+                        { label: '+1 Tahun', days: 365 },
+                      ].map((opt) => (
+                        <button
+                          key={opt.days}
+                          type="button"
+                          onClick={() =>
+                            setEditForm({
+                              ...editForm,
+                              subscription_end_date: addDaysWibDateStr(opt.days, editForm.subscription_end_date),
+                            })
+                          }
+                          style={{
+                            padding: '4px 9px',
+                            borderRadius: '6px',
+                            border: '1px solid #27272A',
+                            backgroundColor: '#18181B',
+                            color: '#E4E4E7',
+                            fontSize: '0.74rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
 

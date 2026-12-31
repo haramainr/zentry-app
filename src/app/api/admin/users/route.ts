@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeLoginEmail } from "@/lib/auth-identifier";
+import { endOfDayWibFromDateStr } from "@/lib/subscription-date";
 
 export async function POST(req: NextRequest) {
   try {
@@ -88,7 +89,7 @@ export async function POST(req: NextRequest) {
           full_name: tlFullName.trim(),
           role: 'Leader',
           subscription_status: 'Active',
-          subscription_end_date: '2028-12-31T00:00:00+00:00'
+          subscription_end_date: '2028-12-31T23:59:59+07:00'
         }).eq('id', leaderId);
       }
 
@@ -124,7 +125,7 @@ export async function POST(req: NextRequest) {
         role: 'Sales',
         supervisor_id: leaderId,
         subscription_status: 'Active',
-        subscription_end_date: '2028-12-31T00:00:00+00:00'
+        subscription_end_date: '2028-12-31T23:59:59+07:00'
       }).eq('id', authData.user.id);
 
       return NextResponse.json({ success: true, user: authData.user, leaderId });
@@ -138,7 +139,7 @@ export async function POST(req: NextRequest) {
         supervisor_id: supervisorId || null,
         role: role,
         subscription_status: subscriptionStatus || 'Active',
-        subscription_end_date: subscriptionEndDate || null
+        subscription_end_date: subscriptionEndDate ? endOfDayWibFromDateStr(subscriptionEndDate) : null
       }).eq('id', userId);
       
       if (dbError) throw dbError;

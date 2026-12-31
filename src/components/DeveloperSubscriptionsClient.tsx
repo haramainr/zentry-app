@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { CheckCircle, XCircle } from 'lucide-react';
+import { addDaysWibIso } from '@/lib/subscription-date';
 
 export default function DeveloperSubscriptionsClient() {
   const supabase = createClient();
@@ -28,14 +29,13 @@ export default function DeveloperSubscriptionsClient() {
   const activateUser = async (userId: string, days: number) => {
     if (!confirm(`Aktifkan akun ini selama ${days} hari?`)) return;
     
-    const expiry = new Date();
-    expiry.setDate(expiry.getDate() + days);
+    const expiryIso = addDaysWibIso(days);
     
     const { error } = await supabase
       .from('users')
       .update({ 
         subscription_status: 'Active',
-        subscription_end_date: expiry.toISOString()
+        subscription_end_date: expiryIso
       })
       .eq('id', userId);
       
