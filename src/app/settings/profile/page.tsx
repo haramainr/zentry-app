@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import ProfileForm from "@/components/ProfileForm";
 import Footer from "@/components/Footer";
+import { formatDisplayUsername } from "@/lib/auth-identifier";
 
 export default async function SettingsProfilePage() {
   const { supabase, user, profile } = await getCachedAuthContext();
@@ -39,8 +40,8 @@ export default async function SettingsProfilePage() {
               <div style={{ color: '#64748B' }}>Nama Lengkap</div>
               <div style={{ fontWeight: 600, color: '#0F172A' }}>{profile?.full_name}</div>
               
-              <div style={{ color: '#64748B' }}>Email Terdaftar</div>
-              <div style={{ fontWeight: 600, color: '#0F172A', wordBreak: 'break-all' }}>{user.email}</div>
+              <div style={{ color: '#64748B' }}>Username / Email</div>
+              <div style={{ fontWeight: 600, color: '#0F172A', wordBreak: 'break-all' }}>{formatDisplayUsername(user.email)}</div>
               
               <div style={{ color: '#64748B' }}>Jabatan (Role)</div>
               <div style={{ fontWeight: 600, color: '#0F172A' }}>{profile?.role}</div>

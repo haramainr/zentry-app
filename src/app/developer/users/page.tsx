@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatDisplayUsername } from "@/lib/auth-identifier";
 import { UserCog, Edit, Trash2, Search, Save, X, Shield, Users, Plus, Upload, KeyRound, RefreshCw, Copy, Check, Eye, EyeOff } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRef } from "react";
@@ -216,7 +217,8 @@ export default function UserManagementPage() {
 
   const handleCopyCredentials = async () => {
     if (!resetPwdUser || !newPassword.trim()) return;
-    const text = `Username/Email: ${resetPwdUser.email || '-'}\nPassword Baru: ${newPassword.trim()}`;
+    const displayId = formatDisplayUsername(resetPwdUser.email) || '-';
+    const text = `Username: ${displayId}\nPassword Baru: ${newPassword.trim()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopiedCreds(true);
@@ -413,7 +415,7 @@ export default function UserManagementPage() {
                   <tr key={user.id} style={{ borderBottom: '1px solid #18181B' }}>
                     <td style={{ padding: '14px 16px' }}>
                       <div style={{ fontWeight: 500, color: '#FAFAFA' }}>{user.full_name}</div>
-                      <div style={{ fontSize: '0.8rem', color: '#71717A', marginTop: '2px' }}>{user.email || '(Email tidak tersimpan di database)'}</div>
+                      <div style={{ fontSize: '0.8rem', color: '#71717A', marginTop: '2px' }}>{formatDisplayUsername(user.email) || '(Username tidak tersimpan di database)'}</div>
                     </td>
                     <td style={{ padding: '14px 16px' }}>
                       <span style={{ 
@@ -515,7 +517,7 @@ export default function UserManagementPage() {
                         {user.full_name}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: '#71717A', marginTop: '2px', wordBreak: 'break-all' }}>
-                        {user.email || '(Email tidak tersimpan)'}
+                        {formatDisplayUsername(user.email) || '(Username tidak tersimpan)'}
                       </div>
                     </div>
                     <span style={{ 
@@ -964,7 +966,7 @@ export default function UserManagementPage() {
               <div style={{ padding: '10px 12px', backgroundColor: '#09090B', borderRadius: '8px', border: '1px solid #27272A' }}>
                 <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#FAFAFA' }}>{resetPwdUser.full_name}</div>
                 <div style={{ fontSize: '0.78rem', color: '#A1A1AA', marginTop: '2px', wordBreak: 'break-all' }}>
-                  {resetPwdUser.email || '(Username tidak tersimpan)'}
+                  {formatDisplayUsername(resetPwdUser.email) || '(Username tidak tersimpan)'}
                 </div>
               </div>
 

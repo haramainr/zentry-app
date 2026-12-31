@@ -11,3 +11,17 @@ export function normalizeLoginEmail(raw: string): string {
   const cleanUsername = trimmed.replace(/\s+/g, '');
   return `${cleanUsername}@${INTERNAL_LOGIN_DOMAIN}`;
 }
+
+/**
+ * Strips the internal synthetic domain (@zentry.com) for cleaner UI display
+ * while preserving explicit/external email domains.
+ */
+export function formatDisplayUsername(raw?: string | null): string {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  const suffix = `@${INTERNAL_LOGIN_DOMAIN}`;
+  if (trimmed.toLowerCase().endsWith(suffix)) {
+    return trimmed.slice(0, -suffix.length);
+  }
+  return trimmed;
+}
