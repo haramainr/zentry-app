@@ -108,16 +108,13 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
   const [signatureData, setSignatureData] = useState<string | null>(initialData?.signature_base64 || parsedExtras?.signature_base64 || null);
   const [ccSignatureData, setCcSignatureData] = useState<string | null>(initialData?.cc_signature_base64 || parsedExtras?.cc_signature_base64 || null);
   const [salesSignatureData, setSalesSignatureData] = useState<string | null>(null);
-  const [salesNameInput, setSalesNameInput] = useState<string>(parsedExtras?.salesNameManual || caeName || '');
+  const [salesNameInput, setSalesNameInput] = useState<string>(parsedExtras?.salesNameManual || '');
   const [leaderNameInput, setLeaderNameInput] = useState<string>(parsedExtras?.leaderNameManual || '');
   const [leaderSignatureData, setLeaderSignatureData] = useState<string | null>(parsedExtras?.leader_signature_base64 || null);
 
-  // Auto load sales signature & default name from DB if not yet set
+  // Auto load sales signature from DB if not yet set (Nama Lengkap Sales selalu diisi manual)
   useEffect(() => {
     async function initSalesData() {
-      if (!salesNameInput && caeName) {
-        setSalesNameInput(caeName);
-      }
       if (!signatureData) {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
@@ -130,7 +127,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
       }
     }
     initSalesData();
-  }, [caeName]);
+  }, []);
   
   
   // State untuk ID draft agar auto-save tidak membuat draft baru berkali-kali
@@ -1804,7 +1801,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     effectiveLeaderName?: string;
     effectiveLeaderSignature?: string | null;
   }): Promise<string> => {
-    const resolvedSalesName = overrides?.effectiveSalesName ?? (salesNameInput.trim() || (caeName ? caeName.trim() : ''));
+    const resolvedSalesName = overrides?.effectiveSalesName ?? salesNameInput.trim();
     const resolvedSignature = overrides?.effectiveSignature ?? signatureData;
     const resolvedLeaderName = overrides?.effectiveLeaderName ?? (isManualTl ? leaderNameInput.trim() : '');
     const resolvedLeaderSig = overrides?.effectiveLeaderSignature ?? (isManualTl ? leaderSignatureData : null);
@@ -1876,7 +1873,7 @@ export default function FormWizard({ initialData, caeName, tlName, isManualTl = 
     format: 'pdf' | 'jpg' = 'pdf',
     downloadMode?: 'both' | 'cbn' | 'jms'
   ) => {
-    const effectiveSalesName = salesNameInput.trim() || (caeName ? caeName.trim() : '');
+    const effectiveSalesName = salesNameInput.trim();
     if (!effectiveSalesName) {
       alert("Peringatan: Nama Lengkap Sales wajib diisi!");
       return;

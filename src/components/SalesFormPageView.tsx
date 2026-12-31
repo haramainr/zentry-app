@@ -31,7 +31,7 @@ export default async function SalesFormPageView({
     isManualTl = user.user_metadata?.manual_tl === true || user.email === 'custom_sales@zentry.com';
     if (profile) {
       caeName = profile.full_name || '';
-      if (user.email === 'ayi_cro@zentry.com' || user.email?.includes('sales')) {
+      if (profile.role === 'Sales' || user.email === 'ayi_cro@zentry.com' || user.email?.includes('sales')) {
         caeName = '';
       }
       if (tlRes.data) {
