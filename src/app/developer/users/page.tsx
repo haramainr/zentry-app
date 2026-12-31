@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { UserCog, Edit, Trash2, Search, Save, X, Shield, Users, Plus, Upload } from "lucide-react";
+import { UserCog, Edit, Trash2, Search, Save, X, Shield, Users, Plus, Upload, KeyRound, RefreshCw, Copy, Check, Eye, EyeOff } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRef } from "react";
 
@@ -154,6 +154,77 @@ export default function UserManagementPage() {
       subscription_end_date: ''
     });
   const [saving, setSaving] = useState(false);
+
+  // Reset Password Modal state
+  const [resetPwdUser, setResetPwdUser] = useState<any | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(true);
+  const [resettingPwd, setResettingPwd] = useState(false);
+  const [copiedCreds, setCopiedCreds] = useState(false);
+  const [resetSuccessMsg, setResetSuccessMsg] = useState<string | null>(null);
+
+  const openResetPwdModal = (user: any) => {
+    setResetPwdUser(user);
+    setNewPassword("");
+    setShowNewPassword(true);
+    setCopiedCreds(false);
+    setResetSuccessMsg(null);
+  };
+
+  const generateRandomPassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    let generated = "";
+    for (let i = 0; i < 8; i++) {
+      generated += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewPassword(generated);
+    setCopiedCreds(false);
+    setResetSuccessMsg(null);
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetPwdUser) return;
+    const trimmed = newPassword.trim();
+    if (trimmed.length < 6) {
+      alert("Password baru minimal 6 karakter.");
+      return;
+    }
+    setResettingPwd(true);
+    setResetSuccessMsg(null);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "RESET_PASSWORD",
+          payload: { userId: resetPwdUser.id, newPassword: trimmed }
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setResetSuccessMsg(`Password untuk ${resetPwdUser.full_name} berhasil diperbarui!`);
+      } else {
+        alert(data.error || "Gagal mengganti password.");
+      }
+    } catch (err: any) {
+      alert("Error: " + err.message);
+    } finally {
+      setResettingPwd(false);
+    }
+  };
+
+  const handleCopyCredentials = async () => {
+    if (!resetPwdUser || !newPassword.trim()) return;
+    const text = `Username/Email: ${resetPwdUser.email || '-'}\nPassword Baru: ${newPassword.trim()}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCreds(true);
+      setTimeout(() => setCopiedCreds(false), 2000);
+    } catch {
+      alert("Gagal menyalin otomatis. Silakan salin manual.");
+    }
+  };
 
   useEffect(() => {
     fetchUsers();
@@ -384,6 +455,16 @@ export default function UserManagementPage() {
                           <Edit size={14} /> Edit
                         </button>
                         <button 
+                          onClick={() => openResetPwdModal(user)}
+                          style={{ 
+                            border: '1px solid #27272A', cursor: 'pointer', color: '#FCD34D',
+                            display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px',
+                            borderRadius: '6px', backgroundColor: '#18181B', fontSize: '0.8rem', fontWeight: 500
+                          }}
+                        >
+                          <KeyRound size={14} /> Password
+                        </button>
+                        <button 
                           onClick={() => { setSelectedUserForSig(user); setShowSigModal(true); }}
                           style={{ border: '1px solid #27272A', cursor: 'pointer', color: '#34D399', display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 10px', borderRadius: '6px', backgroundColor: '#18181B', fontSize: '0.8rem', fontWeight: 500 }}
                         >
@@ -464,7 +545,7 @@ export default function UserManagementPage() {
                     )}
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px' }}>
                     <button 
                       onClick={() => handleEditClick(user)}
                       style={{ 
@@ -476,6 +557,16 @@ export default function UserManagementPage() {
                       <Edit size={13} /> Edit
                     </button>
                     <button 
+                      onClick={() => openResetPwdModal(user)}
+                      style={{ 
+                        border: '1px solid #27272A', cursor: 'pointer', color: '#FCD34D',
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', padding: '8px 6px',
+                        borderRadius: '7px', backgroundColor: '#18181B', fontSize: '0.76rem', fontWeight: 600
+                      }}
+                    >
+                      <KeyRound size={13} /> Password
+                    </button>
+                    <button 
                       onClick={() => { setSelectedUserForSig(user); setShowSigModal(true); }}
                       style={{ 
                         border: '1px solid #27272A', cursor: 'pointer', color: '#34D399',
@@ -483,7 +574,7 @@ export default function UserManagementPage() {
                         borderRadius: '7px', backgroundColor: '#18181B', fontSize: '0.76rem', fontWeight: 600
                       }}
                     >
-                      <Upload size={13} /> TTD
+                      <Upload size={13} /> Upload TTD
                     </button>
                     <button 
                       onClick={() => handleDelete(user)}
@@ -851,6 +942,91 @@ export default function UserManagementPage() {
             <button onClick={saveSignature} disabled={!sigBase64 || creating} style={{ width: '100%', padding: '10px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#FAFAFA', color: '#09090B', cursor: 'pointer', fontWeight: 600 }}>
               {creating ? 'Menyimpan...' : 'Simpan Tanda Tangan'}
             </button>
+          </div>
+        </div>, document.body) : null}
+
+      {/* Reset Password Modal */}
+      {resetPwdUser && typeof document !== 'undefined' ? createPortal(
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0, 0, 0, 0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
+          <div className="animate-fade-in" style={{ backgroundColor: '#111114', width: '100%', maxWidth: '430px', maxHeight: '90vh', borderRadius: '12px', border: '1px solid #27272A', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid #27272A', backgroundColor: '#0C0C0E', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, color: '#FAFAFA', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.02rem' }}>
+                <KeyRound size={17} color="#FCD34D" /> Ganti Password Akun
+              </h3>
+              <button type="button" onClick={() => setResetPwdUser(null)} style={{ background: 'none', border: 'none', color: '#71717A', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleResetPassword} style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto' }}>
+              <div style={{ padding: '10px 12px', backgroundColor: '#09090B', borderRadius: '8px', border: '1px solid #27272A' }}>
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#FAFAFA' }}>{resetPwdUser.full_name}</div>
+                <div style={{ fontSize: '0.78rem', color: '#A1A1AA', marginTop: '2px', wordBreak: 'break-all' }}>
+                  {resetPwdUser.email || '(Username tidak tersimpan)'}
+                </div>
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.82rem', color: '#A1A1AA', fontWeight: 500 }}>
+                    Password Baru <span style={{ color: '#EF4444' }}>*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={generateRandomPassword}
+                    style={{ background: '#18181B', border: '1px solid #27272A', color: '#E4E4E7', borderRadius: '6px', padding: '4px 9px', fontSize: '0.74rem', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <RefreshCw size={12} /> Generate Acak
+                  </button>
+                </div>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    required
+                    minLength={6}
+                    type={showNewPassword ? "text" : "password"}
+                    placeholder="Minimal 6 karakter..."
+                    value={newPassword}
+                    onChange={(e) => { setNewPassword(e.target.value); setResetSuccessMsg(null); setCopiedCreds(false); }}
+                    style={{ width: '100%', padding: '10px 38px 10px 12px', backgroundColor: '#09090B', color: '#FAFAFA', borderRadius: '6px', border: '1px solid #27272A', outline: 'none', fontSize: '0.9rem' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#71717A', cursor: 'pointer', padding: 0, display: 'flex' }}
+                    title={showNewPassword ? "Sembunyikan" : "Tampilkan"}
+                  >
+                    {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              {resetSuccessMsg && (
+                <div style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#34D399', fontSize: '0.82rem', fontWeight: 500 }}>
+                  {resetSuccessMsg}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                <button
+                  type="submit"
+                  disabled={resettingPwd || newPassword.trim().length < 6}
+                  style={{ width: '100%', padding: '10px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#FAFAFA', color: '#09090B', fontWeight: 600, cursor: resettingPwd || newPassword.trim().length < 6 ? 'not-allowed' : 'pointer', opacity: resettingPwd || newPassword.trim().length < 6 ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', fontSize: '0.88rem' }}
+                >
+                  <Save size={15} /> {resettingPwd ? 'Menyimpan...' : 'Simpan Password Baru'}
+                </button>
+
+                {newPassword.trim().length >= 6 && (
+                  <button
+                    type="button"
+                    onClick={handleCopyCredentials}
+                    style={{ width: '100%', padding: '9px 14px', borderRadius: '8px', border: '1px solid #27272A', backgroundColor: '#18181B', color: copiedCreds ? '#34D399' : '#E4E4E7', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.82rem' }}
+                  >
+                    {copiedCreds ? <Check size={14} /> : <Copy size={14} />}
+                    {copiedCreds ? 'Info Login Tersalin!' : 'Salin Username & Password Baru'}
+                  </button>
+                )}
+              </div>
+            </form>
           </div>
         </div>, document.body) : null}
 

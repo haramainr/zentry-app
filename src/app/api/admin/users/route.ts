@@ -145,6 +145,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
+    else if (action === 'RESET_PASSWORD') {
+      const { userId, newPassword } = body.payload || {};
+      if (!userId || typeof newPassword !== 'string' || newPassword.trim().length < 6) {
+        return NextResponse.json(
+          { error: "User ID wajib disertakan dan password baru minimal 6 karakter." },
+          { status: 400 }
+        );
+      }
+
+      const { error: authErr } = await adminAuth.auth.admin.updateUserById(userId, {
+        password: newPassword.trim(),
+      });
+      if (authErr) throw authErr;
+
+      return NextResponse.json({ success: true });
+    }
+
     else if (action === 'UPLOAD_SIGNATURE') {
       const { userId, base64 } = body.payload;
       
